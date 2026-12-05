@@ -192,6 +192,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | `learn` | `/learn` | You want to study a repository with parallel agents. |
 | `mac-calendar-booking` | `/mac-calendar-booking` | You need to add a confirmed event to macOS Calendar safely. |
 | `mahiro-docs-rules-init` | `/mahiro-docs-rules-init` | A repo needs AGENTS.md and Mahiro-style docs bootstrapping. |
+| `mahiro-go-style` | `/mahiro-go-style` | You need repo-first Go guidance for APIs, persistence, workers, runtime, or review, or a [worked Go project guide](skills/mahiro-go-style/PROJECT-GUIDE.md). |
 | `mahiro-guidance-refine` | `/mahiro-guidance-refine` | You need to turn session feedback into approved docs, rules, or style guidance updates. |
 | `mahiro-style` | `/mahiro-style` | You need Mahiro's cross-repo code style doctrine. |
 | `mahiro-unslop` | `/mahiro-unslop` | Draft personal-use unslop/anti-slop audit and cleanup for generic AI UI/design, prose, interface copy, or code; preserves product character, meaning and behavior. Not for ordinary implementation. |

@@ -497,6 +497,7 @@ describe("install", () => {
         "learn",
         "mac-calendar-booking",
         "mahiro-docs-rules-init",
+        "mahiro-go-style",
         "mahiro-guidance-refine",
         "mahiro-style",
         "mahiro-unslop",
