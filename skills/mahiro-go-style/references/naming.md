@@ -39,6 +39,8 @@ Do not enforce a universal `Get` versus `Find` semantic. Read the target's estab
 
 ## Units, status and serialized names
 
+**Preferred direction for new contracts:** when the target has no established convention, use idiomatic PascalCase for exported Go fields (`JobID`, `AcceptedAt`), camelCase for JSON keys (`jobId`, `acceptedAt`), and snake_case for PostgreSQL tables and columns (`export_jobs`, `accepted_at`). Use explicit JSON tags to keep the wire name independent of Go and SQL. Preserve the casing expected by existing consumers; do not rename public fields or database columns just to align these representations.
+
 Name units at translation boundaries: `retryAfterSeconds`, `amountCents` when the currency has that fixed minor unit, `startsAt` for an instant, `localDate` for a date with no offset. Inside the domain prefer types such as `time.Duration` to flags whose numerical units depend on memory. Avoid “cents” when multiple currencies or variable scales are possible; carry currency and agreed minor-unit rules.
 
 Status names should say what is true: `pending` records durable intent, `running` reflects the named owner claim, and `delivered` requires the stated effect evidence. If `accepted` means accepted by the provider, distinguish it from the system accepting a caller's request. Establish failure, retry and terminal words before they enter emitted jobs or dashboards.
