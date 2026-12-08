@@ -49,6 +49,14 @@ When the repo is silent, Mahiro-style prefers:
 
 Introduce or adjust formatting configuration only when the repo lacks one, formatting drift is creating review noise, a team wants a standard baseline, or the human explicitly asks to standardize it.
 
+### Oxc in a pnpm workspace
+
+When a pnpm workspace already uses Oxc, prefer exact `oxlint` and `oxfmt` dev dependency versions at the workspace root so the editor can find the same binaries as package scripts. Keep package-specific rules and formatter inputs (such as a Tailwind stylesheet) with the package that owns them. Prefer config discovery over forcing one package's config on the entire workspace.
+
+Open VS Code from the workspace root. In `.vscode/settings.json`, set `editor.defaultFormatter` to `oxc.oxc-vscode` in the JavaScript, JavaScript React, TypeScript, and TypeScript React language blocks; a workspace-wide formatter setting alone can lose to a user-level language-specific setting. Keep format-on-save aligned with the package formatter.
+
+Check the same representative source file through the package CLI and either VS Code Save or the Oxfmt language server launched from the workspace root. Compare quotes, semicolons, import groups, and Tailwind class order where configured. A CLI pass alone does not prove editor parity, and a language-server check is not a Save test. Do not switch an established formatter or create a workspace just to adopt this setup.
+
 ## Import Posture
 
 Imports should make ownership and runtime cost obvious without turning ordering into manual ceremony.
