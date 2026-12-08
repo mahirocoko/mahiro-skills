@@ -202,7 +202,7 @@ describe("skill pattern adaptation phase a", () => {
     expect(constantsI18n).toContain("Preserve the repo's source-locale reality before changing copy");
   });
 
-  test("React fallback examples declare typed arrow components before public exports", () => {
+  test("React examples expose typed arrow components with both inline and grouped exports", () => {
     const examples = [
       { path: ["skills", "mahiro-style", "foundations", "code-style.md"], name: "UserCard" },
       { path: ["skills", "mahiro-style", "patterns", "components.md"], name: "StatusBadge" },
@@ -215,6 +215,7 @@ describe("skill pattern adaptation phase a", () => {
 
     // Parse the teaching snippets, not merely the surrounding prose. These checks
     // establish source shape only, not runtime behavior or generated-doc quality.
+    const exportStyles = new Set<string>();
     for (const example of examples) {
       const document = readRepoFile(...example.path).split("## Anti-Examples")[0];
       const blocks = [...document.matchAll(/```tsx\n([\s\S]*?)\n```/g)].map((match) => match[1]);
@@ -228,7 +229,7 @@ describe("skill pattern adaptation phase a", () => {
           ts.isIdentifier(declaration.name) && declaration.name.text === example.name));
       expect(statement).toBeDefined();
       if (!statement) throw new Error(`Missing component declaration: ${example.name}`);
-      expect(statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false).toBe(false);
+      const inlineExport = statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false;
 
       const declaration = statement.declarationList.declarations.find((node) =>
         ts.isIdentifier(node.name) && node.name.text === example.name);
@@ -246,12 +247,15 @@ describe("skill pattern adaptation phase a", () => {
       expect(propsName).toMatch(/^I[A-Z].*Props$/);
       expect(source.statements.some((node) => ts.isInterfaceDeclaration(node) && node.name.text === propsName)).toBe(true);
 
-      const publicExport = source.statements.find((node): node is ts.ExportDeclaration =>
-        ts.isExportDeclaration(node) && !!node.exportClause && ts.isNamedExports(node.exportClause) &&
-        node.exportClause.elements.some((element) => element.name.text === example.name));
-      expect(publicExport).toBeDefined();
-      expect(publicExport?.getStart(source) ?? -1).toBeGreaterThan(statement.end);
+      const groupedExport = source.statements.some((node) =>
+        ts.isExportDeclaration(node) && !node.isTypeOnly && !node.moduleSpecifier &&
+        !!node.exportClause && ts.isNamedExports(node.exportClause) &&
+        node.exportClause.elements.some((element) =>
+          !element.isTypeOnly && !element.propertyName && element.name.text === example.name));
+      expect(inlineExport || groupedExport).toBe(true);
+      exportStyles.add(inlineExport ? "inline" : "grouped");
     }
+    expect(exportStyles).toEqual(new Set(["inline", "grouped"]));
 
     const components = readRepoFile("skills", "mahiro-style", "patterns", "components.md").split("## Anti-Examples")[0];
     expect(components).not.toMatch(/(?:bg-white|border-zinc-\d+|text-zinc-\d+|shadow-sm)/);
@@ -274,14 +278,13 @@ describe("skill pattern adaptation phase a", () => {
     expect(codeStyle).toContain("Framework-required syntax, generated code, and established local function conventions win first");
     expect(codeStyle).toContain("then rerun the relevant checks");
     expect(codeStyle).toContain("If no formatter is available, report that limitation");
-    expect(componentTemplate).toContain("If the repo has established non-`I` or inline-export conventions, preserve them instead");
+    expect(componentTemplate).toContain("Public exports may be inline or grouped according to the local file kind");
     expect(componentTemplate).toContain("Label that as preferred direction, not observed reality");
     expect(componentTemplate).toContain("do not force a new section or service layer");
-    expect(typescriptTemplate).toContain("Preserve established inline exports, framework requirements, and generated code");
+    expect(typescriptTemplate).toContain("Document export kind and placement separately from observed local files of the same kind");
     expect(typescriptTemplate).toContain("Barrels are not a mandatory baseline");
     expect(typescriptTemplate).toContain("do not export every local type automatically");
-    expect(componentTemplate).not.toContain("export const ProfileCard =");
-    expect(typescriptTemplate).not.toContain("export const Button =");
+    expect(codeStyle).toContain("Do not move exports just to put them at the bottom or inline");
   });
 
   test("project routing proposes a small baseline without transplanting or scaffolding", () => {
@@ -321,9 +324,9 @@ describe("skill pattern adaptation phase a", () => {
     const review = readRepoFile("skills", "mahiro-style", "foundations", "review-checklist.md");
 
     expect(code).toContain("explicit block bodies and returns");
-    expect(code).toContain("`types/` and `utils/` files: export declarations inline");
-    expect(code).toContain("keep named framework contracts inline");
-    expect(code).toContain("only where the framework permits");
+    expect(code).toContain("`types/` and `utils/` files can expose declarations inline");
+    expect(code).toContain("keep framework-required names and declaration forms");
+    expect(code).toContain("A default page export can be an inline declaration or a separate export");
     expect(code).toContain("`_Schema` before `_Form`");
     expect(code).toContain("Keep a translated form schema with its translation/form owner");
     expect(code).toContain("Do not invent memoization or a `_Render` section");
@@ -336,6 +339,7 @@ describe("skill pattern adaptation phase a", () => {
     const errorHandling = readRepoFile("skills", "mahiro-style", "patterns", "error-handling.md");
     const bestPractices = readRepoFile("skills", "mahiro-style", "patterns", "best-practices.md");
     let serviceCount = 0;
+    const exportStyles = new Set<string>();
     for (const owner of [code, services, guide, errorHandling, bestPractices]) {
       const examples = owner.split("## Anti-Examples")[0];
       for (const match of examples.matchAll(/```tsx?\n([\s\S]*?)\n```/g)) {
@@ -343,16 +347,20 @@ describe("skill pattern adaptation phase a", () => {
         for (const node of source.statements.filter(ts.isClassDeclaration)) {
           if (!node.name?.text.endsWith("Service")) continue;
           serviceCount++;
-          expect(node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false).toBe(false);
+          const inlineExport = node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false;
           const name = node.name.text;
-          expect(source.statements.some((statement) =>
-            ts.isExportDeclaration(statement) && statement.pos > node.pos &&
+          const groupedExport = source.statements.some((statement) =>
+            ts.isExportDeclaration(statement) && !statement.isTypeOnly && !statement.moduleSpecifier &&
             !!statement.exportClause && ts.isNamedExports(statement.exportClause) &&
-            statement.exportClause.elements.some((element) => element.name.text === name))).toBe(true);
+            statement.exportClause.elements.some((element) =>
+              !element.isTypeOnly && !element.propertyName && element.name.text === name));
+          expect(inlineExport || groupedExport).toBe(true);
+          exportStyles.add(inlineExport ? "inline" : "grouped");
         }
       }
     }
     expect(serviceCount).toBeGreaterThanOrEqual(8);
+    expect(exportStyles).toEqual(new Set(["inline", "grouped"]));
     const exampleOwners = ["GoalService", "useGoalSummary", "GoalSummaryCard"];
     const ownerBlocks = [...bestPractices.matchAll(/```tsx?\n([\s\S]*?)\n```/g)].map((match) => {
       const source = ts.createSourceFile("owner.tsx", match[1], ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -947,18 +955,21 @@ describe("docs-init current fallback contracts", () => {
       expect(contract).toBeDefined();
       if (!contract || !ts.isInterfaceDeclaration(contract)) throw new Error(`Missing props: ${props}`);
       expect(contract.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false).toBe(false);
-      expect(source.statements.filter(ts.isExportDeclaration).map((node) => node.exportClause?.getText(source)))
-        .toEqual([`{ ${name} }`]);
+      const groupedExports = source.statements.filter(ts.isExportDeclaration)
+        .flatMap((node) => node.exportClause && ts.isNamedExports(node.exportClause) ? node.exportClause.elements : []);
+      expect(groupedExports.some((element) => (element.propertyName ?? element.name).text === props)).toBe(false);
     }
   });
 
   test("templates preserve file-kind, local precedence, and public-only contracts", () => {
-    for (const owner of [best, component, typescript]) {
-      expect(owner).toContain("`types/` and `utils/`");
-      expect(owner).toContain("whitespace");
-      expect(owner).toContain("framework permits");
-      expect(owner).toContain("private");
+    for (const owner of [best, component, typescript, services]) {
+      expect(owner).toMatch(/inline/i);
+      expect(owner).toMatch(/grouped/i);
+      expect(owner).toContain("framework");
     }
+    expect(best).toContain("Keep implementation-local interfaces private");
+    expect(typescript).toContain("Keep private interfaces and implementation helpers unexported");
+    expect(generation).toContain("evidence-based placement by file kind");
     expect(best).not.toContain("Always export types alongside implementations");
     expect(best).not.toContain("Forgetting to Export Types");
     expect(best).not.toContain("[ ] Exported types alongside implementations");

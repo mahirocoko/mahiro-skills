@@ -145,7 +145,7 @@ Exports should reveal which symbols are stable public surface and which ones are
 ### Current Reality
 
 - Follow framework export requirements first. Route files, loaders, actions, config files, and generated entrypoints may require default exports or specific named exports.
-- If the repo has established named-export, default-export, or barrel-export conventions, preserve the local winner.
+- Separate export kind (named or default) from placement (inline or grouped). Follow local rules, scaffolds, and repeated examples for the same file kind before choosing either.
 - If local scaffolding exports component props or service payload types beside implementations, keep that shape for matching files.
 
 ### Preferred Direction
@@ -153,17 +153,17 @@ Exports should reveal which symbols are stable public surface and which ones are
 When the repo is silent, Mahiro-style prefers:
 
 - Named exports for reusable components, hooks, services, stores, constants, and utilities.
-- Ordinary components and service classes: declare locally, then use bottom grouped value/type exports for public contracts only, such as `export { UserCard, type IUserCardProps }`.
-- `types/` and `utils/` files: export declarations inline, with whitespace between declarations so contracts and helpers remain scannable. Utilities, constants, and hooks may use inline exports; do not force a bottom group on those file kinds.
-- Route files: keep named framework contracts inline; put a default page export at the bottom only where the framework permits. Framework-required exports keep their required shape.
-- Exporting component prop interfaces/types beside the component when they are part of its public API or reused by another owner, such as `export { UserCard, type IUserCardProps }`; keep implementation-local contracts private unless local convention requires otherwise.
+- Use inline exports when the public declaration reads naturally in place, including for components and service classes. Group exports when a small list makes the public surface easier to scan, such as `export { UserCard, type IUserCardProps }`. Neither placement is mandatory.
+- `types/` and `utils/` files can expose declarations inline, with whitespace between declarations. Utilities, constants, and hooks may use inline exports without a separate export block.
+- Route files: keep framework-required names and declaration forms. A default page export can be an inline declaration or a separate export, following router and local file conventions.
+- Export component props beside the component only when the props are part of its public API, reused by another owner, or required by local convention. Keep implementation-local contracts private.
 - Keeping route entrypoint exports aligned with the router/framework even if shared building blocks prefer named exports.
 - Keeping owner-local helpers, maps, schemas, and small event utilities unexported until another owner needs them.
 - Direct public exports from the canonical owner instead of barrels that blur ownership.
 
 ### Not Established Yet
 
-- Do not convert all default exports to named exports, or all named exports to default exports, during unrelated domain work.
+- Do not move exports just to put them at the bottom or inline. Do not switch named/default exports during unrelated work; those changes affect consumers.
 - Do not add `index.ts` barrels just to shorten imports when the folder does not have a stable public API.
 - Do not export every helper from a file just because a test or future module might need it later.
 
@@ -270,18 +270,16 @@ type EmployeeRecordMap = Record<string, IEmployeeRecord>
 type EmployeeRecordStatus = 'active' | 'inactive'
 ```
 
-- A repo-silent React component uses an explicit props interface and a bottom public export. Export the props contract only when it is part of the public API or local convention requires it.
+- A single public component can export inline while its explicit props interface remains private. A grouped export works too if the file exposes several related public contracts.
 
 ```tsx
 interface IUserCardProps {
   name: string
 }
 
-const UserCard = ({ name }: IUserCardProps) => {
+export const UserCard = ({ name }: IUserCardProps) => {
   return <article>{name}</article>
 }
-
-export { UserCard }
 ```
 
 - A Biome repo keeps import ordering and formatting aligned with Biome output instead of preserving hand-grouped imports, and keeps `import type` when the import is type-only.
@@ -326,13 +324,11 @@ interface IListInvoicesResponse {
 // Illustrative seam; use the target's existing transport implementation.
 declare const postJSON: <T>(path: string, input: unknown) => Promise<T>
 
-class InvoiceService {
+export class InvoiceService {
   static list(input: IListInvoicesInput) {
     return postJSON<IListInvoicesResponse>('/invoice.list', input)
   }
 }
-
-export { InvoiceService }
 ```
 
 - Once a contract is used by a service, fetcher hook, route loader, and render section, promote it to the repo's domain type owner instead of duplicating local shapes.

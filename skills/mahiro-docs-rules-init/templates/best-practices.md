@@ -22,7 +22,7 @@ export { ProfileCard, type IProfileCardProps }
 export { ProfileCard }
 ```
 
-When the repo is silent, ordinary components and service classes are declared locally with bottom grouped public value/type exports. In `types/` and `utils/`, export public declarations inline with whitespace between them; constants and hooks may also export inline. Route named framework exports stay inline; a default page export goes at the bottom only where the framework permits.
+Use the export placement established for the local file kind. The grouped syntax above is only one way to expose a public surface; inline exports are also valid. Keep framework-required exports in their required form.
 
 Use `I`-prefixed interfaces and unprefixed type aliases only as fallback naming, not a conversion mandate.
 

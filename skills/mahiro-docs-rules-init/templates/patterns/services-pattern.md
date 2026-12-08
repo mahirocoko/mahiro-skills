@@ -76,7 +76,7 @@ Promote owner-local transport into a shared service layer only when the repo sta
 
 ### 1. Stable Export Pattern
 
-Keep the export posture aligned with local, generated, and framework conventions. If the repo uses named object exports, do not rewrite the example as a class. For repo-silent service classes, declare locally and use bottom grouped public value/type exports; keep private contracts private. Public contracts in `types/` use inline declarations with whitespace between them.
+Show the target service's actual export kind and placement. If the repo uses named object exports, do not rewrite the example as a class. Inline and grouped exports can both expose a service; keep private contracts private and preserve generated and framework conventions.
 
 ```ts
 [repo-faithful service export pattern example]

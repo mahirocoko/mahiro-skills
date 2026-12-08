@@ -18,9 +18,8 @@ If the repo follows Mahiro-style component structure, keep that posture visible 
    - hooks initialization
    - section comments
    - return JSX
-6. Public exports, at the bottom when using the Mahiro-style fallback for components
 
-Record the observed local order separately from this preferred blueprint. Preserve established local, generated, or framework-required export syntax. The fallback for `types/` and `utils/` is inline public declarations with whitespace between them; constants and hooks may also export inline. Route named framework exports stay inline; default page exports go at the bottom only where the framework permits. Small components do not need section comments merely to fill this outline.
+Record the observed local order separately from this preferred blueprint. Public exports may be inline or grouped according to the local file kind. Preserve generated and framework-required export forms. Small components do not need section comments merely to fill this outline.
 
 ### Section Comments
 
@@ -49,7 +48,7 @@ Use only populated sections. `_Schema` comes before `_Form` when those labels he
 
 ## Template
 
-Adapt the example to the target repo's real conventions. When the repo is silent, the Mahiro-style fallback uses explicit `I`-prefixed props interfaces, arrow-function components, and bottom public exports. Label that as preferred direction, not observed reality. If the repo has established non-`I` or inline-export conventions, preserve them instead.
+Adapt the example to the target repo's real conventions. When the repo is silent, the Mahiro-style fallback uses explicit `I`-prefixed props interfaces and arrow-function components. Label that as preferred direction, not observed reality. The grouped export below is an example, not a placement rule.
 
 ```tsx
 interface IProfileCardProps {

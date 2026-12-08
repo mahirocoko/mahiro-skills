@@ -54,12 +54,7 @@ type IButtonVariant = 'primary' | 'secondary'
 
 Follow established local type-export conventions. Otherwise, export a props or payload contract only when it is part of the public API or another owner needs it; do not export every local type automatically.
 
-Local, generated, and framework conventions win. When the repo is silent:
-
-- Ordinary components and service classes: declare locally, then bottom grouped public value/type exports.
-- `types/` and `utils/`: export public declarations inline with whitespace between declarations.
-- Constants and hooks may export inline.
-- Routes: named framework exports stay inline; default page exports go at the bottom only where the framework permits.
+Document export kind and placement separately from observed local files of the same kind. Preserve generated signatures and framework-required export forms. Where local placement is not established, inline exports expose a declaration directly; grouped exports can make several related public contracts easier to scan. Do not require either form or infer a convention from the example below.
 
 ```tsx
 // Only when the props contract is public/reused or local policy requires it
@@ -98,14 +93,12 @@ interface IButtonProps extends ComponentProps<'button'> {
   variant?: ButtonVariant
 }
 
-const Button = ({ variant = 'primary', ...props }: IButtonProps) => {
+export const Button = ({ variant = 'primary', ...props }: IButtonProps) => {
   return <button data-variant={variant} {...props} />
 }
-
-export { Button }
 ```
 
-This is the repo-silent fallback: declare the component locally and export its public surface at the bottom, leaving its private props interface unexported. Preserve established inline exports, framework requirements, and generated code when they are the local winner.
+This example exports the component inline and keeps its props private. Adapt the example to the target repo without prescribing export placement.
 
 ### Function Shape
 
