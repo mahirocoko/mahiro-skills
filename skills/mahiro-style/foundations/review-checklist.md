@@ -94,7 +94,7 @@ they do not grant human acceptance or permission to fix an adjacent concern.
 - Flag nested module exports that become too generic for code search, such as `Sidebar` or `Avatar` from `profile/sidebar.tsx` or `profile/avatar.tsx`.
 - Flag shared UI changes that absorb page-specific business rules just to reduce line count in a route or module file.
 - Flag UI trees that get deeper without earning a real semantic, layout, accessibility, state, or ownership boundary.
-- Flag generic AI-looking UI drift: unexplained metric-card walls, fake-premium gradients, decorative pill overload, gratuitous transitions, verbose helper copy, or styling that ignores the repo's product tone.
+- Ground findings in the agreed direction or an observed user problem. A visual technique alone is not evidence of a defect.
 - For a persisted user-owned entity or collection, map the expected lifecycle before calling the surface complete: Create, Read, Update or explicit immutability, Delete or Archive, recovery, and the relevant empty/error/confirmation states. MVP may reduce breadth, but it must not silently omit a primary lifecycle action for data the user owns. Imported catalogs, append-only evidence, audit records, and other intentionally immutable owners are exempt when that boundary is explicit and locally proven.
 - For unresolved or consequential UI/visual-design decisions, consult the designated visual owner or an adviser allowed by the current project/runtime policy for one grounded recommendation before locking direction. Do not mandate a particular provider from this code-style hub. Main retains repo-truth, accessibility and correctness ownership; preserve accepted visual ownership and keep final visual/product acceptance with Mahiro.
 - Flag refactors that preserve logic but noticeably drift from the established product feel of a screen, such as turning a sparse premium surface into a verbose instructional one.
@@ -170,7 +170,7 @@ Apply the same review order everywhere, but let the local repo decide the winnin
 - Did the refactor add HTML wrapper layers or wrapper components that only mirror visual grouping, even though the same UI could stay readable with fewer layers?
 - Does each UI layer have a visible job, or is the depth just hiding weak component boundaries?
 - Did the change preserve the screen's established product feel, or did technically correct logic come with heavier copy, denser spacing, or a less intentional tone?
-- Did the design start from repo-local primitives and product tone, or from generic AI SaaS defaults such as gradient hero cards, pill clusters, and decorative stat grids?
+- Does the implementation preserve the approved design and the intended task across relevant states?
 - If this diff introduces persisted user-owned data, does the user have the expected lifecycle controls and recovery states, or did “MVP” stop at the happy-path create/read flow without an explicit immutable boundary?
 - Did shared primitives keep their default spacing where appropriate, or did the diff add overrides before proving a visual need?
 
@@ -185,7 +185,7 @@ Apply the same review order everywhere, but let the local repo decide the winnin
 - Owner-local versus shared extraction: if a layout child or module child is the only consumer, prefer keeping the data and translation close to that owner.
 - UI structure restraint: extra wrappers need a reason; do not approve anonymous nesting or wrapper components that do not earn a real boundary.
 - Product-feel preservation: if the screen used to feel spare, premium, or direct, refactors should not make it louder or more instructional by accident.
-- Anti-generic UI: product tone, local primitives, accessibility, and real user action beat decorative polish.
+- Separate accessibility, interaction and component-contract findings from optional aesthetic feedback.
 - Truth labeling: separate current repo evidence from preferred Mahiro fallback so the review stays honest.
 
 ## Examples
@@ -200,7 +200,7 @@ Apply the same review order everywhere, but let the local repo decide the winnin
 - "The route got shorter, but the new hook still owns one-off selection, disclosure, and URL-state logic for a single route. Keep that orchestration inline until a reusable boundary actually appears."
 - "The prop list is long, but it still reads as one clear component contract. That is acceptable here; the real issue to watch is leaking parent internals, not prop count by itself."
 - "This diff adds `getInviteErrorMessage()` inside one hook, but the repo already repeats a shared resolver and stable error codes for this failure family. Keep normalization shared and let the render owner translate the final message."
-- "This screen now looks like a generic AI dashboard: four decorative metric cards, extra pills, and motion that the repo never established. Keep only the controls and feedback that help the user act."
+- "The confirmation covers the retry action on a narrow screen. Keep the approved treatment and make retry reachable while the message is present."
 
 ## Anti-Examples
 
@@ -213,5 +213,5 @@ Apply the same review order everywhere, but let the local repo decide the winnin
 - Treating anti-pattern guidance as a separate source to go read later instead of catching the drift directly in this review.
 - Treating long props as an automatic smell without checking whether they still express one clear component contract.
 - Approving deeper UI trees just because the JSX was split up, even though the extra wrappers do not add a real responsibility.
-- Approving generic SaaS polish because it looks complete, while ignoring repo-local product tone, accessibility, and actual user intent.
+- Substituting a preference for simplicity or novelty for the actual brief.
 - Approving a diff that surfaces raw backend error text directly in UI even though the repo already uses a shared error normalization path.

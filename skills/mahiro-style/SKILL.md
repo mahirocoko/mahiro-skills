@@ -1,6 +1,6 @@
 ---
 name: mahiro-style
-description: Mahiro's code, review, and implementation doctrine. Analyzes the requested job, selects relevant guidance, and asks focused scope questions only when needed; users need not remember subcommands. Use for Mahiro-style implementation, refactoring, or review, with repo-local rules first and fallback guidance for naming, structure, i18n, boundaries, state, services, and UI restraint.
+description: Mahiro's code, review, and implementation doctrine. Analyzes the requested job, selects relevant guidance, and asks focused scope questions only when needed; users need not remember subcommands. Use for Mahiro-style implementation, refactoring, or review, with repo-local rules first and fallback guidance for naming, structure, i18n, boundaries, state, services, and UI implementation boundaries. Does not set art direction.
 ---
 
 # /mahiro-style - Mahiro Code Style Hub
@@ -19,6 +19,12 @@ Load Mahiro's code, review, and implementation doctrine before implementing, ref
 - Building a reusable review checklist for repo-specific work
 
 ## Role Boundary
+
+Review implementation, not visual taste. In creative exploration, leave composition
+and expression to the designer. In production, preserve the agreed direction and
+check the actual experience against the brief and local contracts. Distinguish a
+demonstrable usability defect from an aesthetic preference; report conflicts
+without silently redesigning the work.
 
 `mahiro-style` answers: "How should Mahiro-shaped code be implemented or reviewed when the repo has not already decided?"
 

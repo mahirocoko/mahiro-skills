@@ -81,10 +81,10 @@ Where should this code live?
 - Prefer domain wrappers around shared primitives when domain meaning starts to leak.
 - Prefer shallow, explicit UI structure over deep anonymous element trees, pass-through wrapper chains, and fragile descendant styling.
 - Prefer query-backed domain hooks over domain-heavy providers when the real question is how to resolve remote entities, workflow state, or active business context.
-- Prefer preserving the intended product feel of an existing screen during refactors. A change that is structurally cleaner but visually heavier, more explanatory, or less intentional is still a regression.
+- During refactors, preserve the intended experience. Cleaner internals do not justify an unrequested visual change.
 - Prefer shared component defaults first. Reach for spacing and padding overrides only after proving that the screen truly needs them.
 - Prefer UI copy that helps the next user action, not copy that explains internal architecture or permission rules.
-- Prefer product-specific restraint over generic polish. If a card, gradient, pill, animation, or metric does not help the user decide or act, remove it or keep it owner-local until the repo establishes that visual language.
+- Judge the work by its purpose. In brand and marketing work, recognition, emotion and storytelling can be intended outcomes. In product workflows, check comprehension, feedback and recovery. In back-office tasks, check scanning, accuracy and repeated use. A surface may serve several of these goals.
 
 ## Contextual
 
@@ -220,6 +220,6 @@ export const PayrollSummaryCard = ({ period, total, breakdown }: IPayrollSummary
 
 - Copying repo-local mechanics from one reference project into another without checking local doctrine first.
 - Copying a primitive override pattern from one repo into another when the target repo's primitive intentionally owns its shell style.
-- Adding generic metric cards, decorative pills, or transitions because the screen feels sparse, rather than because the product flow needs them.
+- Treating personal taste as a requirement instead of explaining which agreed outcome is at risk.
 - Adding three more wrapper layers during a refactor even though the same layout could stay readable with one named section or row.
 - Repeating full service, state, route, and naming doctrine here instead of routing to their canonical pages.
