@@ -17,6 +17,8 @@ A critique may use any mode without authorizing edits. If the reference could be
 
 ## Replicate: match first, substitute second
 
+For Replicate only, read the [replication workflow](references/replication-workflow.md) to measure the reference, locate the first mismatch across sections and distinguish fidelity issues from defects in the reference.
+
 1. Inspect the supplied frames or authorized live page. Identify the target section, viewport and state. Record section order, columns, gutters, type hierarchy, wrapping, spacing, color relationships, media bounds and subject crop. Inspect narrow layouts and interactions where available. Never infer unseen breakpoints or motion from a still.
 2. Map those relationships to the target project's primitives. When implementation is authorized, establish the layout with equivalent content lengths and media proportions before tuning substitutions. Keep observed interaction triggers, anchors and transitions. Use approved or licensed materials; a visual reference does not grant permission to reuse source files, fonts or artwork.
 3. Swap in the project's copy, imagery, branding and real data. Match the focal point and negative space of replacement media. For a longer title, try the intended line breaks and a local fit adjustment before changing the grid. Preserve meaning, accessibility and product behavior. Flag any material conflict rather than silently changing the direction.

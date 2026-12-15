@@ -510,6 +510,7 @@ describe("install", () => {
       ]);
       const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills");
       expect(existsSync(join(skillsRoot, "art-direction", "references", "comparison.md"))).toBe(true);
+      expect(existsSync(join(skillsRoot, "art-direction", "references", "replication-workflow.md"))).toBe(true);
       expect(existsSync(join(skillsRoot, "studying-codrops", "references", "visual-motion-study.md"))).toBe(true);
       expect(existsSync(join(skillsRoot, "auditing-context-contracts", "scripts", "scan-context-contracts.ts"))).toBe(true);
       expect(receipt.description).toBe("Mahiro Skill | Packaged local skills plus agent-native command entrypoints from the current mahiro-skills bundle.");
