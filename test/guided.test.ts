@@ -197,14 +197,14 @@ describe("guided", () => {
 
   test("runs interactive install flow and confirms install", async () => {
     const temp = makeTempEnv();
-    const prompt = makePromptIo(["install", "pick", "local", "custom-items", "exit"], [["agy"], ["gemini"]], [true]);
+    const prompt = makePromptIo(["install", "pick", "local", "custom-items", "exit"], [["agy"], ["forward"]], [true]);
 
     try {
       const result = expectInstallResult(await runGuided(makeOptions(), temp.env, prompt.io));
 
       expect(result.status).toBe("installed");
       expect(result.agent).toBe("agy");
-      expect(result.installed).toEqual(["gemini"]);
+      expect(result.installed).toEqual(["forward"]);
       expect(prompt.writes.some((entry) => entry.includes("[note:Install preview]"))).toBe(true);
       expect(prompt.writes.some((entry) => entry.includes(" -> "))).toBe(true);
     } finally {
@@ -310,7 +310,7 @@ describe("guided", () => {
   test("runs interactive uninstall for all installed items across all selected agents", async () => {
     const temp = makeTempEnv();
     await runGuided(makeOptions({ mode: "install", agents: ["cursor"], scope: "local", items: ["project"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
-    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
     const prompt = makePromptIo(["uninstall", "all", "local", "all-installed", "exit"], [], [true]);
 
     try {
@@ -318,7 +318,7 @@ describe("guided", () => {
 
       expect(result).toHaveLength(7);
       expect(result.find((entry) => entry.agent === "cursor")?.uninstalled).toEqual(["project"]);
-      expect(result.find((entry) => entry.agent === "agy")?.uninstalled).toEqual(["gemini"]);
+      expect(result.find((entry) => entry.agent === "agy")?.uninstalled).toEqual(["forward"]);
       expect(result.find((entry) => entry.agent === "cursor")?.receiptRemoved).toBe(true);
       expect(result.find((entry) => entry.agent === "agy")?.receiptRemoved).toBe(true);
       expect(prompt.writes.filter((entry) => entry.startsWith("Proceed with uninstall"))).toEqual(["Proceed with uninstall for 7 agents (local)?"]);
@@ -364,7 +364,7 @@ describe("guided", () => {
 
   test("shows receipt detail for a chosen agent and scope", async () => {
     const temp = makeTempEnv();
-    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
 
     const detailPrompt = makePromptIo(["detail", "pick", "local", "exit"], [["agy"]]);
 
@@ -375,9 +375,9 @@ describe("guided", () => {
         {
           agent: "agy",
           scope: "local",
-          installedSkills: ["gemini"],
+          installedSkills: ["forward"],
           installedCommands: [],
-          installed: ["gemini"],
+          installed: ["forward"],
         },
       ]);
       expect(detailPrompt.writes.some((entry) => entry.includes("[note:Receipt: agy (local)]"))).toBe(true);
@@ -396,7 +396,7 @@ describe("guided", () => {
   test("updates all installed receipt items without prompting for agent scope items or overwrite", async () => {
     const temp = makeTempEnv();
     await runGuided(makeOptions({ mode: "install", agents: ["cursor"], scope: "local", items: ["project"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
-    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+    await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
 
     const updatePrompt = makePromptIo(["update", "exit"], [], [true]);
 
@@ -407,7 +407,7 @@ describe("guided", () => {
       expect(updates).toHaveLength(2);
       expect(updates.map((update) => update.agent).sort()).toEqual(["agy", "cursor"]);
       expect(updates.find((update) => update.agent === "cursor")?.installed).toEqual(["project"]);
-      expect(updates.find((update) => update.agent === "agy")?.installed).toEqual(["gemini"]);
+      expect(updates.find((update) => update.agent === "agy")?.installed).toEqual(["forward"]);
       expect(updatePrompt.writes.some((entry) => entry.includes("[note:Install plan] mode: update"))).toBe(true);
       expect(updatePrompt.writes.filter((entry) => entry.includes("[note:Install preview]"))).toHaveLength(2);
       expect(updatePrompt.writes.filter((entry) => entry === "Proceed with update?")).toHaveLength(1);
@@ -465,7 +465,7 @@ describe("guided", () => {
 
   test("home loop returns to Home when final install is declined", async () => {
     const temp = makeTempEnv();
-    const prompt = makePromptIo(["install", "pick", "local", "custom-items", "exit"], [["agy"], ["gemini"]], [false]);
+    const prompt = makePromptIo(["install", "pick", "local", "custom-items", "exit"], [["agy"], ["forward"]], [false]);
 
     try {
       await runGuided(makeOptions(), temp.env, prompt.io);
@@ -535,7 +535,7 @@ describe("guided", () => {
 
     try {
       await expect(
-        runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"] }), temp.env, prompt.io),
+        runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"] }), temp.env, prompt.io),
       ).rejects.toThrow("Guided install cancelled.");
     } finally {
       temp.cleanup();
@@ -810,16 +810,16 @@ describe("guided", () => {
     const prompt = makePromptIo([], [], [], false);
 
     try {
-      await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+      await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
       const result = expectInstalledSummaries(await runGuided(makeOptions({ mode: "list" }), temp.env, prompt.io));
 
       expect(result).toEqual([
         {
           agent: "agy",
           scope: "local",
-          installedSkills: ["gemini"],
+          installedSkills: ["forward"],
           installedCommands: [],
-          installed: ["gemini"],
+          installed: ["forward"],
         },
       ]);
     } finally {
@@ -833,7 +833,7 @@ describe("guided", () => {
 
     try {
       await runGuided(makeOptions({ mode: "install", agents: ["cursor"], scope: "local", items: ["project"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
-      await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["gemini"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+      await runGuided(makeOptions({ mode: "install", agents: ["agy"], scope: "local", items: ["forward"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
 
       const result = expectInstalledSummaries(await runGuided(makeOptions({ mode: "list", agents: ["cursor"] }), temp.env, prompt.io));
 

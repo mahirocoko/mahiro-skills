@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, readdirSync, writeFileSync } from "fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, readdirSync, symlinkSync, writeFileSync } from "fs";
 import { dirname, join, resolve } from "path";
 import { homedir } from "os";
 
@@ -69,19 +69,16 @@ export function parseRepo(input: string, defaultOrg = "mahirocoko"): RepoInfo {
     .trim()
     .replace(/^https?:\/\/github\.com\//, "")
     .replace(/^git@github\.com:/, "")
-    .replace(/\.git$/, "")
-    .replace(/\/$/, "");
+    .replace(/\/$/, "")
+    .replace(/\.git$/, "");
 
-  if (normalized.includes("/")) {
-    const [owner, name] = normalized.split("/");
-    return { owner, name, slug: `${owner}/${name}` };
+  const slug = normalized.includes("/") ? normalized : `${defaultOrg}/${normalized}`;
+  if (!/^[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+$/.test(slug)) {
+    throw new Error("Expected a GitHub repository URL or owner/repo");
   }
-
-  return {
-    owner: defaultOrg,
-    name: normalized,
-    slug: `${defaultOrg}/${normalized}`,
-  };
+  const [owner, name] = slug.split("/");
+  if (name === "." || name === "..") throw new Error("Expected a repository name");
+  return { owner, name, slug };
 }
 
 export function repoInfoFromPath(repoPath: string): RepoInfo | null {
@@ -105,11 +102,47 @@ export function findGhqRepo(input: string): string | null {
   const ghqList = run(["ghq", "list", "-p"]);
   if (!ghqList.ok) return null;
 
-  const match = ghqList.stdout
+  const matches = ghqList.stdout
     .split("\n")
-    .find((line) => line.toLowerCase().endsWith(`/${input.toLowerCase()}`));
+    .filter((line) => line.toLowerCase().endsWith(`/${input.toLowerCase()}`));
 
-  return match || null;
+  return matches.length === 1 ? matches[0] : null;
+}
+
+export function resolveTrackingRepo(input: string, org?: string): RepoInfo {
+  if (input.includes("/") || org) return parseRepo(input, org);
+  const path = findGhqRepo(input);
+  const repo = path && repoInfoFromPath(path);
+  if (!repo) throw new Error("No unique GitHub checkout. Specify owner/repo.");
+  return repo;
+}
+
+export function linkTrackedRepo(slug: string, linkPath: string): string {
+  const source = `github.com/${slug}`;
+  const lookup = () => {
+    const result = run(["ghq", "list", "-p", "-e", source]);
+    if (!result.ok) throw new Error(result.stderr || "Cannot list ghq repositories");
+    const paths = result.stdout.split("\n").filter(Boolean);
+    if (paths.length > 1) throw new Error(`Multiple checkouts for ${slug}`);
+    return paths[0];
+  };
+
+  let target = lookup();
+  if (lstatExists(linkPath)) {
+    if (target && existsSync(target) && safeReadlink(linkPath) === target) return target;
+    throw new Error(`Existing tracking path does not match ${slug}: ${linkPath}`);
+  }
+
+  if (!target) {
+    const clone = run(["ghq", "get", source]);
+    if (!clone.ok) throw new Error(clone.stderr || `Cannot clone ${slug}`);
+    target = lookup();
+  }
+  if (!target || !existsSync(target)) throw new Error(`Cannot resolve checkout for ${slug}`);
+
+  mkdirSync(dirname(linkPath), { recursive: true });
+  symlinkSync(target, linkPath);
+  return target;
 }
 
 function resolveLinkTarget(linkPath: string, rawTarget: string): string {

@@ -24,7 +24,7 @@ The confirmation must include:
 
 - title
 - date
-- start time
+- start time and timezone (include the local equivalent if different)
 - duration or end time
 - exact calendar name before booking
 - notes or agenda summary, if any
@@ -39,12 +39,13 @@ If the user already gave a clear confirmation in the immediately preceding turn,
 2. Apply defaults only for missing low-risk details.
 3. Ask one concise question only if a missing detail materially changes the event, such as an unknown date or ambiguous time.
 4. Confirm before booking, including the exact calendar name, unless the previous turn already confirmed those exact details.
-5. Create the event with `osascript` against macOS Calendar.
-6. Report the created title, date, time, duration, and whether notes were added.
+5. Resolve the confirmed date and timezone to an instant before creation. Convert to the Mac's local date and time, including day rollover. If a daylight-saving transition skips or repeats the requested time, clarify the intended instant before booking.
+6. Create once, then read back the event on the selected calendar. Match title, start, end and notes to the confirmation. If the result is uncertain, check that interval before retrying; do not create a duplicate.
+7. Report the verified time in the requested timezone, duration and notes status, or explain what could not be verified.
 
 ## AppleScript Pattern
 
-Use `osascript` with Calendar. Prefer a clear script over brittle shell date parsing when relative dates like tomorrow are involved.
+This example is only for tomorrow at 13:00 in the Mac’s local timezone. For an actual booking substitute the confirmed local date, time and duration; do not recalculate “tomorrow” after a delayed confirmation.
 
 Pass user-controlled values as `osascript` arguments instead of interpolating them into AppleScript source. This avoids broken scripts or script injection when titles, notes, locations, or calendar names contain quotes, backslashes, or newlines.
 
@@ -73,7 +74,7 @@ When adding notes, build the multiline text before calling `osascript`, then pas
 
 ```bash
 event_notes=$'Agenda:\n1. Update\n2. Key issues\n3. Next steps'
-/usr/bin/osascript - "$event_title" "$event_notes" "$calendar_name" <<'APPLESCRIPT'
+# Pass "$event_notes" as the second argument to the complete script above.
 ```
 
 ## Safety Rules

@@ -1,7 +1,6 @@
 ---
 name: recap
-description: Session orientation and awareness. Use when starting work, resuming context, or answering status questions.
-trigger: /recap
+description: Orient a session, resume context, or answer status questions from current evidence. Use for recap or what remains, not to write a retrospective or create a handoff.
 ---
 
 # /recap — Session Orientation & Awareness
@@ -21,7 +20,9 @@ trigger: /recap
 
 ## Retrieval Order
 
-For explicitly Herdr Tasks-backed work, resolve the verified installed helper and actual selected absolute store using `working-tasks` (when installed) and the active host's Tasks documentation: check whether the active Tasks mod has a `props.store` override instead of assuming the `appHome()` default. Before any helper invocation with `--store`, verify that exact path exists as a regular file; if missing, ambiguous or unverifiable, stop without opening a new board. Read the selected issue as JSON with `python3 "$HELPER" --store "$STORE" show ID` (or `show UUID --identity=uuid` for an ambiguous alias); if no issue was selected, use `list --archived` before claiming the board has no pending work. The project label is not a store locator. A CLI read can upgrade an existing store: honor the host backup/deployment gate before first access. Recover the agreed brief from Description, then reconcile it with newer human decisions and current repo/runtime truth. Imported steps are read-only provenance, not current execution status. Task status is not proof of a live writer. Do not create, install or change status during orientation. If verified helper/store access is unavailable, including in a non-Herdr environment, say task evidence was unavailable rather than falling back to tsk. In `--quick`, report any intentionally skipped task read instead of making a whole-board claim.
+Start with the current session and live repository. If an issue or board was explicitly selected, read it through the host's authorized interface and reconcile it with newer decisions and current repo/runtime truth. A task status is not proof of a live writer. Do not install tools or change status during orientation. Report unavailable evidence or an intentionally skipped task read in quick mode; never infer an empty board.
+
+For Herdr Tasks only, see [board reads](references/board.md).
 
 Use this evidence order every time:
 

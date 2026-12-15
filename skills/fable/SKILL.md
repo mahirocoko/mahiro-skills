@@ -1,6 +1,6 @@
 ---
 name: fable
-description: Orchestrates hard, long-running, ambiguous, or high-risk work through an explicit mission, falsifiable hypotheses, bounded retries, adaptive specialist lanes, checkpoints, and fresh-context verification. Use when the user invokes /fable or asks for Fable-style execution, when two or more hard-task triggers apply, or when the same hypothesis has failed twice. Do not trigger for Cursor Fable model selection alone.
+description: Orchestrates hard, long-running, ambiguous, or high-risk work through bounded hypotheses, checkpoints, and fresh verification. Use for /fable, explicit Fable-style execution, two or more hard-task signals, the same hypothesis failing twice, or static checks passing while required runtime behavior still fails. Do not trigger for Cursor Fable model selection alone.
 ---
 
 # /fable — Bounded hard-task orchestration

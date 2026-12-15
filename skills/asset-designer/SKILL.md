@@ -1,19 +1,11 @@
 ---
 name: asset-designer
-description: Directs website image assets and Agy/Gemini-first dicut work with an explicit Codex fallback. Use when users want to cut out/dicut images, remove backgrounds, separate layers, clean edges, create transparent PNG assets, generate missing web assets, or prepare production-ready asset packs for UI/web projects.
+description: Directs website image assets and Agy/Gemini-first dicut work with an explicit Codex fallback. Use for image prompts, overlay-safe crops, Codex source art, web or game asset packs, background removal, transparent PNGs, layer separation, edge cleanup and QA.
 ---
 
 # /asset-designer
 
-Use this skill when the user wants practical website image assets, not just prompts.
-
-This is a guidance-only skill. It does not run a local script. It defines how to think like a personal asset designer: inspect inputs, decide whether to cut out, separate layers, clean edges, generate replacements, and deliver web-usable assets.
-
-Pair with `web-asset-prompts` whenever new image-generation prompts are needed.
-
-Boundary: use this skill for asset planning, cutout cleanup strategy, layer separation, delivery manifests, and deciding what assets a page needs. Use `web-asset-prompts` for the actual prompt specs and prompt rewrites.
-
-Phase role: `asset-designer` is the asset director. It answers **what assets should exist, how they should be produced, how they should be packaged, and how they should be QA'd**. It should not become the primary prompt writer for a single image; delegate that step to `web-asset-prompts`.
+Start at the requested step. For one prompt, read the [image prompt guide](references/image-prompts.md) and return the spec without running production. For Codex source art, provenance or an explicit fallback, read the [Codex production guide](references/codex-production.md). For a full pack, plan the assets first and verify each deliverable below.
 
 ## Skill routing
 
@@ -21,10 +13,10 @@ Phase role: `asset-designer` is the asset director. It answers **what assets sho
 | --- | --- |
 | Decide what assets a UI/page needs, filenames, layers, QA, delivery manifest | `asset-designer` |
 | Dicut, remove backgrounds, clean edges, or separate layers | `asset-designer` for the contract; Agy/Gemini through `direct-cli` as the first semantic-dicut candidate writer |
-| Write/refine one production-ready image prompt/spec | `web-asset-prompts` |
-| Have Codex generate/source production-ish asset families | `codex-asset-production`; hand selected sources back to this workflow for dicut routing |
-| Run a Codex dicut fallback or same-input A/B | `codex-asset-production` after the fallback trigger is named |
-| Generate/source/clean sprite-like raster assets | Let the target repo own the runtime contract; use this skill for asset roles and dicut QA, with `codex-asset-production` only for Codex source or fallback lanes |
+| Write/refine one production-ready image prompt/spec | the [image prompt guide](references/image-prompts.md) |
+| Have Codex generate/source production-ish asset families | the [Codex production guide](references/codex-production.md); hand selected sources back to this workflow for dicut routing |
+| Run a Codex dicut fallback or same-input A/B | the [Codex production guide](references/codex-production.md) after the fallback trigger is named |
+| Generate/source/clean sprite-like raster assets | Let the target repo own the runtime contract; use this skill for asset roles and dicut QA, with the [Codex production guide](references/codex-production.md) only for Codex source or fallback lanes |
 | Open panes for Cursor/Agy/Codex execution | `direct-cli` as executor layer only |
 
 
@@ -33,7 +25,7 @@ Recommended chain:
 ```txt
 repo-grounded product/page brief
   -> asset-designer asset plan / manifest
-  -> web-asset-prompts per-asset generation prompts
+  -> per-asset generation prompts
   -> image generation
   -> inspect native alpha; skip dicut when usable
   -> only if extraction is needed: Agy/Gemini-first dicut, with explicit Codex fallback/A-B
@@ -72,6 +64,8 @@ When the user wants an asset pack, define the expected output before any generat
 ## Dicut executor routing
 
 For newly generated cutouts, prefer a proven provider-native transparency control and inspect the actual output alpha and compositing. Prompt wording alone does not prove transparency. If native alpha passes, skip dicut; otherwise allow one justified correction before taking the extraction route. Existing opaque sources and required layer separation can enter dicut directly.
+
+For a verified solid key with no foreground overlap, test the deterministic key workflow below on a copy before requesting semantic extraction. Inspect edge detail and partial alpha on contrasting backgrounds. If the key damages the subject or the matte is ambiguous, keep the original and use the semantic route. Never substitute a key for missing source detail.
 
 Use Agy/Gemini as the first semantic-dicut candidate writer on comparable visual extraction work. Resolve and visibly verify the current Agy/Gemini model through `direct-cli`; reject model-selection warnings or silent fallback before sending the real task.
 
@@ -154,7 +148,7 @@ Workflow:
    - `product-transparent-cutout`
    - `ingredient-transparent-cutout`
    - `journal-image`
-4. Use `web-asset-prompts` doctrine to write generation prompts.
+4. Write one generation prompt per missing asset using the prompt guide.
 5. Prefer chroma-key cutout sources when true transparency is unreliable.
 6. Keep outputs web-composable: crop safe, edge safe, no fake text, no watermark, no clipped subject.
 
@@ -229,6 +223,20 @@ When generating missing assets:
 - generate fewer, more useful assets over many generic images
 - no placeholder assets, no dummy fillers, no empty shells
 
+## Replacing artwork on an existing page
+
+1. Inventory visible placements across the agreed page scope before generating or swapping assets.
+   Include alternate states and responsive or theme-specific media where the page has them.
+2. Map each placement to its content owner, source file, and rendered crops or derived assets.
+   Check shared consumers on other routes and dependent images such as gallery covers. For each,
+   record whether to replace, regenerate, or retain it; do not silently broaden the page scope.
+3. Verify the new artwork in the actual page and its affected consumers, not just the raw files.
+   Check the displayed crop, alt text, and content pairing; regenerate stale derivatives from the
+   updated source or page.
+4. When removal is in scope, retire superseded delivery files only after checking their references
+   and confirming the affected consumers load the replacements. Keep original source or generation
+   receipts separate from the shipped bundle unless their removal is also requested.
+
 ## Acceptance checks
 
 Before delivery, verify the asset pack against the intended use.
@@ -250,7 +258,7 @@ Asset roles: <list roles>
 Recommended workflow: <steps>
 Deliverables: <filenames and formats>
 Risks: <hair/fur/glass/shadow/crop/fringe/etc>
-Prompts needed: <yes/no; use web-asset-prompts if yes>
+Prompts needed: <yes/no; use the prompt guide if yes>
 ```
 
 For a concrete asset pack, return a manifest:
@@ -285,7 +293,7 @@ Recommended workflow:
 6. QA on warm cream, white, dark green, and the target card background.
 Deliverables: product-subject.png, product-subject.webp, product-shadow.png, product-preview.png, notes.md
 Risks: label fidelity, edge halo, baked-in shadow, clipped product corners
-Prompts needed: no, unless a replacement or missing angle must be generated with web-asset-prompts
+Prompts needed: no, unless a replacement or missing angle must be generated with the prompt guide
 ```
 
 ### No image to asset manifest
@@ -301,10 +309,10 @@ Asset-designer response:
 ```md
 | filename | role | ratio | format | source strategy | expected QA checks | notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| olive-leaf-source.png | chroma-key cutout source | 1:1 | PNG | generate via web-asset-prompts | clean key edge, no crop loss, works on light and dark backgrounds | use #ff00ff key for green subject |
-| tonic-vessel-source.png | chroma-key cutout source | 4:5 | PNG | generate via web-asset-prompts | label-free, stable silhouette, crop-safe on card frame | no labels, no floor plane |
-| avocado-card.jpg | full-bleed photo card | 4:5 | JPG/PNG | generate via web-asset-prompts | text-safe area, no clipped subject, works in narrow card crops | crop-safe with no text |
-| mineral-powder-source.png | chroma-key cutout source | 1:1 | PNG | generate via web-asset-prompts | generous padding, edge clarity, no placeholder fill | preserve generous padding |
+| olive-leaf-source.png | chroma-key cutout source | 1:1 | PNG | generate from prompt | clean key edge, no crop loss, works on light and dark backgrounds | use #ff00ff key for green subject |
+| tonic-vessel-source.png | chroma-key cutout source | 4:5 | PNG | generate from prompt | label-free, stable silhouette, crop-safe on card frame | no labels, no floor plane |
+| avocado-card.jpg | full-bleed photo card | 4:5 | JPG/PNG | generate from prompt | text-safe area, no clipped subject, works in narrow card crops | crop-safe with no text |
+| mineral-powder-source.png | chroma-key cutout source | 1:1 | PNG | generate from prompt | generous padding, edge clarity, no placeholder fill | preserve generous padding |
 ```
 
 ## When to ask one question
@@ -320,15 +328,6 @@ Otherwise choose the safest production default and proceed.
 
 ## Pairing
 
-- Use `web-asset-prompts` for prompt rewriting and generated-asset prompt doctrine.
+- Use the [image prompt guide](references/image-prompts.md) for prompt rewriting and generated-asset prompt doctrine.
 - Use `imagegen` when actual raster generation or editing is required.
 - Use the target repo's approved product/page brief when the asset plan belongs to a larger landing-page or UI handoff.
-
-## Boundary with `web-asset-prompts`
-
-Keep the two skills separate:
-
-- `asset-designer`: multi-asset planning, filenames, roles, layer strategy, crop variants, QA backgrounds, and delivery manifest.
-- `web-asset-prompts`: one asset request at a time, final prompt wording, ratio/output format, crop safety, and image-generation constraints.
-
-If a user asks “what images does this page need?”, start here. If a user asks “write the prompt for this one image/cutout/background”, use `web-asset-prompts`.

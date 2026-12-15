@@ -1,6 +1,6 @@
 ---
 name: studying-codrops
-description: Studies Codrops/Tympanus articles, live demos, source repositories, showcases, case studies, spotlights, and curated archives as explicit evidence. Use only when the user names Codrops/Tympanus or invokes studying-codrops to map the site, study an item or theme, compare references, or produce project-fit adaptation guidance. Does not auto-load for ordinary frontend work and does not turn Codrops into a universal style doctrine.
+description: Studies Codrops/Tympanus articles, live demos, source repositories, showcases, case studies, spotlights, and curated archives as explicit evidence. Use only when the user names Codrops/Tympanus or invokes studying-codrops to map the site, study an item or theme, compare visual taste or motion across references, or produce project-fit adaptation guidance. Does not auto-load for ordinary frontend work and does not turn Codrops into a universal style doctrine.
 ---
 
 # Studying Codrops
@@ -75,6 +75,8 @@ Do not require every edge to exist. Mark missing, inaccessible, stale, or unrela
 ### Theme
 
 Build a stratified set across relevant lanes and time periods. Avoid letting recent GSAP, Three.js, WebGL, or award-site work dominate merely because it is abundant. Compare at least one counterexample or low-complexity alternative when the decision matters.
+
+For effect discovery or section-level study, start with the [visual and motion study](references/visual-motion-study.md) before selecting examples. Bound the search to the interaction and target component, not a whole-site style.
 
 ### Compare
 
@@ -160,6 +162,8 @@ Use short paraphrases. Do not copy article bodies.
 ### 4. Observe live behavior
 
 Record viewport, browser, date, states tested, input method, responsive behavior, performance symptoms, failures, and accessibility risks. If rendered/browser evidence is unavailable, say so and do not infer behavior from prose or a cover image.
+
+For visual taste, reference comparison or motion breakdowns, use [visual and motion study](references/visual-motion-study.md). Separate visible cues from interpretation and measured beats from estimates. Hand off only a requested design decision, not every study.
 
 ### 5. Inspect source only when material
 

@@ -20,18 +20,13 @@ describe("control-room-goals execution contract", () => {
     expect(contract).toContain("A worker report is evidence input, not automatic proof or Goal completion");
   });
 
-  test("keeps one explicit Letta subagent routing owner", () => {
+  test("routes through current host capabilities without a bundled model catalog", () => {
     const contract = readFileSync(contractPath, "utf8");
 
-    expect(contract).toContain("## Local subagent routing policy");
-    expect(contract).toContain("Letta `Agent` routing surface, not direct CLI model slugs");
-    expect(contract).toContain("gpt-5.6-luna-max");
-    expect(contract).toContain("gpt-5.6-terra-medium");
-    expect(contract).toContain("gpt-5.6-terra-high");
-    expect(contract).toContain("gpt-5.6-sol-high");
-    expect(contract).toContain("gpt-5.6-luna-low");
-    expect(contract).not.toContain("plus-pro");
-    expect(contract).toContain("replace superseded entries here");
+    expect(contract).toContain("The active host owns model and role selection");
+    expect(contract).toContain("applicable role locks");
+    expect(contract).toContain("rather than silently substituting");
+    expect(contract).not.toMatch(/\bgpt-\d/);
   });
 
   test("removes the completed Luna pilot machinery from the active bundle", () => {

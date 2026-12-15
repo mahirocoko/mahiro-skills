@@ -1,5 +1,5 @@
 ---
-description: Orchestrate hard, ambiguous, long-running, or repeatedly failing work through bounded hypotheses, adaptive specialist lanes, checkpoints, and fresh verification. This is a workflow mode, not Cursor Fable model selection.
+description: Orchestrates hard, long-running, ambiguous, or high-risk work through bounded hypotheses, checkpoints, and fresh verification. Use for /fable, explicit Fable-style execution, two or more hard-task signals, the same hypothesis failing twice, or static checks passing while required runtime behavior still fails. Do not trigger for Cursor Fable model selection alone.
 allowed-tools:
   - Bash
   - Read

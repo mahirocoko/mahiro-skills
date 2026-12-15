@@ -9,10 +9,8 @@ approved objective and an evidence-backed terminal report.
 
 - The main agent owns task state, user communication, final synthesis, and Goal
   evidence.
-- `UpdatePlan` exposes immediate execution progress.
-- `Agent` calls launch temporary lanes; they do not transfer final ownership.
-- A subagent definition's recommended model is not a reliable local routing
-  guarantee. Pass `model` explicitly on every non-trivial delegated lane.
+- Use session steps when available; otherwise summarize progress in chat.
+- Delegation does not transfer final ownership. Distinguish requested routing from the actual executor reported by the host.
 - Skills can define and validate the protocol, but cannot intercept a provider
   turn, enforce wall-clock timeout, or change the main model by themselves.
 
@@ -70,20 +68,9 @@ text, a file, a commit, a PR, or runtime proof before claiming completion.
 
 ## Local subagent routing policy
 
-These IDs belong to the Letta `Agent` routing surface, not direct CLI model slugs. Treat this table as the single current owner for this execution contract: verify each route against the live runtime before dispatch, replace superseded entries here, and never append an old and new catalog side by side. This is a local policy, not a universal model ranking.
+The active host owns model and role selection. Inspect its live capabilities, applicable role locks and approved provider before dispatch. Use the host's supported delegation interface and preserve the requested model and effort where configurable. Never translate a role into a hard-coded model or copy a CLI catalog here.
 
-| Role | Explicit model | Use |
-| --- | --- | --- |
-| Long implementation / execute-to-DoD | `gpt-5.6-luna-max` | Patient long-task executor |
-| Narrow read-only scout | `gpt-5.6-luna-max` | Bounded repo/history mapping |
-| Routine specialist or review | `gpt-5.6-terra-medium` | Fast bounded specialist work |
-| Interactive fix/controller | `gpt-5.6-terra-high` | Low-latency implementation loop |
-| Architecture/UI/frontier/final judgment | `gpt-5.6-sol-high` | Bounded high-judgment escalation |
-| Explicit commit request | `gpt-5.6-luna-low` | Existing safe commit lane |
-
-Do not auto-switch the main model during a task. Use a bounded subagent for a
-different judgment tier. Sol should judge a prepared evidence packet, not crawl
-a broad repository or conversation history without bounds.
+If a requested route is unavailable, report that limitation rather than silently substituting another provider or switching the main model. When delegation is optional, do the work locally and identify any missing independent review.
 
 ## Minimum subagent packet
 
@@ -101,7 +88,7 @@ Checks
 Wall-time budget
 Partial handoff requirement
 Stop/block conditions
-Explicit model
+Requested role/model and any host-enforced constraints
 ```
 
 Operational constraints:

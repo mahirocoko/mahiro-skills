@@ -84,11 +84,10 @@ describe("cli", () => {
       const payload = parseJson(listResult.stdout) as Array<{ agent: string; installedSkills: string[]; installedCommands: string[] }>;
       const skillsOnlyAgents = new Set(["agy", "letta-code", "pi"]);
       expect(payload.length).toBe(7);
-      expect(payload.every((entry) => entry.installedSkills.length === 27)).toBe(true);
+      expect(payload.every((entry) => entry.installedSkills.length === 23 && entry.installedSkills.includes("thai-writer") && entry.installedSkills.includes("art-direction"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("mahiro-go-style"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("skill-doctor"))).toBe(true);
-      expect(payload.every((entry) => entry.installedSkills.includes("working-tasks"))).toBe(true);
-      expect(payload.every((entry) => entry.installedSkills.includes("herdr-cli"))).toBe(true);
+      expect(payload.every((entry) => entry.installedSkills.includes("asset-designer"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("review-comment"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("creating-character-ip"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("auditing-context-contracts"))).toBe(true);
@@ -101,7 +100,7 @@ describe("cli", () => {
       expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("motion-design"))).toBe(true);
       expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("studying-codrops"))).toBe(true);
       expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("creating-character-ip"))).toBe(true);
-      expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("herdr-cli"))).toBe(true);
+      expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("asset-designer"))).toBe(true);
     } finally {
       temp.cleanup();
     }
@@ -315,7 +314,7 @@ describe("cli", () => {
       expect(help.exitCode).toBe(0);
       expect(new TextDecoder().decode(help.stdout)).toContain("No directory recursion or implicit HOME scope");
       expect(runCli(["list", "--agent", "letta-code", "--scope", "global"], temp.env).exitCode).toBe(0);
-      expect(runCli(["plan", "herdr-cli", "--agent", "letta-code", "--scope", "global"], temp.env).exitCode).toBe(0);
+      expect(runCli(["plan", "asset-designer", "--agent", "letta-code", "--scope", "global"], temp.env).exitCode).toBe(0);
     } finally {
       temp.cleanup();
     }

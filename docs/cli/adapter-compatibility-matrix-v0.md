@@ -23,7 +23,6 @@ This document records the current install surfaces for the supported adapters. T
 - Agy install does not copy Markdown or TOML command artifacts.
 - If a v2 receipt from the retired Gemini CLI adapter exists, Agy install removes only unchanged receipt-managed canonical skills and TOML commands. Modified, invalid, and unrelated files are preserved with warnings.
 
-The standalone packaged `gemini` skill remains a workflow for Gemini web/MQTT control. It is a skill payload, not an install adapter.
 
 ## Shared rules
 

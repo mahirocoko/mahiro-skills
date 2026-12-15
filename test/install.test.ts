@@ -89,7 +89,7 @@ function makeSafetyFixture() {
 }
 
 describe("install", () => {
-  const piCore = ["recap", "rrr", "forward", "mahiro-style", "working-tasks"];
+  const piCore = ["recap", "rrr", "forward", "mahiro-style"];
 
   test("Pi skips all command artifacts and removes only installed skill trigger metadata", () => {
     const temp = makeTempEnv();
@@ -484,16 +484,14 @@ describe("install", () => {
 
       expect(result.description).toBe("Mahiro Skill | Packaged local skills plus agent-native command entrypoints from the current mahiro-skills bundle.");
       expect(result.installed).toEqual([
+        "art-direction",
         "asset-designer",
         "auditing-context-contracts",
-        "codex-asset-production",
         "control-room-goals",
         "creating-character-ip",
         "direct-cli",
         "fable",
         "forward",
-        "gemini",
-        "herdr-cli",
         "learn",
         "mac-calendar-booking",
         "mahiro-docs-rules-init",
@@ -508,11 +506,12 @@ describe("install", () => {
         "rrr",
         "skill-doctor",
         "studying-codrops",
-        "web-asset-prompts",
-        "watch",
-        "working-tasks",
+        "thai-writer",
       ]);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "auditing-context-contracts", "scripts", "scan-context-contracts.ts"))).toBe(true);
+      const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills");
+      expect(existsSync(join(skillsRoot, "art-direction", "references", "comparison.md"))).toBe(true);
+      expect(existsSync(join(skillsRoot, "studying-codrops", "references", "visual-motion-study.md"))).toBe(true);
+      expect(existsSync(join(skillsRoot, "auditing-context-contracts", "scripts", "scan-context-contracts.ts"))).toBe(true);
       expect(receipt.description).toBe("Mahiro Skill | Packaged local skills plus agent-native command entrypoints from the current mahiro-skills bundle.");
     } finally {
       temp.cleanup();
@@ -554,11 +553,11 @@ describe("install", () => {
     }
   });
 
-  test("preserves opaque gemini subtree", () => {
+  test("preserves opaque direct-cli subtree", () => {
     const temp = makeTempEnv();
     try {
-      install("claude-code", "local", ["gemini"], false, temp.env);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".claude", "skills", "gemini", "extension", "manifest.json"))).toBe(true);
+      install("claude-code", "local", ["direct-cli"], false, temp.env);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".claude", "skills", "direct-cli", "scripts", "select-backend.sh"))).toBe(true);
     } finally {
       temp.cleanup();
     }
@@ -782,25 +781,21 @@ describe("install", () => {
   test("installs Agy-first dicut routing for Letta Code", () => {
     const temp = makeTempEnv();
     try {
-      const result = install("letta-code", "local", ["web-asset-prompts", "asset-designer", "codex-asset-production", "direct-cli"], false, temp.env);
+      const result = install("letta-code", "local", ["asset-designer", "direct-cli"], false, temp.env);
       const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills");
       const assetDesigner = readFileSync(join(skillsRoot, "asset-designer", "SKILL.md"), "utf8");
-      const codexAssetProduction = readFileSync(join(skillsRoot, "codex-asset-production", "SKILL.md"), "utf8");
-      const webAssetPrompts = readFileSync(join(skillsRoot, "web-asset-prompts", "SKILL.md"), "utf8");
+      const codexAssetProduction = readFileSync(join(skillsRoot, "asset-designer", "references", "codex-production.md"), "utf8");
+      const webAssetPrompts = readFileSync(join(skillsRoot, "asset-designer", "references", "image-prompts.md"), "utf8");
       const directCli = readFileSync(join(skillsRoot, "direct-cli", "SKILL.md"), "utf8");
-      const directCliPlaybook = readFileSync(join(skillsRoot, "direct-cli", "playbook.md"), "utf8");
 
-      expect(result.installed).toEqual(["web-asset-prompts", "asset-designer", "codex-asset-production", "direct-cli"]);
+      expect(result.installed).toEqual(["asset-designer", "direct-cli"]);
       expect(assetDesigner).toContain("description: Mahiro Skill | Directs website image assets and Agy/Gemini-first dicut work with an explicit Codex fallback");
       expect(assetDesigner).toContain("Agy/Gemini as the first semantic-dicut candidate writer");
       expect(assetDesigner).toContain("remains the explicit dicut fallback and same-input A/B lane");
       expect(codexAssetProduction).toContain("Route final dicut through Agy first and retain Codex fallback");
-      expect(webAssetPrompts).toContain("routes Agy/Gemini first and keeps Codex as an explicit fallback/A-B lane");
+      expect(webAssetPrompts).toContain("## Single-asset preflight");
       expect(directCli).toContain("use `asset-designer` as the front-door workflow");
-      expect(directCliPlaybook).toContain("`agy-dicut`");
-      expect(directCliPlaybook).toContain("`codex-dicut-fallback`");
       expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "commands", "asset-designer.md"))).toBe(false);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "commands", "codex-asset-production.md"))).toBe(false);
     } finally {
       temp.cleanup();
     }
@@ -872,29 +867,22 @@ describe("install", () => {
       const installedSkillPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "direct-cli", "SKILL.md");
       const installedPlaybookPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "direct-cli", "playbook.md");
       const installedSelectorPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "direct-cli", "scripts", "select-backend.sh");
-      const installedFanoutPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "direct-cli", "scripts", "prompt-fanout.py");
-      const installedJobsPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "skills", "direct-cli", "scripts", "herdr-jobs.py");
       const installedCommandPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".opencode", "commands", "direct-cli.md");
 
       expect(result.status).toBe("installed");
       expect(existsSync(installedPlaybookPath)).toBe(true);
       expect(existsSync(installedSelectorPath)).toBe(true);
       expect(statSync(installedSelectorPath).mode & 0o111).not.toBe(0);
-      expect(existsSync(installedFanoutPath)).toBe(true);
-      expect(statSync(installedFanoutPath).mode & 0o111).not.toBe(0);
-      expect(existsSync(installedJobsPath)).toBe(true);
-      expect(statSync(installedJobsPath).mode & 0o111).not.toBe(0);
       for (const [source, installed] of [
         [sourceSkillPath, installedSkillPath],
         [sourceCommandPath, installedCommandPath],
       ] as const) {
         const description = readFileSync(source, "utf8").match(/^description: (.+)$/m)?.[1];
         expect(description).toContain("watchable Cursor, Antigravity, and Codex lanes");
-        expect(description).toContain("explicit cross-project T3 Code thread handoffs");
+        expect(description).toContain("interactive external CLI session");
         expect(description).not.toContain("Mahiro Skill |");
         expect(readFileSync(installed, "utf8")).toContain(`description: Mahiro Skill | ${description}`);
       }
-      expect(readFileSync(installedPlaybookPath, "utf8")).toContain("## T3 thread handoff");
       expect(readFileSync(installedPlaybookPath, "utf8")).not.toContain("## Gemini CLI direct playbook");
       expect(readFileSync(installedPlaybookPath, "utf8")).toContain("## Cursor CLI direct playbook");
       expect(readFileSync(installedPlaybookPath, "utf8")).toContain("## Antigravity CLI direct playbook");

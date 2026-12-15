@@ -1,5 +1,5 @@
 ---
-description: Explicit Codrops/Tympanus study lane for mapping the site, joining article/demo/source evidence, comparing creative-web techniques, and producing project-fit lessons without turning Codrops into a universal style doctrine.
+description: Explicit Codrops/Tympanus study lane for mapping the site, joining article/demo/source evidence, comparing visual taste, motion and creative-web techniques, and producing project-fit lessons without turning Codrops into a universal style doctrine.
 allowed-tools:
   - Bash
   - Read

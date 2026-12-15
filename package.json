@@ -1,7 +1,7 @@
 {
   "name": "mahiro-skills",
   "private": true,
-  "version": "0.1.156",
+  "version": "0.1.157",
   "type": "module",
   "packageManager": "bun@1.2.22",
   "bin": {
@@ -10,8 +10,6 @@
   "scripts": {
     "cli": "bun ./src/cli.ts",
     "skills:global": "bun ./scripts/global-skill-manager.ts",
-    "gemini:build-extension": "bun x esbuild skills/gemini/extension/background-src.js --bundle --outfile=skills/gemini/extension/background.js --format=esm --platform=browser",
-    "gemini:verify": "bun run gemini:build-extension && bun run typecheck && bun test",
     "test": "bun test",
     "test:skills-cli": "bun ./scripts/skills-cli-smoke.ts",
     "test:agy-runtime": "bun ./scripts/agy-runtime-smoke.ts",
@@ -19,12 +17,10 @@
   },
   "dependencies": {
     "@clack/core": "0.5.0",
-    "@clack/prompts": "^0.11.0",
-    "mqtt": "^5.15.0"
+    "@clack/prompts": "^0.11.0"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "esbuild": "0.27.4",
     "typescript": "^5.9.3"
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "fs";
+import { mkdirSync, readFileSync, readlinkSync, writeFileSync } from "fs";
 import { join } from "path";
+import { makeTempEnv } from "./helpers";
 
 function readRepoFile(...segments: string[]) {
   return readFileSync(join(import.meta.dir, "..", ...segments), "utf8");
@@ -44,5 +45,49 @@ describe("learn and project skill contracts", () => {
     expect(utils).toContain('["ghq", "root"]');
     expect(utils).toContain("learnOriginsFile");
     expect(learnScript).toContain('const originPath = join(repoDir, "origin")');
+  });
+
+  test("tracking reuses an exact checkout and preserves conflicting paths", () => {
+    const temp = makeTempEnv();
+    try {
+      const source = join(temp.root, "other-root", "github.com", "example", "repo");
+      const state = join(temp.root, "state");
+      mkdirSync(source, { recursive: true });
+      writeFileSync(join(temp.root, "ghq"), `#!/bin/sh
+if [ "$*" = "list -p" ]; then
+  echo "$SOURCE"
+  echo "/another/github.com/other/repo"
+  exit 0
+fi
+[ "$*" = "list -p -e github.com/example/repo" ] || exit 2
+echo "$SOURCE"
+`, { mode: 0o755 });
+      const track = (action: string, ...args: string[]) => Bun.spawnSync([
+        process.execPath, join(import.meta.dir, "..", "skills", "project", "scripts", action + ".ts"),
+        ...(args.length ? args : ["https://github.com/example/repo.git/"]),
+      ], {
+        env: { PATH: temp.root, SOURCE: source, REPO_ROOT: temp.root, AGENT_STATE_DIR: state },
+      });
+
+      expect(track("learn").exitCode).toBe(0);
+      expect(track("learn").exitCode).toBe(0);
+      expect(readlinkSync(join(state, "learn/example/repo/origin"))).toBe(source);
+      expect(readFileSync(join(state, "learn/.origins"), "utf8")).toBe("example/repo\n");
+      expect(track("incubate", "repo").stderr.toString()).toContain("No unique GitHub checkout");
+      expect(track("learn", "https://github.com/example/repo/issues/3").exitCode).not.toBe(0);
+      expect(track("incubate", "https://example.org/example/repo").stderr.toString()).toContain("Expected a GitHub repository");
+      expect(track("incubate").exitCode).toBe(0);
+      const occupied = join(state, "incubate/example/repo");
+      expect(track("reunion", "example/repo").exitCode).toBe(0);
+      expect(track("offload", "example/repo").exitCode).not.toBe(0);
+      expect(readlinkSync(occupied)).toBe(source);
+      expect(track("offload", "example/repo", "incubate").exitCode).toBe(0);
+      expect(readlinkSync(join(state, "learn/example/repo/origin"))).toBe(source);
+      writeFileSync(occupied, "keep");
+      expect(track("incubate").exitCode).not.toBe(0);
+      expect(readFileSync(occupied, "utf8")).toBe("keep");
+    } finally {
+      temp.cleanup();
+    }
   });
 });

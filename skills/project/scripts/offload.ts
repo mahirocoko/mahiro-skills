@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
-import { appendFileSync, mkdirSync, unlinkSync } from "fs";
+import { appendFileSync, lstatSync, mkdirSync, unlinkSync } from "fs";
 import { join } from "path";
 import {
-  findTrackedProject,
+  matchesSlug,
   getPaths,
   getTrackedIncubateProjects,
   getTrackedLearnProjects,
@@ -10,10 +10,10 @@ import {
   today,
 } from "./utils.ts";
 
-const input = process.argv[2];
+const [input, mode] = process.argv.slice(2);
 
-if (!input) {
-  console.log(`Usage: bun "${import.meta.path}" [slug|all]`);
+if (!input || (mode && mode !== "learn" && mode !== "incubate")) {
+  console.log(`Usage: bun "${import.meta.path}" <owner/repo|all> [learn|incubate]`);
   process.exit(1);
 }
 
@@ -22,6 +22,7 @@ mkdirSync(paths.logDir, { recursive: true });
 const logFile = join(paths.logDir, `offload-${today()}.log`);
 
 function offloadProject(projectPath: string) {
+  if (!lstatSync(projectPath).isSymbolicLink()) throw new Error(`Not a tracking link: ${projectPath}`);
   unlinkSync(projectPath);
 }
 
@@ -29,7 +30,7 @@ function collectProjects() {
   return [
     ...getTrackedLearnProjects(paths.learnDir),
     ...getTrackedIncubateProjects(paths.incubateDir),
-  ];
+  ].filter((project) => !mode || project.mode === mode);
 }
 
 if (input === "all") {
@@ -49,7 +50,12 @@ if (input === "all") {
   process.exit(0);
 }
 
-const project = findTrackedProject(collectProjects(), input);
+const matches = collectProjects().filter((project) => matchesSlug(project, input));
+if (matches.length > 1) {
+  console.error("Ambiguous project. Specify the exact owner/repo and tracking mode before unlinking.");
+  process.exit(1);
+}
+const project = matches[0];
 if (!project) {
   console.log(`Not found: ${input}`);
   process.exit(1);

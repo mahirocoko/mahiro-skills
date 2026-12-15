@@ -98,6 +98,7 @@ describe("skill pattern adaptation phase a", () => {
 
     expect(forward).toContain("asks before any commit or push");
     expect(forward).toContain("Do not force-add ignored `.agent-state` files.");
+    expect(forward).toContain("Commit and push each require explicit permission");
     expect(forward).toContain("/forward --only` creates the handoff only. Do not commit, push, or enter planning flow.");
     expect(forward).toContain("if the handoff lives under ignored `.agent-state`, do not force-add it");
   });
@@ -499,16 +500,15 @@ describe("skill pattern adaptation phase a", () => {
     }
   });
 
-  test("direct-cli documents multi-pane fanout and write policy", () => {
+  test("direct-cli keeps interactive CLI selection and recovery scoped to one executor", () => {
     const skill = readRepoFile("skills", "direct-cli", "SKILL.md");
     const playbook = readRepoFile("skills", "direct-cli", "playbook.md");
     const readme = readRepoFile("skills", "direct-cli", "README.md");
     const selector = readRepoFile("skills", "direct-cli", "scripts", "select-backend.sh");
-    const jobs = readRepoFile("skills", "direct-cli", "scripts", "herdr-jobs.py");
     const command = readRepoFile("commands", "direct-cli.md");
     const rootReadme = readRepoFile("README.md");
 
-    expect(skill).toContain("## Multi-pane Job Sessions");
+    expect(skill).toContain("Use one interactive executor per request");
     expect(skill).toContain("## Backend Selection");
     expect(skill).toContain("`--backend auto|hc|herdr-core|orca|herdr|tmux`");
     expect(skill).toContain("`ORCA_TERMINAL_HANDLE`");
@@ -533,74 +533,6 @@ describe("skill pattern adaptation phase a", () => {
     expect(playbook).toContain('[ "$ORCA_JOB_WORKTREE" = "$ORCA_TARGET_WORKTREE" ]');
     expect(skill).toContain("`herdr agent start`");
     expect(skill).toContain("`herdr agent prompt`");
-    expect(skill).toContain("same-prompt fanout");
-    expect(skill).toContain("scripts/prompt-fanout.py");
-    expect(skill).toContain("do not call `agent wait` against the old idle state");
-    expect(skill).toContain("## Callback-Primary Herdr Jobs");
-    expect(skill).toContain("scripts/herdr-jobs.py");
-    expect(skill).toContain("`auto` selects callback only after");
-    expect(skill).toContain("Callback mode launches a lightweight detached lifecycle guard");
-    expect(skill).toContain("not the full result-capture watcher or a controller Monitor");
-    expect(skill).toContain("one-shot silence deadline remains armed until parent acknowledgement");
-    expect(skill).toContain("Do not arm a controller `Monitor` when `herdr-jobs.py start` reports `mode=callback`");
-    expect(skill).toContain("must observe real `working` activity");
-    expect(skill).toContain("continuously confirm a stable `idle`/`done` state");
-    expect(skill).toContain("at most one metadata-only parent wake per job");
-    expect(skill).toContain("Accepted transport suppresses an immediate duplicate guard wake but never finalizes the job");
-    expect(skill).toContain("one atomic single-line metadata-only `pane.run`");
-    expect(skill).toContain("accepted delivery is not receipt or proof");
-    expect(skill).toContain("report_ready");
-    expect(skill).toContain("reject `--backend orca --detach`");
-    expect(skill).toContain("`--backend hc --detach`");
-    expect(skill).toContain("`--backend herdr-core --detach`");
-    expect(skill).toContain("Codex in HC requires `--no-daemon`");
-    expect(skill).toContain("HC same-prompt fanout needs exact prompt hashing");
-    expect(skill).toContain("unique exact `TARGET_CWD` checkout Space");
-    expect(skill).toContain("Space containing the exact `HC_TERMINAL_ID`");
-    expect(skill).toContain("never the app's focused Space");
-    expect(playbook).toContain("### HC lane lifecycle");
-    expect(playbook).toContain("Codex **must use `--no-daemon`** under HC");
-    expect(playbook).toContain("unique exact `TARGET_CWD` checkout Space");
-    expect(playbook).toContain("exact caller `HC_TERMINAL_ID`");
-    expect(playbook).toContain("Never use `herdr-app status.space` as the default destination");
-    expect(playbook).toContain('`--label "herdr.space=$DEST_SPACE_ID"`');
-    expect(readme).toContain("unique exact target-checkout Space");
-    expect(readme).toContain("exact caller `HC_TERMINAL_ID`");
-    expect(command).toContain("unique exact target-checkout");
-    expect(command).toContain("never use `status.space`");
-    expect(selector).toContain("DIRECT_CLI_HC_TIMEOUT_SECONDS");
-    expect(skill).toContain("`--backend tmux --detach`");
-    expect(skill).toContain("does not inject a new message into the current Letta conversation");
-    expect(skill).toContain("herdr-jobs.py\" receive \"$JOB_ID\"");
-    expect(skill).toContain("herdr-jobs.py\" retry \"$JOB_ID\"");
-    expect(skill).toContain("herdr-jobs.py\" audit \"$JOB_ID\"");
-    expect(skill).toContain("audit \"$JOB_ID\" --include-bodies");
-    expect(skill).toContain("Idempotency keys are scoped to the exact sender");
-    expect(skill).toContain("then run `recover`");
-    expect(skill).toContain("from the exact parent only");
-    expect(skill).toContain("first requires a fully dispatched `running` job");
-    expect(skill).toContain("durable guard evidence that every target was observed `working`");
-    expect(skill).toContain("exits with `recovery=deferred`");
-    expect(skill).toContain("already has a final callback record");
-    expect(skill).toContain("Do not launch `letta -p`");
-    expect(skill).toContain("never prompt, body, result, or failure-summary text");
-    expect(skill).toContain("not reconciled as failed merely because they have no full watcher");
-    expect(skill).toContain("tmux load-buffer");
-    expect(skill).toContain("one writer per file/asset contract");
-    expect(skill).toContain("Multi-pane output collection is receipt-bound");
-    expect(skill).toContain("This does not restrict multi-pane execution");
-    expect(skill).toContain("globally newest file");
-    expect(skill).toContain("exact provider-returned output identity");
-    expect(skill).not.toContain("$CODEX_HOME/generated-images");
-    expect(skill).toContain("Antigravity newline caveat");
-    expect(skill).toContain("--prompt-interactive");
-    expect(skill).toContain("`playbook.md` is the single owner of the curated role-to-model list");
-    expect(skill).toContain("`codex debug models`");
-    expect(skill).toContain("pass native `agy --effort <level>` only after the selected model is known to support it");
-    expect(skill).toContain("silent default-model fallback");
-    expect(skill).toContain("model_reasoning_effort");
-    expect(skill).toContain("Codex itself does not expose a `--effort` flag");
-    expect(skill).toContain("Never infer `ultra`");
     expect(skill).toContain("Cursor uses `--yolo --approve-mcps --trust`");
     expect(skill).toContain("Antigravity uses `--dangerously-skip-permissions`");
     expect(skill).toContain("Codex uses `--dangerously-bypass-approvals-and-sandbox`");
@@ -618,51 +550,13 @@ describe("skill pattern adaptation phase a", () => {
     expect(skill).not.toContain("/direct-cli gemini");
     expect(skill).not.toContain("gemini --help");
 
-    expect(playbook).toContain("## Multi-pane job sessions");
     expect(playbook).toContain("## Backend contract");
     expect(playbook).toContain("scripts/select-backend.sh");
     expect(selector).toContain('herdr pane get "$HERDR_PANE_ID"');
     expect(selector).toContain("no usable backend");
-    expect(jobs).toContain('f"Job finished with status: {status}"');
-    expect(jobs).not.toContain('f"{status}: {summary}"');
-    expect(jobs).toContain("CALLBACK_SCHEMA");
-    expect(jobs).toContain("MAX_MESSAGE_BYTES = 8 * 1024");
-    expect(jobs).toContain("MAX_MESSAGES = 200");
-    expect(jobs).toContain("capture_callback_context");
-    expect(jobs).toContain("launch_callback_guard");
-    expect(jobs).toContain("command_callback_guard");
-    expect(jobs).toContain("claim_callback_guard_wake");
-    expect(jobs).toContain("revalidated_target_state");
-    expect(jobs).toContain("lifecycle-ended-without-final-callback");
-    expect(jobs).toContain("revalidate_current_participant");
-    expect(jobs).toContain("command_recover");
-    expect(jobs).toContain("reconcile_job");
-    expect(jobs).toContain('"wait"');
-    expect(jobs).toContain('"job_dir": str(job_dir)');
-    expect(playbook).toContain("### Same-conversation live return");
-    expect(playbook).toContain("Callback wakes and `receive` remain the durable worker/parent path");
-    expect(rootReadme).toContain("callback-primary routing");
-    expect(rootReadme).toContain("explicit receive/retry/audit");
-    expect(rootReadme).not.toContain("Detached Phase 1 jobs");
-    expect(command).toContain("herdr-jobs.py wait <job-id> --json");
-    expect(command).toContain("explicit `--mode callback`");
-    expect(command).toContain("must not also receive a controller Monitor");
-    expect(command).toContain("bounded background `Monitor`");
-    expect(skill).toContain("a turn interruption is not cancellation");
-    expect(skill).toContain("use `TaskStop` for explicit closeout");
-    expect(playbook).toContain("never arm a duplicate merely because the parent turn was interrupted");
-    expect(playbook).toContain("confirm it stopped");
-    expect(command).toContain("do not re-arm it after an interrupted turn");
-    expect(command).toContain("close it explicitly with `TaskStop`");
-    expect(command).not.toContain("and start the packaged durable watcher");
-    expect(command).toContain("do not emulate return by launching a second `letta -p` turn");
     expect(playbook).toContain("One job maps to one `direct-<job-slug>` tab");
     expect(playbook).toContain('herdr agent start "$CODEX_AGENT"');
     expect(playbook).toContain('herdr agent wait "$CODEX_AGENT"');
-    expect(skill).toContain("use a bounded background `Monitor` instead of foreground `herdr agent wait`");
-    expect(skill).toContain("lifecycle evidence is not execution proof");
-    expect(playbook).toContain("Do not hold Main in a foreground task-completion wait");
-    expect(playbook).toContain("A transient `done`/`idle` observation is only a wake signal");
     expect(playbook).toContain('CODEX_AGENT="d${PANE_HASH}c"');
     expect(playbook).toContain("requested.isdisjoint(active)");
     expect(playbook).toContain("agent_name_taken");
@@ -671,28 +565,6 @@ describe("skill pattern adaptation phase a", () => {
     expect(playbook).toContain("herdr pane process-info --pane");
     expect(playbook).toContain("agent_pane_busy");
     expect(playbook).toContain("Running inside Orca or Herdr with `--backend tmux` intentionally creates a nested multiplexer");
-    expect(playbook).toContain("byte-identical input at the Herdr CLI argument boundary");
-    expect(playbook).toContain("A naive `agent prompt` followed immediately by `agent wait` is unsafe");
-    expect(playbook).toContain("### Callback-primary detached Herdr jobs");
-    expect(playbook).toContain("--mode callback");
-    expect(playbook).toContain("Do not add a controller Monitor for a job whose start result says `mode=callback`");
-    expect(playbook).toContain("then run `recover \"$JOB_ID\"`");
-    expect(playbook).toContain("Accepted `agent.prompt`/`pane.run` delivery is not receipt or proof");
-    expect(playbook).toContain("transport acceptance alone never finalizes");
-    expect(playbook).toContain("ledger is capped at 200");
-    expect(playbook).toContain("controller's background Monitor");
-    expect(playbook).toContain("list --json");
-    expect(playbook).toContain("collect \"$JOB_ID\"");
-    expect(playbook).toContain("Role fanout");
-    expect(playbook).toContain("Same-prompt fanout");
-    expect(playbook).toContain("Send byte-identical prompt content to every pane.");
-    expect(playbook).toContain("Main agent owns final merge/synthesis into the real worktree.");
-    expect(playbook).toContain("Treat multi-pane output collection as receipt-bound");
-    expect(playbook).toContain("Never discover a lane's result by scanning a shared output root for the newest file");
-    expect(playbook).toContain("does not restrict multi-pane execution");
-    expect(playbook).toContain("do not infer a provider directory name or session/call layout");
-    expect(playbook).not.toContain("$CODEX_HOME/generated-images");
-    expect(readme).toContain("Multi-pane output collection is receipt-bound rather than recency-based");
     expect(playbook).toContain("Antigravity multiline prompt caveat");
     expect(playbook).toContain("agy --model claude-opus-5-5-high --dangerously-skip-permissions");
     expect(playbook).toContain("Antigravity explicit Anthropic alternatives:");
@@ -700,10 +572,10 @@ describe("skill pattern adaptation phase a", () => {
     expect(playbook).toContain("catalog-confirmed, not foreground-launch-verified");
     expect(playbook).not.toContain("claude-opus-4-6-thinking");
     expect(playbook).not.toContain("claude-sonnet-4-6");
-    expect(playbook).toContain("`gemini-3.8-flash-high`");
-    expect(playbook).toContain("`gemini-3.8-flash-medium`");
-    expect(playbook).toContain("only after High fails and the user approves lower effort");
-    expect(playbook).not.toContain("gemini-3.7-flash");
+    for (const surface of [skill, command, playbook, readme]) {
+      expect(surface).toContain("T3-first for orchestration");
+    }
+    expect(skill.indexOf("T3-first for orchestration")).toBeLessThan(skill.indexOf("## Backend Selection"));
     expect(playbook).toContain("`codex debug models`");
     expect(playbook).toContain("Cursor Fable 5.1 reasoning model");
     expect(playbook).toContain("## Curated routing policy");
@@ -719,7 +591,6 @@ describe("skill pattern adaptation phase a", () => {
     expect(playbook).toContain("agent --model \"claude-opus-5-5-high\" --yolo --approve-mcps --trust");
     expect(playbook).not.toContain("agent --model \"claude-opus-5-thinking-high\"");
     expect(playbook).not.toContain("cursor-grok-4.6-high");
-    expect(playbook).toContain('herdr agent start "$CURSOR_AGENT" --kind cursor');
     expect(playbook).toContain("--dangerously-bypass-approvals-and-sandbox");
     expect(playbook).not.toContain("Do not use `--dangerously-bypass-approvals-and-sandbox` by default");
     expect(playbook).toContain('codex --model "gpt-6.2-astra" -c model_reasoning_effort=high');
@@ -744,20 +615,11 @@ describe("skill pattern adaptation phase a", () => {
     expect(playbook).not.toContain("gemini-task");
     expect(playbook).not.toContain("gemini --help");
 
-    expect(readme).toContain("same-prompt fanout");
-    expect(readme).toContain("callback-primary");
-    expect(readme).toContain("Accepted delivery is never receipt/proof");
-    expect(readme).toContain("recover");
-    expect(readme).toContain("persists positive `working` evidence");
-    expect(readme).toContain("bounded synchronous output capture");
-    expect(readme).toContain("defers terminalization while work is active, state changed, or a final callback already exists");
     expect(readme).toContain("`--backend auto`");
     expect(readme).toContain("`--backend orca`");
     expect(readme).toContain("`--backend herdr`");
     expect(readme).toContain("`--backend tmux`");
     expect(readme).toContain("binary presence alone is not enough");
-    expect(readme).toContain("checks byte identity at the boundary");
-    expect(readme).toContain("Agy specifically");
     expect(readme).toContain("The curated role-to-model mapping has one owner: `playbook.md`");
     expect(readme).not.toContain("`kimi-k3-high`");
     expect(readme).not.toContain("Gemini CLI");
@@ -766,27 +628,15 @@ describe("skill pattern adaptation phase a", () => {
     for (const wrapper of [command]) {
       expect(wrapper).toContain("`--backend auto|hc|herdr-core|orca|herdr|tmux`");
       expect(wrapper).toContain("`--workspace ID`");
-      expect(wrapper).toContain("`--detach`");
-      expect(wrapper).toContain("Reject HC (including herdr-core alias), Orca and tmux detach");
       expect(wrapper).toContain("never silently switch after creating state");
       expect(wrapper).toContain("current curated role/model choices");
       expect(wrapper).toContain("live CLI catalog");
       expect(wrapper).not.toContain("`kimi-k3-high`");
       expect(wrapper).toContain("reject any fallback warning or visible model mismatch");
-      expect(wrapper).toContain("continuously stable `idle`/`done` window");
-      expect(wrapper).toContain("not authorization for blind fallback capture");
       expect(wrapper).not.toContain("Antigravity `Claude Opus 4.6 (Thinking)`");
     }
 
-    expect(rootReadme).toContain("callback-primary routing");
-    expect(rootReadme).toContain("exact parent-pane receipt capture");
-    expect(rootReadme).toContain("stable termination");
-    expect(rootReadme).toContain("exact-parent synchronous recovery after completed dispatch");
-    expect(rootReadme).toContain("defers terminalization while work or callback evidence remains active");
-    expect(rootReadme).toContain("one atomic metadata-only `pane.run`");
-    expect(rootReadme).toContain("there is no tmux fallback");
     expect(rootReadme).toContain("foreground-verified stable `--model` slugs");
-    expect(rootReadme).toContain("auto-selected HC/legacy Herdr/Orca/tmux backends");
     expect(rootReadme).toContain("Auto validates HC current holder/core and exact live caller first");
     expect(rootReadme).toContain("then Orca only from an exact live caller-terminal receipt plus a tracked current path");
     expect(rootReadme).toContain("reject fallback warnings/model mismatches");
@@ -794,13 +644,11 @@ describe("skill pattern adaptation phase a", () => {
     expect(rootReadme).not.toContain("For Agy, prefer exact `--model` labels");
   });
 
-  test("codex asset production delegates model policy without nested ultra fanout", () => {
-    const skill = readRepoFile("skills", "codex-asset-production", "SKILL.md");
+  test("codex asset production preserves model policy and provider provenance", () => {
+    const skill = readRepoFile("skills", "asset-designer", "references", "codex-production.md");
 
     expect(skill).toContain("Resolve each Codex lane's current model/effort through `direct-cli`");
     expect(skill).toContain("do not invent effort-suffixed slugs");
-    expect(skill).toContain("Treat Codex `ultra` as a job-level automatic-delegation choice");
-    expect(skill).toContain("Do not combine several manual Codex panes with ultra in every pane");
     expect(skill).toContain("Propagate the owning workflow's source requirement unchanged");
     expect(skill).toContain("hash-bound provider receipt");
     expect(skill).toContain("do not let later dicut, manifest, or mechanical QA upgrade it");
@@ -810,28 +658,25 @@ describe("skill pattern adaptation phase a", () => {
     expect(skill).toContain("Treat a provider or tool claim such as `transparent: true` as request/receipt evidence");
     expect(skill).toContain("actual raster mode and alpha extrema/corners");
     expect(skill).toContain("source-ready-normalization-required");
-    expect(skill).toContain("bounded Cursor/Agy/Codex lanes");
-    expect(skill).not.toContain("bounded Codex/Gemini/Agy lanes");
   });
 
   test("asset workflow routes semantic dicut to Agy first with explicit Codex fallback", () => {
     const assetDesigner = readRepoFile("skills", "asset-designer", "SKILL.md");
-    const webAssetPrompts = readRepoFile("skills", "web-asset-prompts", "SKILL.md");
-    const codexAssetProduction = readRepoFile("skills", "codex-asset-production", "SKILL.md");
+    const webAssetPrompts = readRepoFile("skills", "asset-designer", "references", "image-prompts.md");
+    const codexAssetProduction = readRepoFile("skills", "asset-designer", "references", "codex-production.md");
     const directCli = readRepoFile("skills", "direct-cli", "SKILL.md");
     const directCliReadme = readRepoFile("skills", "direct-cli", "README.md");
-    const directCliPlaybook = readRepoFile("skills", "direct-cli", "playbook.md");
     const rootReadme = readRepoFile("README.md");
     const index = readRepoFile("skills", "llms.txt");
     const assetCommand = readRepoFile("commands", "asset-designer.md");
-    const codexCommand = readRepoFile("commands", "codex-asset-production.md");
 
     expect(assetDesigner).toContain("Agy/Gemini as the first semantic-dicut candidate writer");
     expect(assetDesigner).toContain("remains the explicit dicut fallback and same-input A/B lane");
     expect(assetDesigner).toContain("Never switch executors silently");
     expect(assetDesigner).toContain("white fur or low-contrast details can be deleted or hardened");
 
-    for (const contract of [webAssetPrompts, codexAssetProduction, directCli, directCliReadme, rootReadme, index, assetCommand, codexCommand]) {
+    expect(webAssetPrompts).toContain("## Final prompt QA");
+    for (const contract of [codexAssetProduction, rootReadme, index, assetCommand]) {
       expect(contract).toContain("Agy/Gemini");
       expect(contract).toContain("Codex");
     }
@@ -841,16 +686,12 @@ describe("skill pattern adaptation phase a", () => {
     expect(codexAssetProduction).not.toContain("Make Codex own final dicut and edge QA");
     expect(codexAssetProduction).not.toContain("Codex owns image generation plus asset-designer-style cutout/cleanup");
 
-    expect(directCliPlaybook).toContain("`agy-dicut`");
-    expect(directCliPlaybook).toContain("`codex-dicut-fallback`");
-    expect(directCliPlaybook).not.toContain("| 2 | `codex-dicut`");
-    expect(directCliPlaybook).not.toContain("source/dicut/QA role fanout");
     expect(directCli).toContain("use `asset-designer` as the front-door workflow");
     expect(directCliReadme).toContain("use `/asset-designer` as the front door");
   });
 
   test("codex asset production keeps bounded VFX asset roles under repo-local gameplay authority", () => {
-    const skill = readRepoFile("skills", "codex-asset-production", "SKILL.md");
+    const skill = readRepoFile("skills", "asset-designer", "references", "codex-production.md");
 
     for (const role of ["vfx-source", "vfx-dicut", "vfx-atlas", "vfx-runtime-composition", "vfx-accessibility-review"]) {
       expect(skill).toContain(role);
@@ -885,8 +726,7 @@ describe("skill pattern adaptation phase a", () => {
     expect(skill).toContain("Goal Mode owns mission truth");
     expect(skill).toContain("Execution Run is optional coordination for complex external lanes");
     expect(skill).toContain("Do not require it\n  for simple edits");
-    expect(skill).toContain("`letta:agent=<agent-id>;conversation=<conversation-id>`");
-    expect(skill).toContain("`default` is not globally unique");
+    expect(skill).toContain("complete host-issued task and session identity");
     expect(skill).toContain("not readiness, execution, or result proof");
     expect(skill).toContain("A handed-off `code_evidence_intake` is caller metadata, not proof");
     expect(skill).toContain("Code Evidence owns fresh repository/check attribution");

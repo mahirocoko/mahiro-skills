@@ -21,6 +21,20 @@ Mismatch and severity:
 
 Review at normal speed first. Slow motion can diagnose velocity and overlap but cannot prove the experience feels correct at real speed.
 
+## Motion inventory and frame comparison
+
+Group visible events by trigger, not by CSS selector. Inventory only the beats that compete for attention or carry meaning:
+
+| Trigger / clock | Leading change and anchor | Completion / interruption | Reduced equivalent | Evidence |
+| --- | --- | --- | --- | --- |
+| Example: select a different floor | Map changes around a stable stairwell; floor and legend update together | Latest selection wins even mid-transition | Replace the map without travel; retain the new details | Proposed until exercised |
+
+For each relevant entrance, persistent loop, scroll response, hover, navigation or exit, decide whether to keep, simplify or omit it. A moving background should not compete with a short-lived confirmation. Record intentional stillness as well as animation.
+
+For an approved reference match, align recordings at the initiating event, not the start of the video. Compare the same viewport, content and input. Sample onset, a meaningful intermediate pose, overlap, settle and the actual return path. Cite timestamps or frames with known frame rate. For scroll or pointer control match input progress, not seconds. Label observations, estimates and source values separately; two stills cannot identify an easing curve.
+
+Replay the build at normal speed, interrupt and reverse it, then repeat with reduced motion. Report **expected beat → observed difference → consequence → smallest correction → recheck**. Check whether focus and readable state follow the latest action. If either recording or runtime is unavailable, name the missing evidence rather than claiming parity.
+
 ## Audit matrix
 
 ### Purpose and semantics

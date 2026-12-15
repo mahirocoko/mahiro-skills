@@ -1,5 +1,5 @@
 ---
-description: Session orientation and awareness. Use when starting work, resuming context, or answering status questions.
+description: Orient a session, resume context, or answer status questions from current evidence. Use for recap or what remains, not to write a retrospective or create a handoff.
 allowed-tools:
   - Bash
   - Read

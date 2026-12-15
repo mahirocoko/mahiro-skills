@@ -41,7 +41,6 @@ Support OpenCode, Claude Code, Cursor, Agy, Codex, Letta Code, and Pi without fo
 - OpenCode, Claude Code, Cursor, and Codex keep their documented skill/command roots.
 - Letta Code copies Agent Skills only to `.agents` locally and `~/.letta` globally.
 - Pi copies Agent Skills only to `.pi` locally or `${PI_CODING_AGENT_DIR:-~/.pi/agent}` globally; only installed skill `trigger` frontmatter is omitted.
-- The standalone packaged `gemini` skill remains an opaque skill tree and is not an install adapter.
 
 ## Deferred items
 

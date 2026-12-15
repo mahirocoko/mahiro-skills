@@ -1,5 +1,5 @@
 ---
-description: Explore a codebase with parallel agents by cloning, reading, and documenting it. Use when the user wants to study a repo in depth.
+description: Study a local or external codebase and document findings. Use for learn, explore, or study requests, with parallel readers when available. Not for locating a checkout, tracking projects, session mining, or starting development.
 allowed-tools:
   - Bash
   - Read

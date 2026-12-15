@@ -11,7 +11,7 @@ description: Create a session retrospective and optionally capture a gated non-c
 /rrr              # Quick retro, main agent
 /rrr --detail     # Full template, main agent
 /rrr --dig        # Reconstruct past timeline from session history if available
-/rrr --deep       # 5 parallel agents (read DEEP.md)
+/rrr --deep       # Five perspectives, parallel when permitted (read DEEP.md)
 ```
 
 **NEVER use parallel/deep agents outside `--deep`.**
@@ -74,214 +74,9 @@ date "+%H:%M %Z (%A %d %B %Y)"
 git log --oneline -10 && git diff --stat HEAD~5
 ```
 
-### 1.5. Generate / Refresh Pulse Metrics
+### 1.5. Refresh derived metrics
 
-```bash
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-AGENT_STATE_DIR="${AGENT_STATE_DIR:-$REPO_ROOT/.agent-state}"
-mkdir -p "$AGENT_STATE_DIR/metrics"
-export AGENT_STATE_DIR
-export CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'unknown')"
-export MODIFIED_FILES_COUNT="$(git status --short 2>/dev/null | wc -l | tr -d ' ')"
-python3 - <<'PY'
-import json
-import os
-import subprocess
-from collections import Counter
-from datetime import date, datetime, timedelta
-from pathlib import Path
-
-agent_state_dir = Path(os.environ["AGENT_STATE_DIR"])
-retros_root = agent_state_dir / "memory" / "retrospectives"
-metrics_dir = agent_state_dir / "metrics"
-metrics_dir.mkdir(parents=True, exist_ok=True)
-
-retro_files = sorted(retros_root.glob("*/*/*.md")) if retros_root.exists() else []
-counts_by_day = Counter()
-
-for path in retro_files:
-    try:
-        counts_by_day[date.fromisoformat(f"{path.parts[-3]}-{path.parts[-2]}")] += 1
-    except Exception:
-        continue
-
-today = datetime.now().date()
-total_sessions = len(retro_files)
-today_sessions = counts_by_day.get(today, 0)
-active_days = len(counts_by_day)
-
-streak_days = 0
-cursor = today
-while counts_by_day.get(cursor, 0) > 0:
-    streak_days += 1
-    cursor -= timedelta(days=1)
-
-last7 = sum(counts_by_day.get(today - timedelta(days=i), 0) for i in range(7))
-prev7 = sum(counts_by_day.get(today - timedelta(days=i), 0) for i in range(7, 14))
-if prev7 == 0:
-    week_change_pct = 100.0 if last7 > 0 else 0.0
-else:
-    week_change_pct = round(((last7 - prev7) / prev7) * 100, 1)
-
-branch = os.environ.get("CURRENT_BRANCH", "unknown")
-modified_files = int(os.environ.get("MODIFIED_FILES_COUNT", "0") or "0")
-
-try:
-    recent_commits = int(
-        subprocess.check_output(
-            ["git", "rev-list", "--count", "--since=30.days", "HEAD"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        or "0"
-    )
-except Exception:
-    recent_commits = 0
-
-if today_sessions <= 1:
-    current_session_size = "small"
-elif today_sessions <= 3:
-    current_session_size = "medium"
-else:
-    current_session_size = "large"
-
-generated_at = datetime.now().isoformat(timespec="seconds")
-
-project_payload = {
-    "generatedAt": generated_at,
-    "source": "rrr-derived",
-    "totalSessions": total_sessions,
-    "todaySessions": today_sessions,
-    "activeDays": active_days,
-    "avgSessionsPerActiveDay": round(total_sessions / active_days, 2) if active_days else 0,
-    "sizes": {
-        "today": current_session_size,
-        "thresholds": {"smallMax": 1, "mediumMax": 3, "largeMin": 4},
-    },
-    "branches": {
-        "current": {
-            "name": branch,
-            "recentCommits30d": recent_commits,
-        }
-    },
-}
-
-heartbeat_payload = {
-    "generatedAt": generated_at,
-    "source": "rrr-derived",
-    "streak": {"days": streak_days},
-    "weekChangePct": week_change_pct,
-    "today": {
-        "sessions": today_sessions,
-        "modifiedFiles": modified_files,
-        "hasGitChanges": modified_files > 0,
-    },
-}
-
-(metrics_dir / "project.json").write_text(json.dumps(project_payload, indent=2) + "\n")
-(metrics_dir / "heartbeat.json").write_text(json.dumps(heartbeat_payload, indent=2) + "\n")
-PY
-```
-
-These files are local derived snapshots, not canonical telemetry. Prefer metrics that can be grounded from local retrospectives and git state; do not invent message counts when the agent cannot observe them.
-
-### 1.6. Read Pulse Context (optional)
-
-```bash
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-AGENT_STATE_DIR="${AGENT_STATE_DIR:-$REPO_ROOT/.agent-state}"
-cat "$AGENT_STATE_DIR/metrics/project.json" 2>/dev/null
-cat "$AGENT_STATE_DIR/metrics/heartbeat.json" 2>/dev/null
-```
-
-If you combine gather + pulse generation + pulse reads into one Bash tool call, prefer plain sequential commands or `;` separators.
-Do **not** place `&&` immediately after a heredoc terminator such as `PY`, because that can trip shell parsing in practice.
-
-Safe combined shape:
-
-```bash
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-AGENT_STATE_DIR="${AGENT_STATE_DIR:-$REPO_ROOT/.agent-state}"
-date "+%H:%M %Z (%A %d %B %Y)"
-git log --oneline -10
-git diff --stat HEAD~5
-mkdir -p "$AGENT_STATE_DIR/metrics"
-export AGENT_STATE_DIR
-export CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'unknown')"
-export MODIFIED_FILES_COUNT="$(git status --short 2>/dev/null | wc -l | tr -d ' ')"
-python3 - <<'PY'
-import json
-import os
-import subprocess
-from collections import Counter
-from datetime import date, datetime, timedelta
-from pathlib import Path
-
-agent_state_dir = Path(os.environ["AGENT_STATE_DIR"])
-retros_root = agent_state_dir / "memory" / "retrospectives"
-metrics_dir = agent_state_dir / "metrics"
-retro_files = sorted(retros_root.glob("*/*/*.md")) if retros_root.exists() else []
-counts_by_day = Counter()
-
-for path in retro_files:
-    try:
-        counts_by_day[date.fromisoformat(f"{path.parts[-3]}-{path.parts[-2]}")] += 1
-    except Exception:
-        continue
-
-today = datetime.now().date()
-total_sessions = len(retro_files)
-today_sessions = counts_by_day.get(today, 0)
-active_days = len(counts_by_day)
-streak_days = 0
-cursor = today
-while counts_by_day.get(cursor, 0) > 0:
-    streak_days += 1
-    cursor -= timedelta(days=1)
-last7 = sum(counts_by_day.get(today - timedelta(days=i), 0) for i in range(7))
-prev7 = sum(counts_by_day.get(today - timedelta(days=i), 0) for i in range(7, 14))
-if prev7 == 0:
-    week_change_pct = 100.0 if last7 > 0 else 0.0
-else:
-    week_change_pct = round(((last7 - prev7) / prev7) * 100, 1)
-branch = os.environ.get("CURRENT_BRANCH", "unknown")
-modified_files = int(os.environ.get("MODIFIED_FILES_COUNT", "0") or "0")
-try:
-    recent_commits = int(subprocess.check_output(["git", "rev-list", "--count", "--since=30.days", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip() or "0")
-except Exception:
-    recent_commits = 0
-if today_sessions <= 1:
-    current_session_size = "small"
-elif today_sessions <= 3:
-    current_session_size = "medium"
-else:
-    current_session_size = "large"
-generated_at = datetime.now().isoformat(timespec="seconds")
-project_payload = {
-    "generatedAt": generated_at,
-    "source": "rrr-derived",
-    "totalSessions": total_sessions,
-    "todaySessions": today_sessions,
-    "activeDays": active_days,
-    "avgSessionsPerActiveDay": round(total_sessions / active_days, 2) if active_days else 0,
-    "sizes": {"today": current_session_size, "thresholds": {"smallMax": 1, "mediumMax": 3, "largeMin": 4}},
-    "branches": {"current": {"name": branch, "recentCommits30d": recent_commits}},
-}
-heartbeat_payload = {
-    "generatedAt": generated_at,
-    "source": "rrr-derived",
-    "streak": {"days": streak_days},
-    "weekChangePct": week_change_pct,
-    "today": {"sessions": today_sessions, "modifiedFiles": modified_files, "hasGitChanges": modified_files > 0},
-}
-metrics_dir.mkdir(parents=True, exist_ok=True)
-(metrics_dir / "project.json").write_text(json.dumps(project_payload, indent=2) + "\n")
-(metrics_dir / "heartbeat.json").write_text(json.dumps(heartbeat_payload, indent=2) + "\n")
-print((metrics_dir / "project.json").read_text())
-print((metrics_dir / "heartbeat.json").read_text())
-PY
-mkdir -p "$AGENT_STATE_DIR/memory/retrospectives/$(date +%Y-%m/%d)"
-```
+When Python and local retrospective data are available and writes are in scope, use the [pulse procedure](references/pulse.md). Read the two generated JSON files only after a successful refresh. Repeat the same procedure after writing the retrospective; distinguish pre-write counts from the final snapshot.
 
 If pulse generation fails because a dependency like `python3` is unavailable, skip pulse generation, continue the retrospective, and mention the missing pulse source in the final response.
 
@@ -303,8 +98,8 @@ Write immediately, no prompts. If pulse data was found, weave it into the narrat
 - Session Summary — if pulse data exists, add one line with session/streak context, but avoid false precision if the current retrospective is not yet reflected in the generated counts
 - Timeline
 - Files Modified
-- AI Diary (150+ words, first-person) — if pulse data exists, reference momentum naturally: "with a +X% weekly session change" or "on day N of an unbroken streak"
-- Honest Feedback (100+ words, 3 friction points)
+- AI Diary — briefly describe a decision, the evidence behind it and what changed.
+- Honest Feedback — report observed friction and one useful correction if supported. For a thin or interrupted session, state the evidence gap instead of inventing a lesson.
 - Lessons Learned
 - Next Steps
 
@@ -361,12 +156,12 @@ Same flow as default but use full template:
 ## Files Modified
 ## Key Code Changes
 ## Architecture Decisions
-## AI Diary (150+ words, vulnerable, first-person)
+## AI Diary
 (If pulse data exists, reference momentum: weekly session change, streak length)
 ## What Went Well
 ## What Could Improve
 ## Blockers & Resolutions
-## Honest Feedback (100+ words, 3 friction points)
+## Honest Feedback
 ## Lessons Learned
 ## Next Steps
 ## Metrics (commits, files, lines)
@@ -423,8 +218,7 @@ Read `DEEP.md` in this skill directory. Only mode that uses subagents.
 ## Rules
 
 - **NO SUBAGENTS**: Never spawn subagents outside `--deep`
-- AI Diary: 150+ words, vulnerability, first-person
-- Honest Feedback: 100+ words, 3 friction points
+- Match the depth of reflection to the evidence. Do not pad short sessions or invent metrics, emotions or user feedback.
 - Reference learning: OPTIONAL and permitted only after the learning promotion gate passes
 - Approved guidance: NEVER created by RRR itself; route promotion through `mahiro-guidance-refine`
 - Time Zone: GMT+7 (Bangkok)

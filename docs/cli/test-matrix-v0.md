@@ -10,8 +10,7 @@ Use current repo assets as fixtures.
 |--------|------|----------------|
 | `skills/project/` | scripted skill | skill with scripts, templates, and docs |
 | `skills/recap/` | skill with references | skill with helper TS files and references |
-| `skills/watch/` | scripted skill | skill with scripts and local-state assumptions |
-| `skills/gemini/extension/` | opaque heavy subtree | tests copy-only handling for partial-bundle assets |
+| `skills/direct-cli/scripts/` | scripted skill | tests copy-only handling for bundled scripts |
 | `commands/project.md` | command wrapper | tests command installation pathing |
 | `commands/recap.md` | command wrapper | tests paired skill + command behavior |
 | `.claude-plugin/marketplace.json` | bundle metadata | tests default bundle discovery |
@@ -210,7 +209,7 @@ Expected:
 1. plan default bundle for OpenCode local
 2. plan selected skills for Claude Code global
 3. install one scripted skill and one command successfully
-4. preserve `skills/gemini/extension/` as an opaque copied subtree
+4. preserve `skills/direct-cli/scripts/` as an opaque copied subtree
 5. reject collisions without overwrite
 6. skip non-installable `template/`
 7. write receipt after install

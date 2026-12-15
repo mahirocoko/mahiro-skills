@@ -59,7 +59,7 @@ describe("README", () => {
     expect(content).toContain("No mnemonic action key is required");
     expect(content).toContain("`current`, `outdated`, `modified`, `missing`, and `legacy`");
     expect(content).toContain("bun ./src/cli.ts uninstall --agent all --scope local");
-    expect(content).toContain("backend-specific same-prompt fanout");
+    expect(content).toContain("Run one external CLI interactively");
     expect(content).toContain("bun ./src/cli.ts");
     expect(content).toContain("bun ./src/cli.ts doctor --agent opencode --scope local");
     expect(content).toContain('audit --allow-transcript-read --transcript-file "/absolute/selected-conversation/messages.jsonl"');
@@ -78,9 +78,8 @@ describe("README", () => {
     expect(content).toContain("removes only unchanged receipt-managed canonical skills and TOML commands");
     expect(content).toContain('PI_CODING_AGENT_DIR="$HOME/.9router-free/pi-pilot/home/.pi/agent"');
     expect(content).toContain("Pi local installs use `.pi/skills/<name>/`; global installs use `${PI_CODING_AGENT_DIR:-~/.pi/agent}/skills/<name>/`");
-    expect(content).toContain("including multi-lane fanout or detached legacy Herdr result collection");
+    expect(content).toContain("image prompt, Codex source art");
     expect(content).toContain("CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi` for packaged skill installs. Agy, Letta Code, and Pi do not copy command-wrapper artifacts");
-    expect(content).toContain("Gemini extension assets are still copied as packaged subtree content, not modeled as a full extension setup flow.");
     expect(content).toContain("Prefer the source files in this repository and tagged releases over installed copies.");
     expect(content).not.toContain("Home → Plan (dry run)");
     expect(content).not.toContain("checkbox-style multiselect");
@@ -98,14 +97,14 @@ describe("README", () => {
     expect(index).toContain("Runtime bundle membership still comes from `../.claude-plugin/marketplace.json`");
     expect(index).toContain("The canonical catalog is default-or-absent");
     expect(index).toContain("`project` — Clone and track external repos for study or development.");
-    expect(index).toContain("`mahiro-style` — Mahiro code/review/implementation doctrine and fallback lens; repo-local reality wins before cross-repo taste.");
+    expect(index).toContain("`mahiro-style` — Code implementation and review with repo-local rules first.");
     expect(index).toContain("`mahiro-docs-rules-init` — Repo-reality-first AGENTS.md and docs-family bootstrapper; layers Mahiro-style only as preferred direction and preserves target-repo mechanics.");
     expect(index).toContain("`mahiro-guidance-refine` — Session feedback to docs/rules/style guidance proposal workflow with scope classification.");
     expect(index).toContain("`rrr` — Session retrospective with an optional gated non-canonical reference learning.");
     expect(index).toContain("`auditing-context-contracts` — Repository context-contract audit");
     expect(index).toContain("keyword absence is not semantic proof");
     expect(index).toContain("**Repo doctrine bundle**: `auditing-context-contracts`, `mahiro-style`, `mahiro-docs-rules-init`, `mahiro-guidance-refine`");
-    expect(index).toContain("**Direct execution bundle**: `direct-cli`, `gemini`, `watch`");
+    expect(index).toContain("**Direct execution bundle**: `direct-cli`");
     expect(examples).toContain("# mahiro-skills examples");
     expect(examples).toContain("[`tui-session.md`](./tui-session.md)");
   });

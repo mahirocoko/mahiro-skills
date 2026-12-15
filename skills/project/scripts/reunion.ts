@@ -1,6 +1,5 @@
 #!/usr/bin/env bun
-import { $ } from "bun";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync } from "fs";
 import { join } from "path";
 import {
   findTrackedProject,
@@ -13,10 +12,9 @@ import {
 
 const args = process.argv.slice(2);
 const input = args.find((arg) => !arg.startsWith("--"));
-const keep = args.includes("--keep");
 
 if (!input) {
-  console.log(`Usage: bun "${import.meta.path}" [slug|all] [--keep]`);
+  console.log(`Usage: bun "${import.meta.path}" [slug|all]`);
   process.exit(1);
 }
 
@@ -58,8 +56,6 @@ async function reunionSingle(slug: string) {
   console.log(`Reunion: ${project.slug}`);
   console.log(`  Path: ${project.target}`);
 
-  await $`ghq get -u github.com/${project.slug}`.quiet().catch(() => {});
-
   const manifestPath = join(paths.logDir, `index-${today()}-${project.slug.replace("/", "_")}.json`);
   const scanRoots = [
     join(project.target, ".agent-state", "memory"),
@@ -87,14 +83,6 @@ async function reunionSingle(slug: string) {
 
   appendFileSync(join(paths.logDir, `reunion-${today()}.log`), `- ${project.slug}: reunion at ${now()}\n`);
   console.log(`  Manifest: ${manifestPath}`);
-
-  if (!keep) {
-    const pathToRemove = project.mode === "learn" ? project.originPath : project.path;
-    if (pathToRemove) {
-      unlinkSync(pathToRemove);
-      console.log("  Offloaded (use --keep to retain)");
-    }
-  }
 }
 
 if (input === "all") {

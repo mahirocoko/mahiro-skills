@@ -9,11 +9,10 @@ Create context for next session, then enter the current agent's planning flow to
 
 ## Task-backed handoff
 
-When the human adopts a Herdr Tasks workflow and selects an issue, use `working-tasks` (when installed) to resolve the installed helper and actual selected absolute store: check for a Tasks mod `props.store` override instead of assuming the `appHome()` default. Before any helper invocation with `--store`, verify the exact selected path already exists as a regular file; if missing, ambiguous or unverifiable, stop rather than create a new board. The host CLI is `python3 "$HELPER" --store "$STORE" show ID`; opening an existing store can upgrade it, so honor the host backup/deployment gate. Read JSON and preserve the agreed Description. Update progress/evidence, remaining completion conditions, next action, blocker and permissions with `update ID --expect REVISION --description=…`, using the revision just read; verify with `show`. On conflict, reread and reconcile rather than overwrite. Keep
-the task authoritative and reference it from any handoff rather than copying
-the whole brief into another checklist. Imported steps cannot be edited via the native CLI. Do not silently rewrite human decisions.
+When a task is selected, use the host's authorized board interface. Only update it if a board write is in scope; otherwise include proposed progress in the handoff. For Herdr Tasks, see [board updates](references/board.md). Keep
+the task authoritative and reference it rather than copying the whole brief. Do not silently rewrite human decisions.
 Do not mark done without human acceptance or an explicit instruction to close.
-If verified helper/store access is unavailable, including outside Herdr, report that the board was not updated; do not fall back to tsk. A task ID alone
+If the board is unavailable, report that it was not updated. A task ID alone
 does not transfer data to another machine: include approved context needed there.
 The normal artifact and commit/push gates below still apply; handoff does not
 grant execution, installation, publication or automatic Goal creation.
@@ -22,7 +21,7 @@ grant execution, installation, publication or automatic Goal creation.
 
 ```
 /forward              # Create handoff + enter planning flow (default)
-/forward asap         # Create handoff fast; commit/push only if a tracked handoff artifact is configured
+/forward asap         # Fast handoff without planning; no implied Git approval
 /forward --only       # Create handoff only, skip planning flow
 ```
 
@@ -36,7 +35,7 @@ grant execution, installation, publication or automatic Goal creation.
 ## Approval Gates
 
 - `/forward` creates the handoff and planning bridge, then asks before any commit or push unless the current agent has already received an explicit commit/push instruction in this turn.
-- `/forward asap` is explicit approval to create the handoff fast and to commit/push only when the handoff artifact is tracked by git. Do not force-add ignored `.agent-state` files.
+- `/forward asap` changes timing only. Commit and push each require explicit permission. Do not force-add ignored `.agent-state` files.
 - `/forward --only` creates the handoff only. Do not commit, push, or enter planning flow.
 - Never delete branches, merge PRs, close issues, or remove files from cleanup context without a separate explicit human approval.
 - If git status shows unrelated user work or possible secrets, stop before staging and ask.
@@ -80,18 +79,10 @@ Use `AGENT_STATE_DIR` for local-only state. It should point at a hidden, gitigno
 
 After creating handoff:
 1. For default `/forward`, present the handoff path and ask before committing or pushing.
-2. If commit/push is approved and the handoff artifact is tracked by git, commit only that tracked artifact: `git add [tracked-handoff-path] && git commit -m "handoff: [slug]"`.
-3. Push only after explicit approval or `asap`, and only if a commit was actually created: `git push origin [current-branch]`.
-4. **Gather cleanup context** before entering planning flow:
+2. With explicit commit approval, restrict the commit to the tracked handoff path and preserve unrelated staged changes. Push only with separate authorization covering the outgoing commits and destination.
+3. Skip cleanup discovery for `asap` and `--only`. Otherwise inspect local status and branches when relevant. For GitHub repos use authorized host tools to list open PRs and issues, or `gh` if permitted and available. Distinguish an unavailable query from an empty result.
 
-```bash
-git status --short
-git branch --list | grep -v '^\* main$' | grep -v '^  main$'
-gh pr list --state open --json number,title,headRefName --jq '.[] | "#\(.number) \(.title) (\(.headRefName))"' 2>/dev/null
-gh issue list --state open --limit 5 --json number,title --jq '.[] | "#\(.number) \(.title)"' 2>/dev/null
-```
-
-5. **Enter planning flow** for next session planning
+4. **Enter planning flow** for next session planning
 
 ## Planning Flow (REQUIRED)
 
@@ -142,7 +133,7 @@ only immediate session planning context here, not a parallel task checklist.
 
 If user says `/forward asap`:
 - Write handoff file
-- Treat `asap` as approval to commit/push only a tracked handoff artifact; if the handoff lives under ignored `.agent-state`, do not force-add it and report that no tracked handoff commit was created
+- Skip Git operations unless explicitly authorized; if the handoff lives under ignored `.agent-state`, do not force-add it.
 - Skip planning flow
 - User wants to close fast
 

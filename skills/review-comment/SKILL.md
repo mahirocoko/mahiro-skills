@@ -9,13 +9,13 @@ description: Writes actionable GitHub PR review comments in Mahiro's direct Thai
 
 Settle findings against the target repo's instructions, code, diff, and real call sites first. If available, use `mahiro-style` as a fallback review lens, not as a substitute for repo truth. This skill shapes the comment; it does not decide whether a finding is correct. Never invent a replacement just to fill a comment.
 
-Distinguish **simulation**, **draft**, and **posting**. A request to simulate or show how comments would read authorizes text only: do not call `gh` to create a review. A request to create a pending review authorizes only a pending draft. Submission to other people requires Mahiro's explicit instruction.
+Distinguish **simulation**, **draft**, and **posting**. A request to simulate or show how comments would read authorizes text only: do not create a review. A request to create a pending review authorizes only a pending draft. Submission to other people requires Mahiro's explicit instruction.
 
 ## Workflow
 
 1. Read the reviewed revision's diff and nearby code. Cite the path and line from that revision, not memory. Read the actual caller before claiming an API contract.
 2. Verify each finding, then write one self-contained comment per edit. Repeat a comment at each relevant line if the same string appears in separate files. A GitHub inline comment has a path and diff line as its anchor; its body must still name the exact attribute, call, or block to change.
-3. For simulation, return the proposed line-anchored comments without GitHub writes. For an authorized GitHub draft, create **one PENDING review** with `gh api repos/{owner}/{repo}/pulls/{n}/reviews`, passing `commit_id` and `comments[]` (`path`, `line`, `side`, `body`) and omitting `event`. Check the PR head and diff-line validity before writing.
+3. For simulation, return the proposed line-anchored comments without GitHub writes. For an authorized GitHub draft, verify the head and diff anchors, then create **one PENDING review** through the host's approved review tool. If permitted, the REST equivalent is `POST /repos/{owner}/{repo}/pulls/{n}/reviews` with `commit_id` and `comments[]` (`path`, `line`, `side`, `body`), omitting `event`. If pending reviews are unsupported, return the text and explain the limitation. Verify pending state; after an ambiguous write, reconcile the existing draft before any retry.
 4. Never submit `COMMENT`, `APPROVE`, or `REQUEST_CHANGES` unless Mahiro explicitly asks. Never post standalone line comments instead of the pending review. Show Mahiro the draft and stop.
 5. If a comment is confusing, rewrite the draft into an actionable edit instead of adding generic explanation.
 

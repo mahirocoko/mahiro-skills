@@ -1,5 +1,5 @@
 ---
-description: Directs website image assets and Agy/Gemini-first dicut work with an explicit Codex fallback. Use when users want to cut out/dicut images, remove backgrounds, separate layers, clean edges, create transparent PNG assets, generate missing web assets, or prepare production-ready asset packs for UI/web projects.
+description: Directs website image assets and Agy/Gemini-first dicut work with an explicit Codex fallback. Use for image prompts, overlay-safe crops, Codex source art, web or game asset packs, background removal, transparent PNGs, layer separation, edge cleanup and QA.
 allowed-tools:
   - Bash
   - Read

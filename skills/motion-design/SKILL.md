@@ -53,6 +53,7 @@ This skill owns:
 Adjacent owners remain authoritative:
 
 - the user, repo, and current product owner govern brand, visual, layout, and composition direction. This skill translates approved direction into motion; it does not invent or overrule it.
+- `art-direction` can propose visual direction and motion character when requested. Translate only approved choices into choreography.
 - `studying-codrops` owns Codrops evidence, source relationships, and transferability. Codrops findings may inform a motion brief, but this skill does not claim that evidence.
 - the target repo's gameplay/VFX owner governs game/runtime effects and gameplay-authoritative cue timing.
 - target-repo code, runtime behavior, and browser/device QA prove implementation. This skill does not replace repo inspection, executable tests, profiling, or rendered evidence.
@@ -150,6 +151,8 @@ Map the real state graph, including idle, intent, pending, success, error, cance
 - focus, reading order, pointer/touch/keyboard equivalence, and responsive adaptation
 
 Load [choreography-and-state-patterns.md](references/choreography-and-state-patterns.md) for narrative beats, entrance/exit continuity, overlays, lists, navigation, feedback, loading, and interruption patterns.
+
+For multiple moving parts or a reference match, use the [motion inventory and frame comparison](references/quality-and-troubleshooting.md#motion-inventory-and-frame-comparison). Pick the essential beat before assigning curves; include what must not move. Skip a full inventory for one incidental transition.
 
 ### 6. Bound ambient motion
 

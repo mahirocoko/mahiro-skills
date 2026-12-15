@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { requireDeepResearchToolLabel } from "../skills/gemini/scripts/deep-research-capability";
-import { toolLabelsEqual } from "../skills/gemini/extension/tool-label";
-import { buildGeminiTabUrl } from "../skills/gemini/extension/gemini-tab-url";
 
 const repoRoot = resolve(import.meta.dir, "..");
 
@@ -65,12 +62,7 @@ describe("packaged skill context freshness", () => {
     expect(markdown).not.toMatch(/(?:^|[\s`])\/philosophy(?=[\s`]|$)/m);
     expect(markdown).not.toMatch(/(?:^|[\s`])\/(?:viral|awaken)(?=[\s`]|$)/m);
 
-    for (const file of [
-      ["skills", "learn", "SKILL.md"],
-      ["skills", "watch", "SKILL.md"],
-    ]) {
-      expect(read(...file)).not.toMatch(/\/trace\b/);
-    }
+    expect(read("skills", "learn", "SKILL.md")).not.toMatch(/\/trace\b/);
   });
 
   test("active bundle contains no redirect-only compatibility trees", () => {
@@ -80,74 +72,6 @@ describe("packaged skill context freshness", () => {
     }
     expect(existsSync(join(repoRoot, "skills", "project", "project-manager.md"))).toBe(false);
 
-  });
-
-  test("Gemini docs and research handoff match the bundled runtime", () => {
-    const skill = read("skills", "gemini", "SKILL.md");
-    const manifest = JSON.parse(read("skills", "gemini", "extension", "manifest.json"));
-    const background = read("skills", "gemini", "extension", "background-src.js");
-    const research = read("skills", "gemini", "scripts", "deep-research.ts");
-    const researchCapability = read("skills", "gemini", "scripts", "deep-research-capability.ts");
-    const researchContract = `${research}\n${researchCapability}`;
-    const watch = read("skills", "watch", "SKILL.md");
-    const watchTranscribe = read("skills", "watch", "scripts", "transcribe.ts");
-
-    expect(manifest.name).toBe("Local Gemini Proxy");
-    expect(skill).toContain("bundled **Local Gemini Proxy**");
-    expect(skill).not.toContain("v2.8.8");
-    expect(skill).not.toContain("laris-co/claude-browser-proxy");
-    expect(skill).not.toContain("node --experimental-strip-types");
-    expect(researchContract).toContain("refusing ordinary-chat fallback");
-    expect(research).toContain('researchRouteState.success !== true || confirmedRoute !== "research"');
-    expect(research).toContain('{ accountIndex, mode: "research" }');
-    expect(research).not.toContain('url: geminiAppUrl(accountIndex)');
-    expect(research).not.toContain("continuing on research-mode tab");
-    expect(researchContract).toContain("Deep Research capability probe failed");
-    expect(researchContract).toContain("Deep Research tool is not available on this account/tab; refusing ordinary-chat fallback");
-    expect(research).toContain("selected.success !== true");
-    expect(researchContract).not.toMatch(/deep\\s\*research\|research/);
-    expect(background).toContain("new URL(url).searchParams.get('mode')");
-    expect(background).toContain("toolLabelsEqual(el.textContent, target)");
-    expect(background).not.toContain("label.includes(target)");
-    expect(background).not.toContain("/deep\\s+research/i.test(document.body");
-    expect(watch).not.toContain("Deep analysis with fact-checking");
-    expect(watch).toContain("current `/app/explore?mode=research` route");
-    expect(watchTranscribe).toContain('research: "https://gemini.google.com/app/explore?mode=research"');
-    expect(watchTranscribe).not.toContain('research: "https://gemini.google.com/app?mode=research"');
-
-    expect(requireDeepResearchToolLabel({
-      success: true,
-      items: [{ label: "Deep Research", disabled: false }],
-    })).toBe("Deep Research");
-    expect(() => requireDeepResearchToolLabel({ success: false, error: "offline" }))
-      .toThrow("Deep Research capability probe failed: offline");
-    expect(() => requireDeepResearchToolLabel({
-      success: true,
-      items: [{ label: "Research", disabled: false }],
-    })).toThrow("Deep Research tool is not available");
-    expect(() => requireDeepResearchToolLabel({
-      success: true,
-      items: [{ label: "Deep Research Preview", disabled: false }],
-    })).toThrow("Deep Research tool is not available");
-    expect(() => requireDeepResearchToolLabel({
-      success: true,
-      items: [{ label: "Deep Research", disabled: true }],
-    })).toThrow("Deep Research tool is not available");
-    expect(toolLabelsEqual("  Deep   Research  ", "deep research")).toBe(true);
-    expect(toolLabelsEqual("Deep Research Preview", "deep research")).toBe(false);
-    expect(buildGeminiTabUrl(
-      "https://gemini.google.com/u/1/app",
-      "https://gemini.google.com/u/1/app",
-      "research",
-    )).toBe("https://gemini.google.com/u/1/app/explore?mode=research");
-    expect(buildGeminiTabUrl(
-      "https://gemini.google.com/app",
-      "https://gemini.google.com/app/saved",
-      undefined,
-    )).toBe("https://gemini.google.com/app/saved");
-
-    expect(research.indexOf('"list_tools"')).toBeLessThan(research.indexOf('"select_tool"'));
-    expect(research.indexOf('"select_tool"')).toBeLessThan(research.indexOf('"chat"'));
   });
 
   test("direct-cli keeps volatile routing in one owner", () => {
@@ -217,23 +141,6 @@ describe("packaged skill context freshness", () => {
     expect(read("README.md")).toContain("does not install the `pi` executable");
   });
 
-  test("direct-cli routes requested T3 handoffs before terminal selection", () => {
-    const skill = read("skills", "direct-cli", "SKILL.md");
-    const playbook = read("skills", "direct-cli", "playbook.md");
-    const command = read("commands", "direct-cli.md");
-    const handoff = playbook.split("## T3 thread handoff")[1]?.split("## Task packet and return decision")[0];
-
-    expect(skill.indexOf("## Choose the destination before the backend")).toBeLessThan(
-      skill.indexOf("## Backend Selection"),
-    );
-    expect(skill).toContain("T3 threads are not terminal backends");
-    expect(command.indexOf("T3 thread handoff")).toBeLessThan(command.indexOf("For interactive lanes"));
-    expect(handoff).toContain("prefer the native project/thread tools");
-    expect(handoff).toContain("Reading a destination or drafting a brief does not authorize");
-    expect(handoff).toContain("On an ambiguous send or start, inspect current state before any retry");
-    expect(handoff).toContain('t3 thread list --project "$PROJECT_ID" --json');
-  });
-
   test("direct-cli gates first prompts on initialization rather than startup idle", () => {
     const playbook = read("skills", "direct-cli", "playbook.md");
     for (const surface of [
@@ -273,7 +180,7 @@ describe("packaged skill context freshness", () => {
       expect(block[1]).not.toMatch(/herdr agent read[^\n]*\nherdr agent prompt/);
       expect(block[1]).not.toContain('--prompt-interactive "$(cat');
     }
-    const multiline = playbook.split("### Antigravity multiline prompt caveat")[1]?.split("### Sandbox verification")[0];
+    const multiline = playbook.split("### Antigravity multiline prompt caveat")[1]?.split("## Curated routing policy")[0];
     expect(multiline).toContain("otherwise stop without sending the inline task");
     expect(multiline).toContain("Post-launch `pane read` or a matching banner cannot retroactively admit it");
     expect(multiline).toContain("prompt referring to the scoped prompt file");
@@ -306,7 +213,7 @@ describe("packaged skill context freshness", () => {
     expect(policy).not.toContain("gemini-4-carbon-xhigh");
     for (const model of [
       "gemini-pro-orchestrator", "gemini-pro-orchestrator-argon",
-      "gpt-oss-120b-medium", "gpt-6.1-terra", "gpt-6-sol",
+      "gpt-6.3-astra", "gpt-6.1-terra", "gpt-6-sol",
     ]) {
       expect(policy).toContain(`\`${model}\``);
       expect(preferred).not.toContain(`\`${model}\``);
@@ -344,7 +251,6 @@ describe("packaged skill context freshness", () => {
       "Antigravity bounded easy-work model: `gemini-4-hydrogen-medium`",
       "Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-4-hydrogen-xhigh`",
       "Antigravity hard-blocker / architecture / difficult-debugging model: `gemini-4-carbon-high`",
-      "Antigravity budget model: `gemini-3.8-flash-high`",
       "Codex flagship model/effort: `gpt-6.2-astra` + `high`",
       "Codex balanced everyday model/effort: `gpt-6.2-sol` + `high`",
       "Codex deep/value escalation model/effort: `gpt-6.2-sol` + `max`",
@@ -368,7 +274,7 @@ describe("packaged skill context freshness", () => {
     expect(picker).not.toContain("`gemini-pro-orchestrator`");
     expect(picker).not.toContain("`gemini-pro-orchestrator-argon`");
     expect(picker).toContain("`gemini-4-carbon-high` — hard blockers");
-    expect(picker).toContain("`gemini-3.8-flash-high`");
+    expect(picker.match(/^  \d+\. /gm)).toHaveLength(6);
     expect(picker).not.toContain("claude-");
     expect(playbook).toContain("never silently fall back from Gemini to Anthropic");
     expect(playbook).toContain("ask before changing model family");
@@ -397,8 +303,7 @@ describe("packaged skill context freshness", () => {
     expect(rationale).toContain("artificialanalysis.ai/models/gemini-4-carbon");
     expect(rationale).toContain("AA index-task estimates are not local Agy latency or subscription charges");
     expect(rationale).toContain("differ in harness or benchmark version");
-    expect(rationale).toContain("Treat Flash as a budget option, not a measured speed winner");
-    expect(rationale).toContain("Keep Argon optional");
+    expect(availability).toContain("`gemini-pro-orchestrator-argon`");
     expect(rationale).toContain("not parallel agents or independent verification");
     expect(rationale).toContain("standalone read-only planning lane and wait for approval");
     expect(rationale).toContain("Never infer edit authorization from selecting Orchestrator");
@@ -407,7 +312,7 @@ describe("packaged skill context freshness", () => {
     expect(playbook).toContain("do not lower effort for difficult reasoning by default");
     expect(playbook).toContain("not a mandatory sequential ladder or automatic retries");
     expect(playbook).toContain("Honor an explicitly pinned model/effort; never silently lower effort");
-    expect(playbook).toContain("after High fails and the user approves lower effort");
+    expect(playbook).toContain("Require an explicit request for `persistent`");
     expect(playbook).not.toContain("Antigravity fast model:");
     expect(playbook).not.toContain("— faster scoped lane");
     expect(playbook).not.toContain("Offer `gemini-4-hydrogen-xhigh` only when extra effort is requested");
@@ -459,7 +364,7 @@ describe("packaged skill context freshness", () => {
 
   test("all generic command wrappers avoid source-checkout fallback paths", () => {
     const commandFiles = filesUnder(join(repoRoot, "commands"), ".md");
-    expect(commandFiles.length).toBe(27);
+    expect(commandFiles.length).toBe(23);
 
     for (const file of commandFiles) {
       const command = readFileSync(file, "utf8");

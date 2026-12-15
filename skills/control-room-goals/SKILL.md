@@ -11,17 +11,17 @@ move the same mission to another empty conversation owned by the same agent.
 
 ## Task-backed work
 
-Use the adopted Herdr Tasks issue as the ordinary work item: its Description owns the objective, scope, completion conditions and evidence. Pi Todos are the agent's execution steps under that issue, not a second work item or acceptance record. Imported tsk steps remain read-only provenance, not native execution controls.
+If a task board is adopted, its selected issue owns the objective, scope, completion conditions and evidence. Host session steps track execution, not acceptance. Without a board, use the current brief; never require a board installation.
 
 Do not introduce a separate Goal for ordinary task execution or planning merely because the work has several steps or a DoD. Prefer a separate Goal for an explicitly approved broader objective spanning tasks, or honor another explicit Goal Mode request. Related task references do not create native parent/child relationships or automatic synchronization. If structured Goal criteria/evidence are approved, keep them here and reference them from the tasks instead of maintaining duplicate briefs.
 
-For unqualified task-status or closure requests in a board workflow, follow `working-tasks` and inspect the selected Herdr board. Neither Goal completion nor completed Todos automatically closes a task or verifies a human gate. Do not clear or migrate an existing Goal as an incidental workflow change.
+For unqualified task-status or closure requests in a board workflow, inspect the selected board. Neither Goal completion nor completed Todos automatically closes a task or verifies a human gate. Do not clear or migrate an existing Goal as an incidental workflow change.
 
 ## Model
 
 - `goal`: one concrete human-owned living mission with stable identity.
 - `DoD`: evidence-based conditions for done; keep it in the goal draft/body when useful.
-- `next`: the immediate action the agent should take; track execution with `UpdatePlan` or concise status, not hidden loops.
+- `next`: the immediate action the agent should take; track execution with the available session plan or concise status, not hidden loops.
 - `rules`: up to eight temporary mission-scoped `must` or `prefer` operating rules. They never override system, safety, permission, repository, or Mahiro's current instructions and never count as DoD.
 - `plan`: bounded mutable work items for reprioritising the current execution path without replacing the mission.
 - `claimed`: agent has checked evidence and says it is ready.
@@ -76,7 +76,7 @@ When applying:
 - If Mahiro structured tools are unavailable but official `CreateGoal` /
   `create_goal` exists, the agent should call that tool itself after approval.
 - If no agent-callable goal tool exists, keep the approved packet visible and
-  use `UpdatePlan`; explain the runtime limitation instead of automatically
+  use the available plan or concise status; explain the runtime limitation instead of automatically
   delegating `/goal` typing back to Mahiro.
 - Keep the goal concise enough to be useful, but include compact DoD when it materially prevents drift.
 
@@ -112,7 +112,7 @@ Example structured application:
 Omitted `rules` preserve the current rule set. `rules: []` explicitly clears it.
 Rules are never claimed, verified, or counted in completion progress. Use plan
 actions for execution visibility only when those items need durable Goal state;
-ordinary short-step visibility still belongs in `UpdatePlan`.
+ordinary short-step visibility belongs in the session plan or status.
 
 ### Cross-conversation move/resume
 
@@ -143,16 +143,14 @@ explicit human-control surfaces; they are not the default creation path.
 - **Goal Mode owns mission truth**: stable objective identity, DoD criteria,
   bounded rules, mutable plan, agent claims, human verification, blockers, next
   action, ownership movement, and completion audit.
-- **`UpdatePlan` owns immediate execution visibility**. Do not turn every small
-  step into a Goal mutation.
+- Use the host’s session steps or concise status for immediate execution visibility. Do not turn every small step into a Goal mutation.
 - **Execution Run is optional coordination for complex external lanes**. Use the
   unified `mh_execution_run` tool only when multiple executors, worktrees, target
   ownership, or a bounded cross-lane handoff materially help. Do not require it
   for simple edits, and never imply that it launches or controls executors.
-- When recording a `letta_subagent` lane, encode every returned launch identity
-  as `letta:agent=<agent-id>;conversation=<conversation-id>`. Never retain only
-  the conversation ID: `default` is not globally unique. This reference remains
-  caller-supplied coordination metadata, not readiness, execution, or result proof.
+- Record the complete host-issued task and session identity when available.
+  A display name alone is ambiguous. A launch receipt is coordination metadata,
+  not readiness, execution, or result proof.
 - When Goal and Execution Run are both active, bind the relevant Goal criterion
   refs while the run is still in `plan`; after `ready`, treat that binding as
   immutable. A handed-off `code_evidence_intake` is caller metadata, not proof.
@@ -203,7 +201,7 @@ Known tool surface when available:
 - `CreateGoal` / `create_goal` — create a goal only when explicitly requested or confirmed.
 - `UpdateGoal` / `update_goal` — mark complete or blocked only; do not use it to mutate objective text.
 
-If neither commands nor tools are available, keep the goal as a visible draft and use `UpdatePlan` plus concise status until the runtime provides a goal surface.
+If neither commands nor tools are available, keep a visible draft with concise status. Never report it as an active Goal.
 
 ## Clarifying questions
 
@@ -251,8 +249,7 @@ Do not add safety ceremony for pure discussion, small low-risk edits, or simple 
 - Pure discussion/recommendation: do not create or replace a goal.
 - Draft Goal Mode packets only when the discussion concerns explicitly requested Goal Mode. Ordinary task planning stays in the task brief and execution Todos, without a parallel Goal packet.
 - After the user explicitly requests Goal Mode or confirms its draft, the agent must set/apply the goal
-  itself with the preferred available tool, then use `UpdatePlan` for step
-  progress. Terse approval such as `โอเค`, `ต่อ`, `ทำเลย`, or `continue` counts
+  itself with the preferred available tool, then report step progress through the host plan or chat. Terse approval such as `โอเค`, `ต่อ`, `ทำเลย`, or `continue` counts
   when it clearly approves the proposed packet.
 - Update the plan on phase changes, not every message.
 - After checks pass: report claimed evidence and ask for human verification when acceptance matters.

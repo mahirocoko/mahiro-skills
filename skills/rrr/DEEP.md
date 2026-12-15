@@ -1,4 +1,4 @@
-# RRR --deep Mode (5 Parallel Agents)
+# RRR --deep Mode (five perspectives)
 
 **Use for complex sessions** with lots of changes, multiple features, or when you want comprehensive analysis.
 
@@ -14,7 +14,9 @@ DATE_PATH=$(date "+%Y-%m/%d")
 mkdir -p "$AGENT_STATE_DIR/memory/retrospectives/$DATE_PATH"
 ```
 
-## Step 1: Launch 5 Parallel Agents
+## Step 1: Assign the five questions
+
+Use parallel readers only if available and permitted. Otherwise answer the questions in sequence, state which evidence was accessible, and do not claim an independent assessment.
 
 Each agent prompt must include:
 ```
@@ -84,7 +86,7 @@ Return: Related evidence, current canonical owner if any, and whether the candid
 
 ## Step 2: Compile Results
 
-After all agents return, main agent compiles into full retrospective:
+Compile the available findings and label any omitted perspectives:
 
 **Location**: `$AGENT_STATE_DIR/memory/retrospectives/$DATE_PATH/${TIME}_[slug].md`
 

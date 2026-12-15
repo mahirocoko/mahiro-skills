@@ -52,7 +52,7 @@ Skill directories preserve their normal assets, except generated Python bytes:
 Examples:
 - `skills/project/scripts/`
 - `skills/recap/references/`
-- `skills/gemini/extension/`
+- `skills/direct-cli/scripts/`
 
 The CLI must not reinterpret normal internal skill files beyond path planning, collision checks, payload filtering and declared adapter transforms. All installed Markdown descriptions get the existing `Mahiro Skill | ` prefix. The Agy adapter additionally copies the filtered skill payload to `skills/mh-<name>/`, rewrites only the staged `SKILL.md` frontmatter name to `mh-<name>`, forces `disable-model-invocation: true`, and removes `disable-slash-command` so the alias is user-invocable without duplicating model discovery. Ordinary assets and executable permission bits remain intact; command payloads are not Python-filtered.
 
@@ -377,7 +377,7 @@ Example:
 ```json
 {
   "status": "installed",
-  "installed": ["gemini", "watch"],
+  "installed": ["learn", "project"],
   "skipped": [],
   "warnings": []
 }
@@ -400,7 +400,7 @@ mahiro-skills install project recap rrr --agent claude-code --scope local
 ### Dry-run for Agy
 
 ```text
-mahiro-skills plan gemini watch --agent agy --scope local
+mahiro-skills plan learn project --agent agy --scope local
 ```
 
 ## Deferred after v0

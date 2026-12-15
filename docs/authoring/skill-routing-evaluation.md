@@ -1,0 +1,43 @@
+# Skill routing and behavior checks
+
+Use the [bundle manifest](../../.claude-plugin/marketplace.json) for membership, not this worksheet. Decisions here concern the reviewed behavior, not approval to install a skill or run its examples.
+
+## Replay
+
+1. Give an independent reader only the candidate descriptions and the shuffled requests below, without the skill names, verdicts or expected behaviors. Ask for the primary skill or no match. Do not run the requests.
+2. For a positive request, check whether the named skill wins. For a near miss, check only that **this** skill does not win; another skill can be appropriate. Investigate disagreements against the actual body before changing a trigger.
+3. Inspect the named boundary in the source, then exercise the relevant implementation in isolation when possible. A description-only exercise tests reader judgment, not live host selection or execution. Keep human approval and actual side effects separate.
+
+| Skill | Decision | Positive request | Near miss | Behavior to verify |
+| --- | --- | --- | --- | --- |
+| [direct-cli](../../skills/direct-cli/SKILL.md) | Keep | Recover a stuck interactive Agy terminal. | Send the brief to another T3 project thread. | Check exact terminal identity and readiness; host owns thread delivery. |
+| [fable](../../skills/fable/SKILL.md) | Refine | All checks pass but the required reload still loses edits. Investigate. | Choose Cursor Fable as the model for a small edit. | Escalate the observed mismatch, not the model name. |
+| [control-room-goals](../../skills/control-room-goals/SKILL.md) | Refine | Create a structured Goal with these acceptance criteria. | What remains on the selected issue? | Read the mission before mutation; host capabilities own routing, not a packaged model list. |
+| [recap](../../skills/recap/SKILL.md) | Refine | Where did we leave off? Check the current working tree. | Write up the lessons from this session. | Separate live evidence from history. Load board details only for an adopted board. |
+| [forward](../../skills/forward/SKILL.md) | Refine | Prepare the next session handoff ASAP. | Summarize current status here without creating a handoff. | Speed grants no Git permission. Unavailable PR evidence is not an empty queue. |
+| [rrr](../../skills/rrr/SKILL.md) | Refine | Write a retrospective for this interrupted session. | Prepare a plan for the next session, no retrospective. | Match reflection to evidence; do not manufacture friction or independent readers. |
+| [mahiro-style](../../skills/mahiro-style/SKILL.md) | Keep | Refactor this React component using nearby conventions. | Choose a new visual identity for the site. | Prefer local code and load only relevant guidance. |
+| [mahiro-go-style](../../skills/mahiro-go-style/SKILL.md) | Keep | Review the Go handler and its database transaction. | Change the frontend hook consuming the Go endpoint. | Trace the mounted request and actual persistence boundary. |
+| [mahiro-unslop](../../skills/mahiro-unslop/SKILL.md) | Keep | Make this confusing validation error actionable without redesigning the form. | Redesign the palette and icons. | Separate copy and UX from art direction. |
+| [review-comment](../../skills/review-comment/SKILL.md) | Refine | Draft Thai inline comments for the confirmed PR findings. | Decide whether the diff contains a regression, no comments. | Draft locally by default. Only an authorized pending review may create a draft on GitHub. |
+| [mahiro-docs-rules-init](../../skills/mahiro-docs-rules-init/SKILL.md) | Refine | Bootstrap AGENTS.md and topic docs from this repo. | Amend one existing rule after my correction. | Generate locally; separate required upstream verification from proof of adoption. |
+| [mahiro-guidance-refine](../../skills/mahiro-guidance-refine/SKILL.md) | Keep | Turn this repeated review feedback into a proposed repo rule. | Fix this one typo without changing our rules. | Require scope and approval before promoting a lesson. |
+| [auditing-context-contracts](../../skills/auditing-context-contracts/SKILL.md) | Keep | Audit docs, examples and comments for a retired route. | Rephrase one paragraph for clarity. | Report exact search coverage separately from semantic findings. |
+| [skill-doctor](../../skills/skill-doctor/SKILL.md) | Keep | Diagnose skill adherence in this selected session transcript. | Audit static links in the packaged skills. | Respect transcript scope, cutoff and gaps. |
+| [art-direction](../../skills/art-direction/SKILL.md) | Refine | Match this journal page with our copy and photos; compare the mobile render. | Rename a CSS variable without visual changes. | Replicate the target, separate content swaps from drift, and withhold a verdict on unseen states. |
+| [asset-designer](../../skills/asset-designer/SKILL.md) | Refine | Isolate this product on a verified solid chroma key. | Design a new brand mascot from scratch. | Test a copy, inspect alpha and retain the semantic route for ambiguous edges. |
+| [creating-character-ip](../../skills/creating-character-ip/SKILL.md) | Keep | Move the approved mascot to the left without changing its identity. | Remove the background of this product photo. | Require the selected reference and verify input support before adaptation. |
+| [motion-design](../../skills/motion-design/SKILL.md) | Keep | Design reduced-motion equivalents for the save animation. | Implement a static form without changing its transitions. | Preserve state meaning and distinguish planned from observed behavior. |
+| [studying-codrops](../../skills/studying-codrops/SKILL.md) | Refine | Study the hierarchy and timing of this Codrops scroll demo and assess what fits our app. | Build a scroll transition without reference research. | Separate article claims, demo observations, source access and license. |
+| [learn](../../skills/learn/SKILL.md) | Refine | Study this local codebase and explain its architecture without delegating. | Where is my existing checkout? | Use sequential roles if needed and avoid note collisions. |
+| [project](../../skills/project/SKILL.md) | Refine | Track this repository for development without updating it. | Explain the architecture of the already open repo. | Reuse a unique checkout, preserve conflicting paths, and separate publication from tracking. |
+| [mac-calendar-booking](../../skills/mac-calendar-booking/SKILL.md) | Refine | Add this Tokyo-time meeting to my Mac calendar. | Draft an agenda without adding an event. | Confirm the exact instant and calendar; reconcile uncertain writes before retry. |
+
+## Evidence and limits
+
+- [Agent Skills specification](https://agentskills.io/specification) and [Pi skill discovery](https://github.com/badlogic/pi-mono/blob/main/packages/coding-agent/docs/skills.md): put routing intent in the description, load optional procedures on demand. [Anthropic's skill creator](https://github.com/anthropics/skills/blob/main/skills/skill-creator/SKILL.md) motivates credible near misses. This small paired set is not its full repeated evaluation.
+- [Codex non-interactive execution](https://developers.openai.com/codex/noninteractive) is distinct from a watchable terminal. No executor model list or installed CLI refresh is implied. Use the host's actual goal and delegation schemas, not another provider's model IDs.
+- [GitHub review API](https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request): omit the event for a pending review. The REST contract does not grant permission to post or bypass host tooling.
+- [ghq upstream](https://github.com/x-motemen/ghq) and local help agree that update is opt-in. Do not depend on a specific underlying Git command. Check exact paths across roots rather than constructing a path under the first root.
+- [Effective Go](https://go.dev/doc/effective_go), [error identification](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html), [interaction animation](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) and [reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) inform checks, not a mandate to replace local style or redesign a product.
+- [AppleScript date values](https://developer.apple.com/library/archive/documentation/AppleScript/Conceptual/AppleScriptLangGuide/reference/ASLR_classes.html) illustrate date construction, not a tested cross-zone Calendar write. Check the confirmed instant separately. [Image generation](https://platform.openai.com/docs/guides/image-generation) requires actual capability and pixel evidence. A failed [Codrops](https://tympanus.net/codrops/) fetch cannot establish demo behavior or reuse rights.

@@ -1,5 +1,5 @@
 ---
-description: Clone and track external repos for study or development with ghq plus .agent-state-backed tracking. Use for learn, incubate, search/find, list, and related project lifecycle flows.
+description: Clone and track external repos for study or development with ghq plus .agent-state-backed tracking. Use for tracking, incubating, offloading, finding or listing repos, not codebase analysis.
 allowed-tools:
   - Bash
   - Read

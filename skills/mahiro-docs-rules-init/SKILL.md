@@ -84,7 +84,7 @@ This skill is a local boilerplate generator, not a research task.
 - Stay inside the target repo only.
 - Use local repo search only: start with filenames or the most concrete symbol, use `rg` for exact strings, and verify selected matches with bounded source reads. Broaden only when the first hypothesis fails.
 - Inspect filenames and ignore rules before broad exploration without opening suspected secret contents. Do not present exact-string absence as proof that an unnamed behavior does not exist.
-- Do not use web search, GitHub search, Context7, subagents, or any external documentation lookup.
+- Keep generation offline. If governing instructions require version-specific upstream verification, resolve it separately before generation or label the claim unverified. Upstream behavior does not prove local adoption. Do not launch nested subagents.
 - Do not use unsupported local commands such as `sg`.
 - Do not run the dev server, preview server, or long-running app processes.
 - Do not do broad exploratory loops once the repo shape is clear.

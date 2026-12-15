@@ -8,16 +8,14 @@
       "name": "mahiro-local-bundle",
       "description": "Mahiro Skill | Packaged local skills plus agent-native command entrypoints from the current mahiro-skills bundle.",
       "skills": [
+        "art-direction",
         "asset-designer",
         "auditing-context-contracts",
-        "codex-asset-production",
         "control-room-goals",
         "creating-character-ip",
         "direct-cli",
         "fable",
         "forward",
-        "gemini",
-        "herdr-cli",
         "learn",
         "mac-calendar-booking",
         "mahiro-docs-rules-init",
@@ -32,21 +30,17 @@
         "rrr",
         "skill-doctor",
         "studying-codrops",
-        "web-asset-prompts",
-        "watch",
-        "working-tasks"
+        "thai-writer"
       ],
       "commands": [
+        "art-direction",
         "asset-designer",
         "auditing-context-contracts",
-        "codex-asset-production",
         "control-room-goals",
         "creating-character-ip",
         "direct-cli",
         "fable",
         "forward",
-        "gemini",
-        "herdr-cli",
         "learn",
         "mac-calendar-booking",
         "mahiro-docs-rules-init",
@@ -61,9 +55,7 @@
         "rrr",
         "skill-doctor",
         "studying-codrops",
-        "web-asset-prompts",
-        "watch",
-        "working-tasks"
+        "thai-writer"
       ]
     }
   ]

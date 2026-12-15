@@ -44,13 +44,13 @@ The canonical catalog is default-or-absent: every packaged skill and paired comm
 ### Tagged install without keeping a clone
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.156 -- --agent opencode --scope global
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.157 -- --agent opencode --scope global
 ```
 
 Selected skill through the same path:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.156 -- project --agent opencode --scope local
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.157 -- project --agent opencode --scope local
 ```
 
 ### Standard Agent Skills compatibility
@@ -108,16 +108,9 @@ Current workflow highlights:
 - **Step-first full-screen Skill Manager plus guided compatibility flow** — `bun ./src/cli.ts` runs `Target → Action → Skills → Review → Result` with compact batch review, optional exact safety details, per-agent mixed-state detail, and sequential result evidence. `guided` and explicit `--mode` calls preserve the prompt-based and non-interactive automation contracts.
 - **Context-contract audits** — `/auditing-context-contracts` maps current, generated, historical, and transient text owners; checks material claims against source/runtime evidence; locates explicitly retired claims with a read-only deterministic scanner; and keeps keyword coverage distinct from semantic, browser, rendered, and human proof.
 - **Fable orchestration** — `/fable` escalates hard, ambiguous, cross-system, or repeatedly failing work into an evidence-driven mission with falsifiable hypotheses, adaptive specialist lanes, bounded retries, checkpoints, and fresh verification. It is a workflow mode, not Cursor Fable model selection.
-- **Direct CLI lanes** — `/direct-cli` keeps Cursor, Antigravity, and Codex watchable and terminal-first. It tries a validated HC caller, a healthy compatible legacy Herdr pane, an exact live Orca caller plus tracked current path, then tmux.
+- **Direct CLI lanes** — `/direct-cli` keeps Cursor, Antigravity, and Codex watchable and terminal-first. In T3 Code, keep delegation and thread handoffs native. For an explicit terminal session only, it tries a validated HC caller, a healthy compatible legacy Herdr pane, an exact live Orca caller plus tracked current path, then tmux.
   - A visible HC Tab uses an explicit Space; otherwise, a unique exact target-checkout Space; otherwise, the caller-terminal Space—never the app's current focus.
-  - Single-lane work remains the default for narrow implementation or recovery. Long named-agent legacy Herdr jobs require exact parent-pane receipt proof and callback-primary routing; supervised Orca DAG/ask/reply work stays with Orca's orchestration skill.
-- **Herdr workspace ownership** — `/herdr-cli` organizes Spaces/Tabs/Panes, runs authorized apps and dev servers in visible foreground terminals rather than hidden background shells, associates explicitly authorized Git worktrees, transfers full project ownership, and coordinates visible prerequisites. It does not duplicate direct-cli callbacks or treat native attention as accepted output.
-  - Reuse matching running services; group related services in Panes only within the requested topology. New app Spaces or Tabs may show immediately, so do not promise no-focus creation.
-  - A new Tab targets an explicit Space; otherwise, a unique exact project/checkout Space; otherwise, the caller-terminal Space from `herdr-app ls`; `herdr-app status.space` is only focus state unless the human explicitly requests that Space.
-  - Names, folders, and HC labels do not prove placement. Verify occupants, foreground cwd, and `herdr-app ls`.
-  - `herdr-app` owns visible topology; `hc` owns terminal execution and lifecycle. The Git/executor owner supplies the exact path of an explicitly authorized existing checkout for folder association. No native app Git-worktree create/open API is proven; never create a duplicate checkout to repair missing Space association. Opening a Space does not move the current agent process.
-  - Load the installed `herdr-app` and `hc` guides. Legacy `herdr` remains a separate fallback; never mix its IDs with current-generation IDs.
-- **Multi-lane direct jobs** — one job can use named HC child terminals, one receipt-bound Orca tab, one legacy Herdr tab, or one tmux session with a lane registry, explicit write policy, role fanout, or backend-specific same-prompt fanout.
+  - Run one external CLI interactively. Use the host for delegation, parallel jobs and cross-project handoffs.
 - **Character/IP creation and adaptation** — `/creating-character-ip` creates simple independent character directions when no identity exists, or preserves one human-selected character through direct reference edits of composition, crop, scale, posture, or target-surface fit. Explore and Adapt remain separated by a human visual lock.
 - **Repo-local doctrine tooling** — docs/rules skills preserve repo-local evidence first, then layer Mahiro-style guidance only as fallback or preferred direction.
 
@@ -179,17 +172,15 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 
 | Skill | Command | Use when |
 | --- | --- | --- |
-| `asset-designer` | `/asset-designer` | You need a website asset plan, Agy/Gemini-first dicut workflow with explicit Codex fallback, layer split, or production-ready asset pack. |
+| `art-direction` | `/art-direction` | Replicate a chosen reference with your content and assets by default, Adapt selected sections, or create an Original direction on request. Review rendered fidelity. |
+| `asset-designer` | `/asset-designer` | You need a website asset plan, image prompt, Codex source art, Agy/Gemini-first dicut workflow with explicit Codex fallback, layer split, or production-ready asset pack. |
 | `auditing-context-contracts` | `/auditing-context-contracts` | APIs, routes, packages, capabilities, ownership, generated prose, comments, agent-state, or historical records may disagree with current source/runtime truth and need an evidence-backed audit or authorized repair. |
-| `codex-asset-production` | `/codex-asset-production` | You need Codex imagegen/source-art, Codex-specific provenance, or an explicit Codex dicut fallback/A-B after the asset-designer route. |
 | `control-room-goals` | `/control-room-goals` | You explicitly request structured Goal Mode, its DoD/evidence gates or handoff/reset. Task-backed work keeps its brief in the task; execution alone does not create a Goal. |
 | `creating-character-ip` | `/creating-character-ip` | You need to create a simple mascot/character IP, preserve the same human-selected generated character, move it to another corner, or recompose it for an app icon, avatar, sticker, or layout without silently redesigning it. |
-| `direct-cli` | `/direct-cli` | You need watchable interactive Cursor, Antigravity, or Codex terminal lanes through auto-selected HC/legacy Herdr/Orca/tmux backends, including multi-lane fanout or detached legacy Herdr result collection where the lane has named-agent lifecycle. |
+| `direct-cli` | `/direct-cli` | You need interactive Cursor, Antigravity or Codex execution, model selection or session recovery. |
 | `fable` | `/fable` | You explicitly want Fable-style work, static checks disagree with required runtime behavior, the same hypothesis failed twice, or at least two hard-task signals justify bounded hypotheses, adaptive lanes, and fresh verification—not Cursor Fable model selection. |
 | `forward` | `/forward` | You are wrapping work forward for the next session. |
-| `gemini` | `/gemini` | You need to control Gemini via MQTT WebSocket. |
-| `herdr-cli` | `/herdr-cli` | You want authorized app/dev-server startup in visible Herdr terminals, explicit Space/Tab/Pane organization, explicitly authorized existing-checkout association (Git/executor owner creates worktrees), full project ownership handoff, visible cross-Space coordination or truthful native workspace presentation—not temporary executor/callback work. |
-| `learn` | `/learn` | You want to study a repository with parallel agents. |
+| `learn` | `/learn` | You want to study a repository with parallel readers or a sequential pass. |
 | `mac-calendar-booking` | `/mac-calendar-booking` | You need to add a confirmed event to macOS Calendar safely. |
 | `mahiro-docs-rules-init` | `/mahiro-docs-rules-init` | A repo needs AGENTS.md and Mahiro-style docs bootstrapping. |
 | `mahiro-go-style` | `/mahiro-go-style` | You need repo-first Go guidance for APIs, persistence, workers, runtime, or review, or a [worked Go project guide](skills/mahiro-go-style/PROJECT-GUIDE.md). |
@@ -197,15 +188,13 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | `mahiro-style` | `/mahiro-style` | You need Mahiro's cross-repo code style doctrine. |
 | `mahiro-unslop` | `/mahiro-unslop` | Audit task friction and recovery, or clean up interface copy and prose without changing their meaning. |
 | `motion-design` | `/motion-design` | You explicitly need a UI/product motion brief, motion personality or tokens, timing/easing/spring/stagger decisions, choreography, interaction-state motion, reduced-motion planning, or rendered motion audit—not ordinary frontend work or game VFX. |
-| `project` | `/project` | You need to learn, incubate, find, or list tracked repos. |
+| `project` | `/project` | You want to track a checkout for study or development, find it, or list projects. |
 | `recap` | `/recap` | You need session orientation, current focus, or status. |
-| `working-tasks` | `/working-tasks` | You work or resume agreed Herdr Tasks issues on a verified local store, maintain the board for the human, and verify completion without automatically creating a Goal. |
 | `review-comment` | `/review-comment` | You need concise Mahiro-voice PR review comments; simulation stays read-only, pending review creation needs an explicit request, and submission needs separate approval. |
 | `rrr` | `/rrr` | You need a retrospective, with an optional gated non-canonical reference learning when a transferable decision exists. |
 | `skill-doctor` | `/skill-doctor` | You want independent evidence-backed diagnosis of an explicitly selected conversation using four preserved Warp rubrics; Letta-first scoped collection, no automatic edits or all-history scan. |
 | `studying-codrops` | `/studying-codrops` | You explicitly want to map or learn from Codrops/Tympanus articles, demos, source repos, showcases, case studies, spotlights, or archives without treating Codrops as a universal frontend style. |
-| `web-asset-prompts` | `/web-asset-prompts` | You need production-ready image-generation prompts for real website assets. |
-| `watch` | `/watch` | You want Gemini transcription plus local captions and learning-note capture for a YouTube video. |
+| `thai-writer` | `/thai-writer` | Write Thai nonfiction and check article headlines and cover copy against the evidence. |
 
 ## Bundles
 
@@ -215,24 +204,21 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | Project tracking | `bun ./src/cli.ts install project learn --agent opencode --scope local` | `/project learn`, `/project incubate`, `/learn` |
 | Repo doctrine | `bun ./src/cli.ts install auditing-context-contracts mahiro-docs-rules-init mahiro-guidance-refine mahiro-style --agent opencode --scope local` | Audit active context contracts, bootstrap docs, refine guidance from feedback, and apply the Mahiro style lens |
 | PR review writing | `bun ./src/cli.ts install review-comment --agent cursor --scope global` | Draft line-anchored comments; post a pending review only on explicit request |
-| Direct execution | `bun ./src/cli.ts install direct-cli watch --agent opencode --scope local` | Cursor, Antigravity, Codex, supported multi-pane fanout, transcript lanes |
-| Herdr workspaces | `bun ./src/cli.ts install herdr-cli direct-cli --agent opencode --scope local` | Space organization and full ownership handoff; temporary executor work remains direct-cli-owned |
+| Direct execution | `bun ./src/cli.ts install direct-cli --agent opencode --scope local` | Cursor, Antigravity, Codex, interactive recovery |
 | Hard-task orchestration | `bun ./src/cli.ts install fable control-room-goals direct-cli recap rrr --agent opencode --scope local` | Mission/DoD framing, causal hypotheses, adaptive lanes, bounded retries, fresh verification, and durable closeout |
+| Visual direction | `bun ./src/cli.ts install art-direction studying-codrops motion-design --agent opencode --scope local` | Reference study, visual decisions and motion briefs |
 | Creative web study | `bun ./src/cli.ts install studying-codrops learn --agent opencode --scope local` | Codrops evidence study and linked source-repo exploration |
 | Motion design | `bun ./src/cli.ts install motion-design studying-codrops --agent opencode --scope local` | Explicit product-motion systems and audits with optional Codrops evidence |
 | Character IP | `bun ./src/cli.ts install creating-character-ip --agent opencode --scope local` | Create a simple character identity or preserve one selected character through controlled reference edits and a human visual gate |
-| Web assets | `bun ./src/cli.ts install web-asset-prompts asset-designer codex-asset-production --agent opencode --scope local` | Asset packs, image prompts, Agy/Gemini-first dicut, explicit Codex source/fallback lanes, and bounded QA |
+| Web assets | `bun ./src/cli.ts install asset-designer --agent opencode --scope local` | Asset packs, image prompts, Agy/Gemini-first dicut, explicit Codex source/fallback lanes, and bounded QA |
 | Multi-agent install | `bun ./src/cli.ts install project --agent cursor,agy,letta-code,pi --scope local` | Install one skill across adapters |
 
 ## Runtime prerequisites
 
 | Workflow | Extra runtime tools |
 | --- | --- |
-| `project`, `learn` | `ghq`, `git`, GitHub network access |
-| `herdr-cli` | A validated HC caller and current herdr-app/hc guides. `herdr-app ls`/`status`/`commands` provide read-only discovery; never bare app. HC terminal addresses are not app pane IDs. Legacy fallback alone requires `HERDR_ENV=1` and installed `herdr --skill` with its own compatible runtime. Metadata/schema support does not prove rendered presentation; no browser/DAG/inbox service is supplied. |
-| `direct-cli` | Cursor CLI, Antigravity CLI (`agy`), and/or Codex CLI plus HC, legacy Herdr, Orca, or tmux. Auto validates HC current holder/core and exact live caller first (hc canonical; herdr-core compatibility alias normalized to hc), then legacy Herdr only from a healthy compatible managed pane, then Orca only from an exact live caller-terminal receipt plus a tracked current path; otherwise tmux is required. Direct Orca lanes use terminal receipts and defer supervised DAG/ask/reply work to Orca orchestration. HC uses unique named interactive child terminals with exact target cwd, returned address/parent receipts, hc wait/read readiness and Codex --no-daemon. Core does not arrange windows or guarantee visible placement; herdr-app owns that. HC detach is rejected; cleanup revalidates exact job-created identity after accepted work or explicit cleanup. Multi-pane jobs use HC child terminals, one receipt-bound Orca tab, named legacy Herdr tab, or tmux session. Detached named-agent jobs remain legacy-Herdr-only and callback-primary after exact parent-pane receipt capture, with mode-0600 bounded messages/results, explicit receive/retry/audit, a lifecycle guard that requires observed work plus stable termination, one-shot silence deadlines, and exact-parent synchronous recovery after completed dispatch that defers terminalization while work or callback evidence remains active. Named peers wake through `agent.prompt`; the exact parent Letta pane wakes through one atomic metadata-only `pane.run` because it is not a named Herdr agent. Accepted transport is not receipt/proof and there is no tmux fallback. For Agy, prefer foreground-verified stable `--model` slugs, reject fallback warnings/model mismatches, and use `--prompt-interactive` for fresh multiline prompts. |
-| `gemini`, `watch` | Gemini web/runtime setup; some flows use browser/MQTT extension support |
-| `watch` | YouTube access; transcript availability varies by video |
+| `project`, `learn` | Git and ghq for external checkout tracking; Bun for packaged tracking helpers. Network access is needed for acquisition, not local study. |
+| `direct-cli` | Cursor CLI, Antigravity CLI (`agy`), and/or Codex CLI plus HC, legacy Herdr, Orca, or tmux. Auto validates HC current holder/core and exact live caller first (hc canonical; herdr-core compatibility alias normalized to hc), then legacy Herdr only from a healthy compatible managed pane, then Orca only from an exact live caller-terminal receipt plus a tracked current path; otherwise tmux is required. Direct Orca lanes use terminal receipts and defer supervised DAG/ask/reply work to Orca orchestration. HC uses unique named interactive child terminals with exact target cwd, returned address/parent receipts, hc wait/read readiness and Codex --no-daemon. Core does not arrange windows or guarantee visible placement; herdr-app owns that. Revalidate the exact terminal before cleanup. For Agy, prefer foreground-verified stable `--model` slugs, reject fallback warnings/model mismatches, and use `--prompt-interactive` for fresh multiline prompts. |
 | `creating-character-ip` | An image-generation provider; Adapt additionally requires direct reference-image input and a transferable local source file |
 | `rrr`, `recap`, `forward` | Repo-local `.agent-state` conventions |
 | `studying-codrops` | Public Codrops/Tympanus pages and APIs; optional browser automation and GitHub access for live demo/source evidence. Generated metadata stays session-only unless project retention is explicitly approved. |
@@ -285,8 +271,6 @@ Install and update require the official CLI: set `SKILLS_CLI_BIN` to an installe
 - `docs/cli/` — CLI spec and acceptance matrix
 - `src/` and `test/` — Bun + TypeScript CLI implementation and tests
 
-For the Gemini extension subtree, see [`skills/gemini/extension/README.md`](./skills/gemini/extension/README.md).
-
 ## Maintainer notes
 
 Start here when changing the repo rather than installing from it:
@@ -302,12 +286,10 @@ Packaging facts to preserve:
 - Source content is copied from the repo layout and treated as the canonical package source.
 - The installer rewrites staged installed markdown descriptions without mutating repo source. The Agy adapter additionally rewrites only the staged alias frontmatter needed for the `mh-<name>` slash identity and user-only invocation contract.
 - Skills that read or write local `.agent-state` data should resolve `REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"` first, then default `AGENT_STATE_DIR` to `$REPO_ROOT/.agent-state` unless the human overrides it.
-- The `gemini` skill remains the heaviest subtree and is still treated as an opaque copied tree.
 
 ## Source of truth
 
 - `skills/` is the source of truth for packaged agent behavior.
 - `commands/` are compatibility wrappers for non-Gemini slash-command entrypoints.
 - CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi` for packaged skill installs. Agy, Letta Code, and Pi do not copy command-wrapper artifacts: Agy registers only namespaced skill aliases as `/mh-<name>`; Pi exposes discovered Agent Skills through native `/skill:<name>` only. Old Pi receipt-managed aliases are removed once only when their installed fingerprint still matches; modified or unverified files are preserved with warnings.
-- Gemini extension assets are still copied as packaged subtree content, not modeled as a full extension setup flow.
 - Prefer the source files in this repository and tagged releases over installed copies. Installed copies are useful evidence when debugging drift, but they are not the canonical authoring surface.

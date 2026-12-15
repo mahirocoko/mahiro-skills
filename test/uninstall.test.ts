@@ -56,15 +56,15 @@ describe("uninstall", () => {
     const temp = makeTempEnv();
 
     try {
-      install("agy", "local", ["gemini"], false, temp.env);
+      install("agy", "local", ["forward"], false, temp.env);
       const receiptPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", ".mahiro-skills", "receipts", "local-agy.json");
 
       const result = uninstall("agy", "local", [], temp.env);
 
       expect(result.status).toBe("uninstalled");
-      expect(result.uninstalled).toEqual(["gemini"]);
+      expect(result.uninstalled).toEqual(["forward"]);
       expect(result.receiptRemoved).toBe(true);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "mh-gemini"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "mh-forward"))).toBe(false);
       expect(existsSync(receiptPath)).toBe(false);
       expect(listInstalled("agy", "local", temp.env)).toBeNull();
     } finally {

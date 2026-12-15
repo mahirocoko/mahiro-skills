@@ -1,6 +1,6 @@
 # Direct CLI Playbook
 
-This playbook is for using Cursor CLI, Antigravity CLI (`agy`), and Codex CLI (`codex`) directly, without going through the usual orchestration runtime.
+**T3-first for orchestration.** Use host-native delegation or an explicitly requested thread handoff, not a CLI substitute. The backend selector below only applies to a requested interactive external CLI. T3 threads are not terminal handles.
 
 The intended model is simple:
 
@@ -8,7 +8,7 @@ The intended model is simple:
 - Cursor CLI, Antigravity CLI, or Codex CLI acts as the direct executor.
 - Validated HC callers are preferred, then legacy Herdr-managed panes inside a healthy compatible legacy runtime; a verified live writable Orca terminal remains the next fallback for its tracked current target; tmux remains the portable fallback.
 - The selected backend's exact terminal or pane output is treated as the nearest source of execution truth.
-- For production-ish asset work, route through `asset-designer` first; direct-cli owns pane execution, not the asset workflow. Add `codex-asset-production` only when the contract needs Codex source/imagegen or an explicit Codex dicut fallback/A-B.
+- For production-ish asset work, route through `asset-designer` first; direct-cli owns pane execution, not the asset workflow.
 
 ## When to use direct CLI
 
@@ -17,26 +17,6 @@ Use this path when you want:
 - a fresh executor session without wrapper state
 - direct pane visibility into prompts, thinking, approval blocking, and errors
 - narrow follow-up work on the current worktree
-
-## T3 thread handoff
-
-Use this path for feedback, a review brief, or a separate task that Mahiro explicitly wants in a T3 project or thread. Reading a destination or drafting a brief does not authorize starting or messaging a thread. Do not create a top-level thread for a requested child delegation or use this as a terminal backend.
-
-1. **Resolve the destination.** Verify the running T3 environment and registered project ID against its workspace root. For an existing thread, read the exact thread ID and confirm its project and activity before sending. Do not use current focus, title, or recency as identity. If the destination is ambiguous, ask rather than guessing.
-2. **Choose the interface.** In T3, prefer the native project/thread tools. For an explicitly requested new top-level thread, use its project ID and honor the workspace strategy; a plain handoff does not need a new worktree. For an existing thread, queue the brief without interrupting its current turn unless explicitly instructed otherwise. When native thread tools are unavailable, check installed CLI help and verify that the CLI can read the intended server and project before using it. Do not change login, server settings, or worktree to bypass a mismatch.
-3. **Send only the handoff.** Include outcome, source commit or shareable link, minimal evidence, allowed changes, and what to return. A feedback-only brief authorizes review and a reply, not edits in the receiving repository. Do not copy private transcripts, credentials, local runtime logs, or unrelated workspace data.
-4. **Verify the receipt.** Capture the returned thread or message identity; read the exact thread to confirm its project and delivery state. Retain the request key where supported. On an ambiguous send or start, inspect current state before any retry; do not silently launch through another interface. Report the returned thread link if available and distinguish queued, running, and completed. Delivery is not acceptance.
-
-CLI shapes from local help (confirm against the installed version before use):
-
-```bash
-t3 thread list --project "$PROJECT_ID" --json
-t3 thread show --messages 1 --json "$THREAD_ID"
-t3 thread start --json --title "$TITLE" "$PROJECT_ID" - < "$BRIEF_FILE"
-t3 thread send --json "$THREAD_ID" - < "$BRIEF_FILE"
-```
-
-Use only the selected read, start, or send action; these examples are not a sequence to execute in full. A busy thread receives a CLI send as its next turn. A successful read preflight does not prove start/send or that another environment is reachable. No terminal selector, Computer Use, or model override is needed for a routine handoff.
 
 ## Task packet and return decision
 
@@ -51,14 +31,14 @@ Report: <exact output path; changes, checks with evidence, gaps/blockers>
 
 For a customizer, prove a real panel edit reaches the rendered preview and Reset restores it when relevant. Root-token inspection or injected DOM styles alone do not prove that path. Preserve human visual acceptance and any designated visual owner; this packet is not permission to invent design constraints.
 
-Keep four observations distinct: **submitted**, **observed working**, **report available**, and **Main audited**. A successful send is not observed execution; an idle pane is not a finished task. Use the existing callback guard or documented watcher fallback below, not an extra controller monitor in callback mode. Never reuse a finalized job receipt for follow-up work.
+Keep four observations distinct: **submitted**, **observed working**, **report available**, and **Main audited**. A successful send is not observed execution; an idle pane is not a finished task.
 
 On return, collect the exact report promptly and ask whether its evidence answers the requested outcome or only a proxy. Run the cheapest missing disconfirming check, not another broad review for reassurance. State the proven scope and remaining gaps. Continue still-authorized work; stop only at completion, a real blocker, or a human decision boundary. Close the owned lane after collection and the bounded audit.
 
 ## Core operator rules
 
 - Prefer a **fresh container in the already-selected HC, Orca, legacy Herdr, or tmux backend** when an old job container looks unhealthy.
-- Start with the known-good launch commands in this playbook. Do not burn the first step on discovery by default.
+- Check the target CLI’s live catalog and relevant help before launch, then use the matching launch example. Do not probe unrelated executors.
 - Use `agent models`, `agy models`, and `codex debug models` for current catalogs. Use each CLI's help/doctor surface when launch flags, features, or local health need validation.
 - Keep the lane **interactive in the selected terminal or pane backend**. Do not default to Cursor headless mode such as `agent -p`.
 - Do not default to Antigravity headless/print mode such as `agy -p`, `agy --print`, or `agy --prompt` unless the user explicitly asks for script-style output.
@@ -67,7 +47,7 @@ On return, collect the exact report promptly and ask whether its evidence answer
 - Treat autonomy as approval policy, not expanded scope. Destructive operations, secret handling, commits, pushes, releases, installs, and work outside the assigned worktree keep their normal explicit-authorization boundaries.
 - Opt down to safe/read-only/sandboxed behavior only when Mahiro explicitly requests it. For a safe Codex lane, use `--sandbox workspace-write --ask-for-approval never`.
 - If the invocation is `/direct-cli cursor ...`, `/direct-cli agy ...`, or `/direct-cli codex ...` and the user did not specify a model, ask which skill-defined model to use before launching the lane.
-- Do not dump the full CLI model list as the model picker. Use this playbook's curated model set; run CLI model listing only when the user asks, the named model fails, or availability is uncertain.
+- Verify availability even for an explicitly named model. Show only the intersection of the curated choices and the live catalog, not the full catalog unless requested or troubleshooting.
 - Launch Cursor, Antigravity, and Codex in the selected backend without the task prompt inline.
 - Require the **First-prompt admission** gate below after backend wait/read and before sending the real task prompt; startup `idle` or a model banner alone is not initialization completion.
 - Cursor's default `--trust` should bypass its separate workspace trust prompt for the intended repo. If another CLI still presents a trust gate, accept it only for that intended worktree before sending the task prompt.
@@ -79,7 +59,7 @@ On return, collect the exact report promptly and ask whether its evidence answer
 
 ## First-prompt admission
 
-Apply this gate to newly opened or restarted agents before dispatch, including fanout lanes. Launch identity and application readiness are separate checks:
+Apply this gate to newly opened or restarted agents before dispatch. Launch identity and application readiness are separate checks:
 
 1. Bind the exact target receipt, cwd, foreground agent, requested model/effort and parent before waiting. Keep the first task unsent while inspecting startup; do not send a test prompt to probe readiness.
 2. Read the installed backend/CLI contract and identify its actual initialization-completion evidence. Require startup activity to have finished and the task input to be available, with no pending trust, sign-in, permission, extension/MCP loading or model-selection gate. Evidence can be a documented completion indication or an observed transition of a startup/loading indicator to normal task input, when the installed CLI actually exposes it. A process, banner, initial `idle`, successful wait exit or quiet screen alone is not sufficient. Do not invent a universal ready event or assume the CLI exposes one.
@@ -132,7 +112,7 @@ The caller and target are separate receipts. The main agent may start in Orca wo
 
 ### HC lane lifecycle
 
-This is a separate backend, not a command substitution for legacy Herdr. Keep the callback/fanout scripts below unchanged and legacy-Herdr-specific. Initial HC support is interactive named terminal lanes only; reject `--detach` for `hc` and `herdr-core`. `--focus` is not a Core flag: route visible placement/layout to `herdr-cli` if available or verified `herdr-app` capability. Default HC workers are watchable persistent terminals without guaranteed visible placement, workspace/tab/pane receipts or callback registry. For a visible Tab, use an explicit Space, else a unique exact `TARGET_CWD` checkout Space from `herdr-app ls`, else the Space containing the exact caller `HC_TERMINAL_ID`. Never use `herdr-app status.space` as the default destination; it is only the person's current focus.
+Use one interactive HC terminal. `--focus` is not a Core flag. For a visible Tab, use an explicit Space, else a unique exact `TARGET_CWD` checkout Space from `herdr-app ls`, else the Space containing the exact caller `HC_TERMINAL_ID`. Never use `herdr-app status.space` as the default destination; it is only the person's current focus.
 
 Resolve the executable consistently with the selector and load its installed contract:
 
@@ -178,7 +158,7 @@ Stop here unless the admission gate is satisfied; these commands do not themselv
 
 Use `hc wait`, never sleeps or polling. Re-enter wait on a timeout check-in or unrelated message as needed; neither means completion. If an inline initial task is intentionally used, inspect `first_message.sent` and output before any retry; never blindly resend. A send error may still have delivered: inspect exact output/activity before deciding. Agy multiline delivery through HC is unproven; retain one-line follow-ups and use the conditional multiline guidance below, never an inline task that bypasses First-prompt admission.
 
-Keep a parent/child receipt with exact report destination and ask for done/stuck reports via non-forced `hc send` to that parent. Reports and status are lifecycle evidence, not accepted-work proof. Read the actual report/result and audit it. Never use `--force` to bypass blocked permission or human decisions. No byte-identical HC fanout claim without exact prompt hashing and every send receipt; do not run `prompt-fanout.py` against HC.
+Keep a parent/child receipt with exact report destination and ask for done/stuck reports via non-forced `hc send` to that parent. Reports and status are lifecycle evidence, not accepted-work proof. Read the actual report/result and audit it. Never use `--force` to bypass blocked permission or human decisions.
 
 Before every interrupt, kill or rm, revalidate current core/holder, exact address/state, parent/current caller, intended name/cwd/foreground identity and job-created ownership. Unknown or replaced targets stop cleanup. After accepted work or explicit cleanup, interrupt/kill only the owned live address; re-read the finished receipt before removing that same terminal with `rm`. Do not list-and-kill other work, stop/restart the shared core, or infer ownership from process names. `$HC_TERMINAL_ID` is an address, never an app pane ID.
 
@@ -314,8 +294,6 @@ raise SystemExit(0 if "turn_started" in stages else 1)
 
 After the started turn, wait for `tui-idle`, then read only output after the baseline cursor and audit the executor report. Idle is a wake signal, not acceptance evidence; a lane that launched child/background work still needs its exact report and postconditions checked. If the send reports an ambiguous transport failure, retry only with the same payload and its returned `--retry-request` ID.
 
-For multiple direct lanes, create one root terminal and split it with `orca terminal split --terminal "$ORCA_JOB_HANDLE" --direction horizontal|vertical --command '<interactive-agent-command>' --json`. Record every returned child handle/worktree/incarnation separately. Orca direct fanout has no packaged byte-identity helper yet; do not claim same-prompt equality unless the prompt bytes and each send receipt are independently recorded.
-
 Cleanup is exact and fail-closed. For a split job, apply the same handle/worktree/incarnation/connected/writable/non-orphaned check to every recorded child before closing the tab; a match on the root alone is insufficient:
 
 ```bash
@@ -326,7 +304,7 @@ verify_orca_job_terminal || {
 orca terminal close --terminal "$ORCA_JOB_HANDLE" --tab --json
 ```
 
-Never use worktree-wide `terminal close --all` for ordinary direct-cli cleanup. Direct-cli `--detach` remains Herdr-only until an Orca direct-lane callback/return contract is explicitly proven; use Orca orchestration for supervised long work rather than inventing one here.
+Never use worktree-wide `terminal close --all` for ordinary direct-cli cleanup.
 
 ### Herdr lane lifecycle (legacy backend only)
 
@@ -357,14 +335,6 @@ ROOT_PANE="$(printf '%s' "$tab_json" | python3 -c 'import json,sys; print(json.l
 
 PANE_HASH="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:16])' "$ROOT_PANE")"
 CODEX_AGENT="d${PANE_HASH}c"
-
-split_json="$(herdr pane split "$ROOT_PANE" \
-  --direction right \
-  --cwd "$TARGET_CWD" \
-  --no-focus)"
-REVIEW_PANE="$(printf '%s' "$split_json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["pane"]["pane_id"])')"
-REVIEW_HASH="$(python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest()[:16])' "$REVIEW_PANE")"
-AGY_AGENT="d${REVIEW_HASH}a"
 
 verify_herdr_pane_receipt() {
   pane_id="$1"
@@ -586,15 +556,15 @@ raise SystemExit(0 if shell_pid and processes and all(item.get("pid") == shell_p
   return 1
 }
 
-if ! wait_for_herdr_shell "$ROOT_PANE" || ! wait_for_herdr_shell "$REVIEW_PANE"; then
-  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" "$REVIEW_PANE" "" "" "" >/dev/null ||
+if ! wait_for_herdr_shell "$ROOT_PANE"; then
+  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" >/dev/null ||
     echo "direct-cli: cleanup receipt mismatch; left the job tab untouched" >&2
   echo "direct-cli: new Herdr pane shell did not become available" >&2
   exit 1
 fi
 
 if ! agent_list_json="$(herdr agent list)"; then
-  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" "$REVIEW_PANE" "" "" "" >/dev/null ||
+  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" >/dev/null ||
     echo "direct-cli: cleanup receipt mismatch; left the job tab untouched" >&2
   echo "direct-cli: failed to list active Herdr agents" >&2
   exit 1
@@ -612,15 +582,15 @@ if not isinstance(agents, list):
     raise SystemExit(2)
 active = {agent.get("name") for agent in agents}
 raise SystemExit(0 if requested.isdisjoint(active) else 1)
-' "$CODEX_AGENT" "$AGY_AGENT" || collision_status=$?
+' "$CODEX_AGENT" || collision_status=$?
 
 if [ "$collision_status" -eq 1 ]; then
-  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" "$REVIEW_PANE" "" "" "" >/dev/null ||
+  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" >/dev/null ||
     echo "direct-cli: cleanup receipt mismatch; left the job tab untouched" >&2
   echo "direct-cli: derived Herdr agent name is already active; create a fresh job tab and derive new names" >&2
   exit 1
 elif [ "$collision_status" -ne 0 ]; then
-  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" "$REVIEW_PANE" "" "" "" >/dev/null ||
+  close_herdr_job_tab_if_owned "$ROOT_PANE" "" "" "" >/dev/null ||
     echo "direct-cli: cleanup receipt mismatch; left the job tab untouched" >&2
   echo "direct-cli: Herdr agent list returned an invalid response" >&2
   exit 1
@@ -630,26 +600,13 @@ fi
 Use `agent start` for ordinary Cursor/Agy/Codex launches because it names the lane and waits for interactive readiness. Its return does not replace **First-prompt admission** before task delivery. Immediately before each start, prove the receipt-bound pane is still unclaimed:
 
 ```bash
-verify_herdr_unclaimed_pane_receipt "$CURSOR_PANE" || exit 1
-herdr agent start "$CURSOR_AGENT" --kind cursor --pane "$CURSOR_PANE" -- \
-  --model claude-fable-5-1-thinking-high \
-  --yolo \
-  --approve-mcps \
-  --trust
-
 verify_herdr_unclaimed_pane_receipt "$ROOT_PANE" || exit 1
 herdr agent start "$CODEX_AGENT" --kind codex --pane "$ROOT_PANE" -- \
   --model gpt-6.2-astra \
   -c model_reasoning_effort=high \
   --dangerously-bypass-approvals-and-sandbox
 
-verify_herdr_unclaimed_pane_receipt "$REVIEW_PANE" || exit 1
-herdr agent start "$AGY_AGENT" --kind agy --pane "$REVIEW_PANE" -- \
-  --model gemini-4-hydrogen-high \
-  --dangerously-skip-permissions
-
 CODEX_SESSION_ID="$(capture_herdr_agent_session "$ROOT_PANE" codex "$CODEX_AGENT")" || exit 1
-AGY_SESSION_ID="$(capture_herdr_agent_session "$REVIEW_PANE" agy "$AGY_AGENT")" || exit 1
 ```
 
 Then use agent names as stable lane targets:
@@ -663,20 +620,14 @@ Complete **First-prompt admission** and revalidate the same receipt before deliv
 ```bash
 verify_herdr_agent_receipt "$ROOT_PANE" codex "$CODEX_AGENT" "$CODEX_SESSION_ID" || exit 1
 herdr agent prompt "$CODEX_AGENT" 'Continue from the current worktree only. <TASK>'
-# Foreground use is only for a brief synchronous gate. For ordinary task
-# completion, pass this bounded wait/status check to the controller's background
-# Monitor (or use callback-primary detached execution) so Main remains available.
+# Use a bounded wait, then inspect the exact terminal before acting.
 herdr agent wait "$CODEX_AGENT" --until idle --until done --until blocked --timeout 120000
-verify_herdr_agent_receipt "$ROOT_PANE" codex "$CODEX_AGENT" "$CODEX_SESSION_ID" || {
-  echo "direct-cli: Codex cleanup receipt mismatch; refusing to interrupt" >&2
-  exit 1
-}
-herdr agent send-keys "$CODEX_AGENT" ctrl+c
+herdr agent read "$CODEX_AGENT" --source recent-unwrapped --lines 120
 ```
 
-The shell-readiness gate above is required even though `tab create` and `pane split` already returned IDs. Those commands create topology before a login shell and its startup hooks are necessarily idle; skipping the marker/process gate can fail immediately with `agent_pane_busy`.
+The shell-readiness gate above is required even though `tab create` already returned IDs. This command creates topology before a login shell and its startup hooks are necessarily idle; skipping the marker/process gate can fail immediately with `agent_pane_busy`.
 
-`agent wait` is lifecycle evidence, while `agent read` remains execution evidence. Do not hold Main in a foreground task-completion wait when a bounded background Monitor is available: callback-primary detached execution remains the first choice, and an already-running lane without callback should be watched in the background with every terminal state covered. A transient `done`/`idle` observation is only a wake signal; re-read the exact receipt-bound pane/report and require the executor to remain terminal before closeout. Foreground waits remain appropriate for brief readiness or an immediate synchronous gate. If agent detection cannot become ready, report that concrete blocker; do not silently migrate the job to tmux after the tab exists. Use `herdr pane run` and `pane read` only when a shell-shaped launch is required.
+`agent wait` is lifecycle evidence, while `agent read` remains execution evidence. Inspect the output before accepting the result or interrupting the session.
 
 If `agent start` still reports `agent_name_taken` because another process won the race after the preflight, run `close_herdr_job_tab_if_owned` for every receipt-bound pane, then retry with fresh pane-derived names in Herdr. Do not switch backends or close an unverified tab.
 
@@ -687,256 +638,18 @@ Cleanup is explicit and destructive to the executor process:
 ```bash
 verify_herdr_agent_receipt "$ROOT_PANE" codex "$CODEX_AGENT" "$CODEX_SESSION_ID" || exit 1
 herdr agent send-keys "$CODEX_AGENT" ctrl+c
-verify_herdr_agent_receipt "$REVIEW_PANE" agy "$AGY_AGENT" "$AGY_SESSION_ID" || exit 1
-herdr agent send-keys "$AGY_AGENT" ctrl+c
-close_herdr_job_tab_if_owned \
-  "$ROOT_PANE" codex "$CODEX_AGENT" "$CODEX_SESSION_ID" \
-  "$REVIEW_PANE" agy "$AGY_AGENT" "$AGY_SESSION_ID"
+close_herdr_job_tab_if_owned "$ROOT_PANE" codex "$CODEX_AGENT" "$CODEX_SESSION_ID"
 ```
 
 Capture each available `*_SESSION_ID` from the matching receipt-bound `herdr pane get` result immediately after `agent start`. Do not close a job tab merely because one lane finishes; inspect every registered lane first. Include every created pane in `close_herdr_job_tab_if_owned`.
 
 ### tmux fallback lifecycle
 
-The existing tmux launch, fanout, capture, recovery, and cleanup commands below remain authoritative when `DIRECT_BACKEND=tmux`. Running inside Orca or Herdr with `--backend tmux` intentionally creates a nested multiplexer; expect the host pane to see the foreground process as `tmux`, not the agents inside it.
-
-## Multi-pane job sessions
-
-Use a multi-pane job session when one job benefits from several direct lanes at once, such as Codex for image generation, Agy/Gemini for assigned semantic dicut, Antigravity with Gemini for critique, or Cursor for alternatives.
-
-For HC, group unique named child terminals by job with exact addresses and explicit target cwd; Core does not create tabs/splits. Requested visible HC Tabs use an explicit Space, a unique target-checkout Space, or the exact caller-owned Space—never the app's currently focused Space. For layout backends the goal is one job, one receipt-bound Orca tab, legacy Herdr tab, or tmux session with many panes — not scattered containers that lose shared context.
-
-### When to use
-
-- The user wants several model opinions on the same question.
-- The job has multiple independent roles: imagegen, design critique, implementation, verification, or risk review.
-- You want multiple Codex imagegen lanes for independent source candidates plus Agy/Gemini-first dicut, optional Codex fallback/A-B, and bounded QA roles in one asset job.
-- The same worktree/context should stay visible while lanes differ by CLI/model.
-- The user asks for several Cursor/Codex/Agy lanes at once for independent implementation, review, or verification.
-
-### Job naming and lane registry
-
-For Orca, record the root and every split terminal handle/worktree/incarnation returned by the runtime. For Herdr, use the tab and pane IDs returned by the lifecycle above. For tmux, name the session for the job:
-
-```bash
-JOB="direct-<job-slug>"
-tmux new-session -d -s "$JOB" -n lanes
-tmux split-window -h -t "$JOB:0.0"
-tmux split-window -v -t "$JOB:0.1"
-tmux select-layout -t "$JOB:0" tiled
-tmux select-pane -t "$JOB:0.0" -T "implement"
-tmux select-pane -t "$JOB:0.1" -T "review"
-tmux select-pane -t "$JOB:0.2" -T "verify"
-tmux list-panes -t "$JOB" -F '#{pane_index}: #{pane_title} #{pane_current_command}'
-```
-
-Keep a lane registry before sending real prompts:
-
-| Pane | Title       | CLI / model      | Role                                | Write permission                        |
-| ---- | ----------- | ---------------- | ----------------------------------- | --------------------------------------- |
-| 0    | `implement` | Codex/Cursor     | scoped implementation or generation | write only to assigned files/output dir |
-| 1    | `review`    | Agy/Cursor       | critique / risks / alternatives     | read-only / notes                       |
-| 2    | `verify`    | Codex/Cursor/Agy | checks, QA, or reproduction         | write only to reports unless assigned   |
-
-### Fanout modes
-
-#### Role fanout
-
-Use role fanout when panes should do different jobs over the same work context.
-
-Every lane gets the same job context, then a lane-specific role/task:
-
-```text
-Job: <job name>
-Shared context:
-- Repo/worktree: <path>
-- Current constraints: <constraints>
-- Allowed files/output dirs: <scope>
-- Do not touch unrelated files.
-- Continue from the current worktree only. Do not restart from scratch.
-
-Lane role: <imagegen / critique / implementation / verification>
-Task:
-<role-specific task>
-
-Output:
-- changed files or generated paths, if any
-- recommendations / risks
-- what remains
-```
-
-#### Same-prompt fanout
-
-Use same-prompt fanout when the user wants different answers from multiple models for the same question.
-
-Rules:
-
-- Send byte-identical prompt content to every pane.
-- Do not add lane-specific prefixes or role instructions unless the user asks for role fanout.
-- If independent reasoning matters, put that instruction inside the shared prompt itself before fanout.
-- Capture each pane separately and synthesize after responses finish.
-- Do not let one pane read another pane's output before it answers.
-
-Use a prompt file plus tmux buffer to avoid quoting drift:
-
-```bash
-JOB="direct-<job-slug>"
-PROMPT_FILE="/tmp/$JOB.prompt.txt"
-cat > "$PROMPT_FILE" <<'PROMPT'
-<SHARED PROMPT HERE>
-PROMPT
-
-tmux load-buffer -b "$JOB-prompt" "$PROMPT_FILE"
-for pane in 0 1 2; do
-  tmux paste-buffer -t "$JOB:0.$pane" -b "$JOB-prompt"
-  tmux send-keys -t "$JOB:0.$pane" Enter
-done
-```
-
-Optional audit if the panes are test/sandbox panes that capture stdin to files:
-
-```bash
-shasum -a 256 "$PROMPT_FILE" /tmp/direct-cli-fanout.*/pane-*.txt
-```
-
-For Herdr, use the packaged helper. It avoids shell quoting drift and command-substitution removal of trailing newlines, records each agent's baseline sequence, dispatches the same prompt, waits for a real activity transition, and only then waits for settled state:
-
-```bash
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/prompt-fanout.py" \
-  --prompt-file "$PROMPT_FILE" \
-  "$AGENT_A" "$AGENT_B" "$AGENT_C"
-```
-
-This proves byte-identical input at the Herdr CLI argument boundary. It does not prove model receipt or response equality. A naive `agent prompt` followed immediately by `agent wait` is unsafe because `agent wait` can match the old idle state before work starts. If the helper reports no activity transition, inspect the named pane and submit one Enter only when the prompt is visibly unsent. Capture each lane independently before synthesis.
-
-### Callback-primary detached Herdr jobs
-
-Detached mode returns control after bounded dispatch while callback messages provide the primary worker-to-parent path. Cursor/Agy/Codex remain interactive in visible Herdr panes. Use it only after topology, shell readiness, agent naming, launch, and visible model verification are complete. From an exact Letta parent pane that requires same-conversation return, choose explicit callback routing; use auto only when watcher fallback is acceptable:
-
-```bash
-JOB_ID="review-$(date +%Y%m%d-%H%M%S)"
-PROMPT_FILE="/tmp/$JOB_ID.prompt.txt"
-cat > "$PROMPT_FILE" <<'PROMPT'
-<ONE JOB PROMPT>
-PROMPT
-
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" start \
-  --mode callback \
-  --callback-timeout 1800 \
-  --job-id "$JOB_ID" \
-  --prompt-file "$PROMPT_FILE" \
-  --cwd "$TARGET_CWD" \
-  --tab-id "$TAB_ID" \
-  "$AGENT_A" "$AGENT_B"
-```
-
-Routing is fail-closed and backward-compatible:
-
-1. `auto` captures the exact parent Letta pane from `HERDR_PANE_ID` through `herdr pane get`, then captures every target receipt. Only that proof selects callback; otherwise auto uses the existing watcher. When same-conversation return is required, prefer explicit `callback` so missing receipt evidence fails before prompt dispatch rather than silently changing lifecycle.
-2. Explicit `callback` fails before dispatch when an exact parent or target receipt is unavailable. It launches a lightweight detached lifecycle guard, not the full result-capture watcher or a controller Monitor. The guard requires an observed `working` state rather than treating a sequence change as execution, then polls the receipt-bound target until the same `idle`/`done` state and sequence remain stable through the terminal-confirmation window (10 seconds by default). Any return to `working` resets confirmation. Accepted final-callback transport makes the guard exit silently; a missing, pending, failed, invalid, or receipt-mismatched result after stable termination records per-target attention and emits at most one metadata-only parent wake per job with the exact `recover` command. Transport acceptance never finalizes the job, so the default 30-minute one-shot silence process remains armed until parent acknowledgement and separately covers hung or unreceived work. Use `--callback-timeout 0` only for a deliberately unmanaged experiment.
-3. Explicit `watcher` keeps the v1 record and lifecycle. Existing watcher/v1 jobs remain readable and reconcilable.
-4. Callback records separate task and dispatch hashes, appends one byte-identical footer to every target prompt, and persists mode-0600 job/ledger files. Named targets wake through Herdr `agent.prompt`; the exact parent Letta pane wakes through one atomic single-line metadata-only `pane.run`, because it is not an active named Herdr agent.
-
-Callback receipts include pane/workspace/tab/terminal, Herdr session/socket, available non-secret Letta identifiers, and target agent session. Re-read the exact receipt before every send/receive. Infer the sender from the current `HERDR_PANE_ID`; never accept a caller-supplied sender name. The ACL is exactly parent plus the named targets: parent may message targets, and targets may message parent or siblings. Outsider and stale receipts fail. Accepted `agent.prompt`/`pane.run` delivery is not receipt or proof; never use unverified pane input or fall back to tmux.
-
-Callback messages are bounded and durable:
-
-```bash
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" send "$JOB_ID" \
-  --to parent --kind progress|question|blocked|reply|report_ready|report_failed \
-  --body-file "$BODY_FILE" --idempotency-key "$KEY"
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" receive "$JOB_ID" --message-id "$MESSAGE_ID"
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" retry "$JOB_ID" --message-id "$MESSAGE_ID"
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" audit "$JOB_ID"
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" audit "$JOB_ID" --include-bodies
-```
-
-Bodies come only from private regular files and are capped at 8 KiB; each message has private files and the ledger is capped at 200. Wakes contain only job/message/from/kind plus the exact receive command—never body, wake summary, notification text, or secrets. Idempotency keys are sender-scoped and immutable: exact duplicates are idempotent and mismatches fail. Delivery failure is durable until explicit `retry`, which revalidates the original sender. Parent audit sees every peer message and may explicitly include bounded bodies; peers see only their own incoming/outgoing metadata and cannot bulk-audit bodies. `report_ready` and `report_failed` persist bounded target results and finalize only after the exact parent receives every target report; transport acceptance alone never finalizes. Progress, question, blocked, and reply do not finalize.
-
-Treat a lifecycle-guard or silence wake as attention, not completion proof. Inspect `show "$JOB_ID"` and the exact pane first, then run `recover "$JOB_ID"` from the exact parent only while callback evidence is still missing. Callback recovery does not start the watcher: it first requires a fully dispatched `running` job plus persisted guard evidence that every target was observed `working`, then requires all receipt-bound targets to remain `idle`, `done`, or `blocked` with unchanged state through a bounded confirmation window, captures bounded pane output synchronously, and rechecks receipt, status, sequence, and callback records before one locked terminal transition. It exits `3` with `recovery=deferred` and leaves callback ownership intact when dispatch is incomplete, working was never observed, a target is still `working`, has unknown state, changes state, or already has a final callback record. Use `receive`, `retry`, or `audit` for an existing callback record. A callback job with no full watcher is not reconciled as failed merely for that absence; the watcher remains the owner only for jobs routed to watcher mode. Notifications remain generic metadata only.
-
-Default state root:
-
-```text
-$XDG_STATE_HOME/mahiro-skills/direct-cli/jobs
-~/.local/state/mahiro-skills/direct-cli/jobs  # when XDG_STATE_HOME is unset
-```
-
-Use `DIRECT_CLI_STATE_DIR` or `--state-dir` for an explicit local root. The helper never prunes or deletes jobs automatically.
-
-### Same-conversation live return
-
-Callback mode already owns same-conversation return through worker callbacks plus its detached lifecycle guard. Do not add a controller Monitor for a job whose start result says `mode=callback`.
-
-When start reports watcher mode, or a lane was launched without callback delivery, run the metadata-only wait command through the controller's native background task:
-
-```bash
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" wait "$JOB_ID" --json
-```
-
-`wait` polls the private job record and emits one JSON line containing only `job`, `status`, and `job_dir` after terminal state. It must run in the background for task completion; foreground use is limited to a brief synchronous gate. Callback wakes and `receive` remain the durable worker/parent path, while watcher-mode `wait` is controller-side observation rather than receipt or proof. Run `collect` only after the parent judges the durable results. Do not invoke `letta -p --conversation`, type into the main Letta pane, or treat a desktop notification as a model turn.
-
-Current Letta Code keeps an existing controller Monitor alive across Esc, SIGINT, and `abort_message`; a turn interruption is not cancellation. Keep the exact task ID as the ownership receipt, inspect that same task after the next turn, and never arm a duplicate merely because the parent turn was interrupted. At explicit watcher closeout, call `TaskStop` for that exact task and confirm it stopped. This persistence is turn-scoped behavior, not evidence that a Monitor survives a Letta process restart.
-
-At the start of every later direct-cli turn, inspect durable state before launching duplicate work:
-
-```bash
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" list
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" list --json
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" show "$JOB_ID"
-python3 "$DIRECT_CLI_SKILL_ROOT/scripts/herdr-jobs.py" collect "$JOB_ID"
-```
-
-`collect` prints captured results and records `collectedAt`; use `--no-mark` for read-only inspection. Watcher `attention` remains terminal and means a prompt never showed activity; inspect the named pane and submit one Enter only when visibly unsent. Watcher `error` preserves failure evidence. Callback `running` remains live without a full watcher until reports arrive or safe recovery actually starts; inspect `callbackGuardStatus` and `callbackGuardTargets` when a guard wake arrives. A deferred recovery is a successful safety outcome, not permission to add a controller Monitor or launch duplicate work—the callback and silence deadline remain owners. Reject detached mode when HC, Orca or tmux is selected; do not silently retry or switch backends.
-
-### Write policy for multi-pane work
-
-- Default to one writer lane per file or asset contract.
-- Make review, idea, and risk lanes read-only unless explicitly assigned as writers.
-- If several lanes need to produce artifacts, give each a separate output directory such as `work/implement/`, `notes/review/`, `reports/verify/`, or asset-specific folders.
-- Treat multi-pane output collection as receipt-bound. Record each lane's expected path or provider/result identity, and collect only the exact result returned for that lane. Never discover a lane's result by scanning a shared output root for the newest file or by comparing modification times; concurrent completions make recency ambiguous. If exact ownership cannot be proven, fail that lane rather than guessing. Compare hashes before synthesis and investigate unexpected duplicates.
-- This output-identity guard does not restrict multi-pane execution. Role fanout and same-prompt fanout remain supported; only ambiguous cross-lane collection is rejected.
-- For Codex imagegen specifically, same-prompt panes should write only to their own lane folders or leave generated PNGs in the provider-managed area for receipt-bound collection.
-- Do not let parallel lanes overwrite canonical runtime paths.
-- Main agent owns final merge/synthesis into the real worktree. For asset jobs, that means capturing panes, comparing outputs, choosing candidates, assigning cleanup, and promoting accepted files.
-- Report exactly which lane changed or generated which artifact.
-
-### Asset imagegen and dicut multi-lane jobs
-
-Use this specific shape when `asset-designer` needs Codex imagegen/source lanes plus an Agy/Gemini-first dicut candidate. Direct-cli remains the generic pane executor; this subsection is only the asset specialization.
-
-Keep the current proven source-art route until the selected replacement model is observed receiving Codex's hosted `image_generation` tool. Image input support or a higher coding-model priority alone does not establish image-generation availability.
-
-Example asset lane registry:
-
-| Pane | Title                  | CLI / model                     | Role                                                           | Write permission                                                           |
-| ---- | ---------------------- | ------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 0    | `codex-source-a`       | Codex `gpt-5.6-sol` high        | imagegen/source candidate A                                    | write only to `generated-images/codex/source-a/` or Codex generated-images |
-| 1    | `codex-source-b`       | Codex `gpt-5.6-sol` high        | imagegen/source candidate B                                    | write only to `generated-images/codex/source-b/` or Codex generated-images |
-| 2    | `agy-dicut`            | Agy current verified Gemini     | first semantic cutout/cleanup candidate after source selection | write only to `generated-images/agy/dicut/`                                |
-| 3    | `codex-dicut-fallback` | Codex current verified fallback | optional same-input fallback/A-B after a named trigger         | write only to `generated-images/codex/dicut-fallback/`                     |
-| 4    | `review`               | Agy/Cursor                      | critique / visual risks                                        | read-only / notes                                                          |
-
-- Put all panes in one receipt-bound `direct-<asset-job>` Orca or Herdr tab, or one tmux session.
-- Use same-prompt fanout for independent visual diversity: exact same source prompt, separate output folders, no lane sees another lane before responding.
-- Use role fanout for pipeline speed: `codex-source-a`, `codex-source-b`, `agy-dicut`, optional `codex-dicut-fallback`, `asset-qa`, and optional read-only review.
-- Record each pane's output folder plus exact session/call result identity, and collect only its exact provider-returned generated-output path when the lane leaves images in provider-managed storage. Never substitute the globally newest generated file or assume a directory shape.
-- The main agent compares source candidates, sends the same untouched winner to Agy and any triggered Codex fallback, records why fallback occurred, inspects actual output files, and promotes only accepted assets to canonical paths. Never treat executor-reported PASS as visual acceptance.
-
-### Antigravity multi-model notes
-
-Require current Antigravity help to expose `--model` and `--effort` before using them. Pass effort only when the selected model supports it, then verify the visible model and effort in the pane. Agy can warn and silently fall back to its default model when a model/effort pair is invalid; treat that as launch failure. Fall back to `/model` or `/effort` only if flag selection fails.
-
-For several Agy models in one job:
-
-1. Open one Agy pane per model.
-2. Launch `agy --model "<stable-slug>" --dangerously-skip-permissions` in each pane; add `--effort <level>` only when that model supports the requested effort.
-3. Verify the visible model and effort, or switch through `/model` and `/effort` if automated flag selection is brittle.
-4. Apply **First-prompt admission** in every pane; a matching banner alone is insufficient. Only then send either the role-specific prompt or the same shared prompt.
-
-Use the curated Gemini-first Agy roles below after a fresh `agy models` check. Use Hydrogen High for ordinary work, Medium for bounded easy work, XHigh for extra reasoning, Carbon High for hard blockers, and Flash High for budget-constrained work; Opus and Sonnet remain explicit alternatives only. These routes are catalog-confirmed, not foreground-launch-verified in this refresh; require the exact visible model before sending work. Prefer exact effort-bearing IDs rather than assuming a separate thinking slug or an additional effort override is needed. Catalog entries outside the curated picker do not become defaults merely because they are available; catalog presence alone does not establish foreground availability. Agy 1.3.4 and later accept a base model name without `--effort` and choose the server default, otherwise Medium, otherwise the lowest available tier. Keep exact tier IDs for deterministic routing rather than inheriting that selection.
+Use the tmux launch, capture, recovery and cleanup examples below. Running inside Orca or Herdr with `--backend tmux` intentionally creates a nested multiplexer; expect the host pane to see `tmux`, not the executor inside it.
 
 ### Antigravity multiline prompt caveat
+
+Use the curated Gemini-first Agy roles below after a fresh `agy models` check. Treat listed routes as catalog-confirmed, not foreground-launch-verified; require the exact visible model before sending work.
 
 Agy has treated literal multiline `tmux paste-buffer` input as separate queued messages. Re-probe before changing this boundary; until then, use the safe prompt-delivery patterns below instead of assuming either backend is lossless.
 
@@ -954,31 +667,17 @@ herdr agent prompt agy-review "$prompt"
 
 For a fresh exact multiline initial prompt, Agy's `--prompt-interactive` keeps the session interactive, but the installed help does not establish pre-delivery initialization admission. Use that path only when the selected CLI/backend documents and proves such a mechanism; otherwise stop without sending the inline task. Post-launch `pane read` or a matching banner cannot retroactively admit it. When inline admission is unavailable, launch without the task, complete **First-prompt admission**, then send one compact prompt referring to the scoped prompt file. Preserve that file's bytes for the agent to read rather than pasting raw multiline input. Do not use `agy --print` / `agy -p` as the workaround; that leaves the pane-first contract.
 
-### Sandbox verification
-
-The bounded sandbox procedure for this pattern:
-
-- created one tmux session with three panes
-- loaded one multiline prompt into a tmux buffer
-- pasted the same buffer into all panes
-- captured each pane's stdin to a file
-- SHA-256 hashes for the shared prompt and all three pane captures matched
-
-Conclusion: same-prompt fanout through `tmux load-buffer` / `tmux paste-buffer` is practical and avoids manual copy/paste drift. For Agy, use the multiline caveat above instead of raw `paste-buffer`.
-
-Herdr compatibility is capability-based: require managed-pane markers, a compatible `herdr status --json`, and the exact tab/pane/agent methods used above. Do not turn one previously working version into an evergreen promise; every invocation runs preflight.
-
 ## Curated routing policy
 
 This is the single owner of direct-cli's role-to-model choices. Replace superseded entries here instead of appending catalog snapshots elsewhere. Intersect these choices with the live CLI catalog before every launch; a listed role is preference, not availability proof.
 
 ### Current catalog evidence
 
-Checked **2026-11-20** after the supported CLI updaters with `agent models`, `agy models`, and refreshed `codex debug models` (not `--bundled`). Repeat the target CLI's catalog check before reuse. Catalog visibility does not prove inference, comparative quality, release dates, or account-wide entitlement.
+Checked **2026-12-15** after the supported CLI updaters with `agent models`, `agy models`, and refreshed `codex debug models` (not `--bundled`). Repeat the target CLI's catalog check before reuse. Catalog visibility does not prove inference, comparative quality, release dates, or account-wide entitlement.
 
-- **Cursor:** Fable 5.2 offers `claude-fable-5-2-high` / `claude-fable-5-2-xhigh` (no `thinking` segment; labeled NO ZDR) as opt-in picker choices, not replacements for Fable 5.1. Verify exact IDs rather than constructing them from display names.
-- **Antigravity:** the live catalog includes Neon and Hydrogen at low/medium/high/xhigh, Carbon and Argon at low/medium/high, and three fixed-configuration Orchestrator choices. Do not infer effort support from the CLI-wide `--effort` flag or another executor's catalog.
-- **Codex:** the post-update catalog contains ten listed and two hidden entries. `gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-astra`, and `gpt-6-sol` advertise `low`, `medium`, `high`, `xhigh`, `max`, and `ultra`; their catalog defaults are low for the 6.2 and 6.1 models and medium for the 6 models. `gpt-6-luna` defaults to medium and supports those levels except ultra. The 6.2 models own the selected roles below; Terra and GPT-6 Sol remain availability-only. Keep hidden entries out of the picker.
+- **Cursor:** Fable 5.2 offers low through max, including Fast variants labeled NO ZDR. The opt-in picker below remains narrower. Cursor exposes effort-bearing Astra IDs such as `gpt-6.3-astra-high`; never reuse them as Codex slugs.
+- **Antigravity:** Neon and Hydrogen offer low/medium/high/xhigh, Carbon low/medium/high, and Opus and Sonnet low/medium/high. Argon is listed only as an Orchestrator choice. A CLI-wide effort option does not imply per-model support.
+- **Codex:** read each listed model's supported reasoning levels and default from the refreshed catalog. Ignore hidden entries when building the picker. The 6.2 models still own the selected roles below; newer availability is not a role change.
 
 ### Preferred roles
 
@@ -994,7 +693,6 @@ Checked **2026-11-20** after the supported CLI updaters with `agent models`, `ag
 - Antigravity bounded easy-work model: `gemini-4-hydrogen-medium` for narrow, well-defined changes with cheap verification; do not lower effort for difficult reasoning by default
 - Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-4-hydrogen-xhigh` when High misses important cases and the selected role still fits, not for every task
 - Antigravity hard-blocker / architecture / difficult-debugging model: `gemini-4-carbon-high` for deep reasoning throughout a task; offer Orchestrator (Carbon) explicitly when deep planning is needed but implementation can be handed off
-- Antigravity budget model: `gemini-3.8-flash-high`; offer `gemini-3.8-flash-medium`, then `gemini-3.8-flash-low`, only after High fails and the user approves lower effort; budget preference does not prove fastest task completion
 - Antigravity explicit Anthropic alternatives: `claude-opus-5-5-high` for heavy review or `claude-sonnet-5-5-medium` for balanced work, only when requested; never silently fall back from Gemini to Anthropic
 - Codex flagship model/effort: `gpt-6.2-astra` + `high`
 - Codex balanced everyday model/effort: `gpt-6.2-sol` + `high`
@@ -1010,7 +708,7 @@ Checked **2026-11-20** after the supported CLI updaters with `agent models`, `ag
 
 Use [Google's Antigravity model guide](https://antigravity.google/docs/models) and [Neon launch notes](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity) for product behavior. In one Orchestrator conversation, the named model plans, replans, and reviews; Hydrogen implements and runs checks. This handoff is not parallel agents or independent verification. If the user must approve the plan before writes, use a standalone read-only planning lane and wait for approval before assigning a writer. When independent verification is needed, assign a separate read-only reviewer after the candidate is ready. Never infer edit authorization from selecting Orchestrator.
 
-Keep Argon optional as an alternative standalone reasoning/review model. [Artificial Analysis Hydrogen High](https://artificialanalysis.ai/models/gemini-4-hydrogen-high) and [Carbon](https://artificialanalysis.ai/models/gemini-4-carbon) inform tradeoffs, not a universal ranking. AA index-task estimates are not local Agy latency or subscription charges. Google evaluations differ in harness or benchmark version on some coding tasks; do not mix those scores or infer local review quality. Treat Flash as a budget option, not a measured speed winner. These skill roles do not change native CLI defaults.
+[Artificial Analysis Hydrogen High](https://artificialanalysis.ai/models/gemini-4-hydrogen-high) and [Carbon](https://artificialanalysis.ai/models/gemini-4-carbon) inform tradeoffs, not a universal ranking. AA index-task estimates are not local Agy latency or subscription charges. Google evaluations differ in harness or benchmark version on some coding tasks; do not mix those scores or infer local review quality. These skill roles do not change native CLI defaults.
 
 ### Model selection rule
 
@@ -1036,7 +734,6 @@ Model availability and effort semantics are executor-specific. Do not infer a di
   4. `gemini-4-carbon-high` — hard blockers, architecture, or deep reasoning throughout a task.
   5. `gemini-4-hydrogen-medium` — bounded easy-work lane with cheap verification.
   6. `gemini-4-neon-xhigh` / `gemini-4-hydrogen-xhigh` — extra-reasoning options only when the corresponding High route needs more depth.
-  7. `gemini-3.8-flash-high` — budget-constrained scoped work; lower effort requires approval as described in Preferred roles.
 - Keep Agy Gemini-first. When model/effort choice is delegated, select an appropriate role with a concrete task reason; XHigh and Carbon are deliberate choices, not a mandatory sequential ladder or automatic retries. Otherwise offer escalation and ask before changing the selected model or effort. Honor an explicitly pinned model/effort; never silently lower effort. Opus/Sonnet remain explicit alternatives, not the default picker or automatic fallback. If a selected Gemini route is unavailable or fails, report it and ask before changing model family. These are benchmark-informed routing preferences, not proof of a universal winner.
 - Do not offer every model returned by Antigravity `/model` as the default picker; the picker is intentionally skill-defined.
 - If `/direct-cli codex ...` has no explicit model, ask the user to choose from this curated set:
@@ -1046,11 +743,12 @@ Model availability and effort semantics are executor-specific. Do not infer a di
   4. `gpt-6-luna` + `medium` — fast/cost-efficient scoped work.
   5. `gpt-6.2-astra` + `ultra` — automatic task delegation for large jobs with real parallel workstreams.
 - Additional explicit Codex choices include `gpt-6.1-terra` and `gpt-6-sol`; keep them outside the default role picker until a role is agreed. Both advertise low/medium/high/xhigh/max/ultra, with catalog defaults low and medium respectively. When either is requested without effort, ask for a supported model/effort pair rather than inventing a role default or inheriting a catalog default.
-- If Astra is absent from the live catalog, offer `gpt-6.2-sol` + `high` as the flagship fallback instead of silently choosing it.
+- `gpt-6.3-astra` is opt-in only. Its catalog default is `medium`; ask for effort when omitted. It advertises low/medium/high/xhigh/max/ultra plus `persistent` for long-running work. Require an explicit request for `persistent`; it is not a general CLI flag or a promise of unattended completion.
+- If the selected `gpt-6.2-astra` is absent from the live catalog, offer `gpt-6.2-sol` + `high` as the flagship fallback instead of silently choosing it.
 - Codex's live catalog default for `gpt-6.2-sol` is `low`. Launch the everyday and fallback roles at `high` with an explicit effort setting; do not inherit that catalog default.
 - Keep the model slug and reasoning effort separate. Launch with `--model "<slug>" -c 'model_reasoning_effort="<effort>"'`; do not invent effort-suffixed model IDs.
 - Verify supported effort levels from the current Codex catalog before launch. Never infer that a model supports `ultra` from an older catalog snapshot.
-- `/direct-cli --effort <level>` is a lane-aware routing argument. Pass it through as native `agy --effort <level>` only when the selected Agy model supports it; otherwise stop instead of accepting a silent default-model fallback. Translate it to Codex `-c model_reasoning_effort=<level>` because Codex has no native `--effort`; for Cursor, choose an exact effort-bearing ID or supported parameterized model expression. When `gpt-6.2-astra` or `gpt-6-luna` is explicit but effort is omitted, use `medium`; when `gpt-6.2-sol` is explicit, use `high`; for an explicitly selected GPT-5.6 model, use Sol high, Terra medium, or Luna medium. Never infer ultra without an explicit request or delegated judgment for a truly parallelizable job.
+- `/direct-cli --effort <level>` is a lane-aware routing argument. Pass it through as native `agy --effort <level>` only when the selected Agy model supports it; otherwise stop instead of accepting a silent default-model fallback. Translate it to Codex `-c model_reasoning_effort=<level>` because Codex has no native `--effort`; for Cursor, choose an exact effort-bearing ID or supported parameterized model expression. When `gpt-6.2-astra` or `gpt-6-luna` is explicit but effort is omitted, use `medium`; when `gpt-6.2-sol` is explicit, use `high`. For other models without an agreed role, ask for the supported effort. Never infer ultra without an explicit request or delegated judgment for a truly parallelizable job.
 - Do not offer every model returned by Codex as the default picker; validate availability with `codex debug models`, `codex --help`, or `codex doctor` if a model fails.
 - Antigravity effort support is model-specific. For all Orchestrator variants, use the exact catalog ID without `--effort`; do not ask for a default or try `/effort`. If the caller explicitly requests an effort with Orchestrator, stop before launch and offer the fixed route or the standalone planner at the supported effort. For standalone models, prefer an exact slug from `agy models`. Verify the visible selection (and effort where adjustable); reject fallback warnings. Use `/model` or `/effort` for standalone recovery only when flag selection fails.
 - If the user already specified a model explicitly, respect it after sanity-checking it against the task and known availability.
@@ -1066,9 +764,7 @@ Use these only when explicitly selected after a fresh target-CLI catalog check; 
 | Agy, outside curated roles | `gemini-4-carbon-low`, `gemini-4-carbon-medium` | low, medium |
 | Cursor | `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-4-hydrogen-xhigh` | low, medium, high, xhigh |
 | Agy, outside curated roles | `gemini-4-hydrogen-low` | low |
-| Agy, outside curated roles | `gemini-4-argon-high` | high; alternative standalone reasoning/review |
 | Agy, outside curated roles | `gemini-pro-orchestrator` (Carbon), `gemini-pro-orchestrator-argon` | Fixed; omit `--effort` |
-| Agy, outside curated roles | `gpt-oss-120b-medium` | medium |
 
 For Cursor, pass the selected exact effort-bearing ID. For Agy, verify the visible selection and reject any fallback warning. A catalog entry alone does not establish successful inference or a direct-lane return contract. Look up other exact catalog IDs on request rather than embedding a full catalog here.
 
@@ -1113,11 +809,11 @@ For every human-requested direct-cli skill update, include updating all three in
 CLI maintenance is separate from executor dispatch. Routine version, help, and catalog commands need no agent pane and send no task prompt. An upgrade never authorizes a model/default change, login, integration install, or creative task.
 
 1. Record `command -v`, symlink/install ownership, `--version`, help, and the live catalog before mutation. Some CLIs can self-update while routine discovery runs, so verify the version again rather than attributing every change to the explicit updater.
-2. Inspect `agent update --help`, `agy help update`, and `codex update --help`. Use the supported updater serially, only after confirming it targets the intended installation. Codex's updater selects its package manager from installation ownership; inspect the announced command and do not substitute another package manager or update an imagegen fork.
+2. Inspect `agent update --help`, `agy help update`, and `codex update --help`. Use the supported updater serially, only after confirming it targets the intended installation. Codex's updater selects its package manager from installation ownership; inspect the announced command and do not substitute another package manager or update an imagegen fork. Keep Cursor on its existing channel: `agent update --channel grok` switches the CLI family and is not a routine upgrade.
 3. For authorized skill maintenance, run `agent update`, then `agy update`, then `codex update`, serially. For a narrower binary-only request, run only its authorized updater. Record unavailable installations or blockers rather than installing missing CLIs or changing install ownership. Stop that item if it requires sudo, unknown installer changes, login, or foreground approval; continue other safe items. Never interrupt running user sessions to finish an upgrade.
 4. Recheck each binary path/version/help and catalog before revising model guidance. Report each updater's result separately: upgraded, already current, updater succeeded with unchanged version, unavailable, or blocked. Distinguish newly documented IDs, actual dated releases, and this account's catalog visibility. An unchanged catalog is a valid outcome; availability alone does not adopt a route or prove a successful foreground launch. Report incomplete maintenance explicitly rather than claiming all three are updated.
 
-Non-authoritative maintenance evidence checked **2026-11-20**: Cursor updated from `2026.11.17-f532c45` to `2026.11.19-f005e9d`; Agy reported `1.5.13` already current; Codex's updater succeeded via `bun install -g @openai/codex` and stayed at `0.171.0`. Fresh invocations verified paths, versions, help, and catalogs. No running sessions were restarted and no model inference was tested. Agy's autonomy flag skips tool permission prompts, not plan/artifact review; do not change saved Artifact Review settings to bypass that gate.
+Maintenance evidence (2026-12-15, not an availability guarantee): Cursor moved from `2026.11.22-e9042b2` to `2026.12.14-b001b4d`; Agy reported `1.5.31` current; Codex updated via Bun and stayed at `0.177.4`. The three catalogs matched their respective pre-update checks. Recheck before reuse; no foreground inference was tested. Agy offers session `--mode` choices (accept-edits, auto, plan); tool approval and artifact review are separate. Do not change saved settings to bypass review.
 
 ### Safe discovery examples
 
@@ -1148,7 +844,7 @@ codex doctor
 
 ### Fresh session
 
-Use the known-good Cursor defaults first. If the model or flags are in doubt on this machine, validate with `agent models`, `agent --list-models`, or `agent --help` before changing the launch shape. Cursor wants exact model IDs for `--model`; display shorthands like “Fable 5.1” can fail or select unexpectedly.
+Use the Cursor defaults after catalog preflight. If the model or flags are in doubt on this machine, validate with `agent models`, `agent --list-models`, or `agent --help` before changing the launch shape. Cursor wants exact model IDs for `--model`; display shorthands like “Fable 5.1” can fail or select unexpectedly.
 
 ```bash
 tmux new-session -d -s "cursor-task"
@@ -1454,23 +1150,25 @@ tmux capture-pane -p -t "codex-task" -S -120
 
 ---
 
-## Recommended combined flow
+## Interactive execution and review
 
 ### Choose executors by role and verified capability
 
 1. Start from the requested task role, scope, evidence needs, and any explicit user-selected executor.
 2. Launch one interactive lane in the selected executor, then verify its readiness and visible model before dispatch.
 3. Inspect the pane output, exact evidence, and any resulting diff.
-4. Add an independent lane only when it can materially change the verdict; keep writer and reviewer sessions distinct and avoid duplicate lanes for reassurance.
+4. Return findings to the host for any independent review. Keep writer and reviewer sessions distinct.
 5. Run the narrowest meaningful verification locally and keep the calling agent responsible for final judgment.
 
 ### Antigravity as an implementation, research, review, or QA lane
 
-Use Antigravity CLI when its current verified model and tool capabilities fit the assigned role. Keep writer and independent reviewer/browser-QA sessions distinct, and keep prompts explicit about not using local wrappers such as `rtk` in user-facing snippets.
+Use Antigravity with Gemini for critique or other scoped work when its current verified model and tool capabilities fit the assigned role. Keep writer and independent reviewer/browser-QA sessions distinct, and keep prompts explicit about not using local wrappers such as `rtk` in user-facing snippets.
 
 ### Codex as coding or image-capable lane
 
 Use Codex CLI when you want OpenAI's local coding agent directly in the pane, especially for implementation/review tasks or image-aware workflows. Keep image generation requests inside the interactive lane; do not switch to `codex exec` only because the task mentions images.
+
+Keep the current proven source-art route until the selected replacement model is observed receiving Codex’s hosted `image_generation` tool. Image input support alone does not establish generation capability.
 
 The default direct path is still interactive for all tools. Do not switch Cursor into headless `-p` mode unless the user explicitly asks for a script-style capture. Do not switch Antigravity into `agy -p` / `--print` / `--prompt` mode by default. Do not switch Codex into `codex exec` by default. Launch first, check readiness, then send the task prompt.
 

@@ -154,7 +154,7 @@ describe("list", () => {
     const temp = makeTempEnv();
     try {
       install("cursor", "local", ["project"], false, temp.env);
-      install("agy", "global", ["gemini"], false, temp.env);
+      install("agy", "global", ["forward"], false, temp.env);
       install("codex", "local", ["recap"], false, temp.env);
       install("letta-code", "global", ["project"], false, temp.env);
       install("pi", "local", ["mahiro-style"], false, temp.env);
@@ -170,9 +170,9 @@ describe("list", () => {
         {
           agent: "agy",
           scope: "global",
-          installedSkills: ["gemini"],
+          installedSkills: ["forward"],
           installedCommands: [],
-          installed: ["gemini"],
+          installed: ["forward"],
         },
         {
           agent: "codex",
