@@ -492,6 +492,7 @@ describe("install", () => {
         "direct-cli",
         "fable",
         "forward",
+        "git-commit",
         "learn",
         "mac-calendar-booking",
         "mahiro-docs-rules-init",
