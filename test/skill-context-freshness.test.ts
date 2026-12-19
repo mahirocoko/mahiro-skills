@@ -212,7 +212,7 @@ describe("packaged skill context freshness", () => {
     expect(policy).toContain("`gemini-4-hydrogen-xhigh`");
     expect(policy).not.toContain("gemini-4-carbon-xhigh");
     for (const model of [
-      "gemini-pro-orchestrator", "gemini-pro-orchestrator-argon",
+      "gemini-pro-orchestrator",
       "gpt-6.3-astra", "gpt-6.1-terra", "gpt-6-sol",
     ]) {
       expect(policy).toContain(`\`${model}\``);
@@ -245,11 +245,11 @@ describe("packaged skill context freshness", () => {
       "Cursor Fable 5.1 reasoning model: `claude-fable-5-1-thinking-high`",
       "Cursor Fable 5.1 extra-high reasoning model: `claude-fable-5-1-thinking-xhigh`",
       "Cursor heavy Opus review model: `claude-opus-5-5-high`",
-      "Antigravity primary model for scoped implementation: `gemini-4-hydrogen-high`",
+      "Antigravity primary model for scoped implementation: `gemini-helium-high`",
       "Antigravity standalone model for investigation / planning / review: `gemini-4-neon-high`",
       "Antigravity opt-in plan-and-implement route: `gemini-pro-orchestrator-neon`",
-      "Antigravity bounded easy-work model: `gemini-4-hydrogen-medium`",
-      "Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-4-hydrogen-xhigh`",
+      "Antigravity bounded easy-work model: `gemini-helium-medium`",
+      "Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-helium-xhigh`",
       "Antigravity hard-blocker / architecture / difficult-debugging model: `gemini-4-carbon-high`",
       "Codex flagship model/effort: `gpt-6.2-astra` + `high`",
       "Codex balanced everyday model/effort: `gpt-6.2-sol` + `high`",
@@ -266,13 +266,13 @@ describe("packaged skill context freshness", () => {
     const playbook = read("skills", "direct-cli", "playbook.md");
     const picker = playbook.split("- If `/direct-cli agy ...` has no explicit model")[1]
       ?.split("- Keep Agy Gemini-first.")[0] ?? "";
-    expect(picker).toContain("`gemini-4-hydrogen-high` — recommended primary");
-    expect(picker).toContain("`gemini-4-hydrogen-medium` — bounded easy-work");
+    expect(picker).toContain("`gemini-helium-high` — recommended primary");
+    expect(picker).toContain("`gemini-helium-medium` — bounded easy-work");
     expect(picker).toContain("`gemini-4-neon-high` — standalone reasoning");
     expect(picker).toContain("`gemini-pro-orchestrator-neon` — opt-in");
-    expect(picker).toContain("`gemini-4-neon-xhigh` / `gemini-4-hydrogen-xhigh` — extra-reasoning");
+    expect(picker).toContain("`gemini-4-neon-xhigh` / `gemini-helium-xhigh` — extra-reasoning");
     expect(picker).not.toContain("`gemini-pro-orchestrator`");
-    expect(picker).not.toContain("`gemini-pro-orchestrator-argon`");
+    expect(picker).not.toContain("gemini-4-hydrogen-");
     expect(picker).toContain("`gemini-4-carbon-high` — hard blockers");
     expect(picker.match(/^  \d+\. /gm)).toHaveLength(6);
     expect(picker).not.toContain("claude-");
@@ -281,7 +281,7 @@ describe("packaged skill context freshness", () => {
     expect(playbook).toContain("tradeoffs, not a universal ranking");
     expect(playbook).not.toContain("Antigravity heavy review model: `claude-opus-5-5-high`");
     expect(playbook).not.toContain("Antigravity balanced model: `claude-sonnet-5-5-medium`");
-    expect(playbook).toContain("tmux send-keys -t agy-task 'agy --model gemini-4-hydrogen-high");
+    expect(playbook).toContain("tmux send-keys -t agy-task 'agy --model gemini-helium-high");
     expect(playbook).toContain("If Mahiro explicitly requests an Anthropic alternative");
     expect(playbook).toContain("Use the curated Gemini-first Agy roles below");
     expect(playbook).toContain("Antigravity with Gemini for critique");
@@ -299,11 +299,16 @@ describe("packaged skill context freshness", () => {
       ?.split("## Launch examples")[0] ?? "";
     const agyRows = availability.split("\n").filter((line) => line.startsWith("| Agy"));
 
-    expect(rationale).toContain("artificialanalysis.ai/models/gemini-4-hydrogen-high");
+    expect(rationale).toContain("antigravity.google/blog/gemini-helium-in-google-antigravity");
     expect(rationale).toContain("artificialanalysis.ai/models/gemini-4-carbon");
     expect(rationale).toContain("AA index-task estimates are not local Agy latency or subscription charges");
     expect(rationale).toContain("differ in harness or benchmark version");
-    expect(availability).toContain("`gemini-pro-orchestrator-argon`");
+    expect(playbook).not.toContain("gemini-pro-orchestrator-argon");
+    expect(rationale).toContain("Helium or Hydrogen (default)");
+    expect(agyRows.join("\n")).toContain("`gemini-helium-low`");
+    for (const effort of ["low", "medium", "high", "xhigh"]) {
+      expect(agyRows.join("\n")).toContain(`\`gemini-4-hydrogen-${effort}\``);
+    }
     expect(rationale).toContain("not parallel agents or independent verification");
     expect(rationale).toContain("standalone read-only planning lane and wait for approval");
     expect(rationale).toContain("Never infer edit authorization from selecting Orchestrator");
@@ -315,9 +320,9 @@ describe("packaged skill context freshness", () => {
     expect(playbook).toContain("Require an explicit request for `persistent`");
     expect(playbook).not.toContain("Antigravity fast model:");
     expect(playbook).not.toContain("— faster scoped lane");
-    expect(playbook).not.toContain("Offer `gemini-4-hydrogen-xhigh` only when extra effort is requested");
+    expect(playbook).not.toContain("Offer `gemini-helium-xhigh` only when extra effort is requested");
     expect(agyRows.join("\n")).not.toContain("`gemini-4-carbon-high`");
-    expect(agyRows.join("\n")).not.toContain("`gemini-4-hydrogen-xhigh`");
+    expect(agyRows.join("\n")).not.toContain("`gemini-helium-xhigh`");
     const agySelectionExample = playbook.split("## Antigravity CLI direct playbook")[1]
       ?.split("### Prompt template")[0] ?? "";
     expect(agySelectionExample).toContain("tmux send-keys -t agy-opus '/model' Enter");

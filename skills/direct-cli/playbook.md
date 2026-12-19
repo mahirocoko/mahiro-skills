@@ -676,7 +676,7 @@ This is the single owner of direct-cli's role-to-model choices. Replace supersed
 Checked **2026-12-15** after the supported CLI updaters with `agent models`, `agy models`, and refreshed `codex debug models` (not `--bundled`). Repeat the target CLI's catalog check before reuse. Catalog visibility does not prove inference, comparative quality, release dates, or account-wide entitlement.
 
 - **Cursor:** Fable 5.2 offers low through max, including Fast variants labeled NO ZDR. The opt-in picker below remains narrower. Cursor exposes effort-bearing Astra IDs such as `gpt-6.3-astra-high`; never reuse them as Codex slugs.
-- **Antigravity:** Neon and Hydrogen offer low/medium/high/xhigh, Carbon low/medium/high, and Opus and Sonnet low/medium/high. Argon is listed only as an Orchestrator choice. A CLI-wide effort option does not imply per-model support.
+- **Antigravity:** Helium, Neon, and Hydrogen offer low/medium/high/xhigh, Carbon low/medium/high, and Opus and Sonnet low/medium/high. A CLI-wide effort option does not imply per-model support.
 - **Codex:** read each listed model's supported reasoning levels and default from the refreshed catalog. Ignore hidden entries when building the picker. The 6.2 models still own the selected roles below; newer availability is not a role change.
 
 ### Preferred roles
@@ -687,11 +687,11 @@ Checked **2026-12-15** after the supported CLI updaters with `agent models`, `ag
 - Cursor Fable 5.1 reasoning model: `claude-fable-5-1-thinking-high`
 - Cursor Fable 5.1 extra-high reasoning model: `claude-fable-5-1-thinking-xhigh`
 - Cursor heavy Opus review model: `claude-opus-5-5-high`
-- Antigravity primary model for scoped implementation: `gemini-4-hydrogen-high` for agreed plans, clear requirements, or UI implementation from an approved reference
+- Antigravity primary model for scoped implementation: `gemini-helium-high` for agreed plans, clear requirements, or UI implementation from an approved reference
 - Antigravity standalone model for investigation / planning / review: `gemini-4-neon-high` when reasoning must stay with the same model or findings must be reviewed before edits
 - Antigravity opt-in plan-and-implement route: `gemini-pro-orchestrator-neon` when the scope is bounded and the user authorizes planning, edits, and verification in one lane
-- Antigravity bounded easy-work model: `gemini-4-hydrogen-medium` for narrow, well-defined changes with cheap verification; do not lower effort for difficult reasoning by default
-- Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-4-hydrogen-xhigh` when High misses important cases and the selected role still fits, not for every task
+- Antigravity bounded easy-work model: `gemini-helium-medium` for narrow, well-defined changes with cheap verification; do not lower effort for difficult reasoning by default
+- Antigravity extra-reasoning model: `gemini-4-neon-xhigh` or `gemini-helium-xhigh` when High misses important cases and the selected role still fits, not for every task
 - Antigravity hard-blocker / architecture / difficult-debugging model: `gemini-4-carbon-high` for deep reasoning throughout a task; offer Orchestrator (Carbon) explicitly when deep planning is needed but implementation can be handed off
 - Antigravity explicit Anthropic alternatives: `claude-opus-5-5-high` for heavy review or `claude-sonnet-5-5-medium` for balanced work, only when requested; never silently fall back from Gemini to Anthropic
 - Codex flagship model/effort: `gpt-6.2-astra` + `high`
@@ -706,9 +706,11 @@ Checked **2026-12-15** after the supported CLI updaters with `agent models`, `ag
 
 ### Agy routing rationale
 
-Use [Google's Antigravity model guide](https://antigravity.google/docs/models) and [Neon launch notes](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity) for product behavior. In one Orchestrator conversation, the named model plans, replans, and reviews; Hydrogen implements and runs checks. This handoff is not parallel agents or independent verification. If the user must approve the plan before writes, use a standalone read-only planning lane and wait for approval before assigning a writer. When independent verification is needed, assign a separate read-only reviewer after the candidate is ready. Never infer edit authorization from selecting Orchestrator.
+[Google's Helium launch notes](https://antigravity.google/blog/gemini-helium-in-google-antigravity) report that Helium High matched Hydrogen’s best intelligence score with over 40% fewer output tokens. That efficiency motivates the scoped implementation choice. Local speed and quota use can vary.
 
-[Artificial Analysis Hydrogen High](https://artificialanalysis.ai/models/gemini-4-hydrogen-high) and [Carbon](https://artificialanalysis.ai/models/gemini-4-carbon) inform tradeoffs, not a universal ranking. AA index-task estimates are not local Agy latency or subscription charges. Google evaluations differ in harness or benchmark version on some coding tasks; do not mix those scores or infer local review quality. These skill roles do not change native CLI defaults.
+According to [Google's Antigravity model guide](https://antigravity.google/docs/models), Helium is available on all plans. In one Orchestrator conversation, the planner plans, replans, and reviews. The configured executor implements and runs checks. Verify both before sending work. Pro and Ultra support Helium or Hydrogen (default) among other executors. Enterprise and Application Default Credentials pair Carbon with Hydrogen only. Require explicit approval for any Anthropic participant. This handoff is not parallel agents or independent verification. If the user must approve the plan before writes, use a standalone read-only planning lane and wait for approval before assigning a writer. When independent verification is needed, assign a separate read-only reviewer after the candidate is ready. Never infer edit authorization from selecting Orchestrator.
+
+[Artificial Analysis Carbon results](https://artificialanalysis.ai/models/gemini-4-carbon) inform tradeoffs, not a universal ranking. AA index-task estimates are not local Agy latency or subscription charges. Google evaluations differ in harness or benchmark version on some coding tasks; do not mix those scores or infer local review quality. These skill roles do not change native CLI defaults.
 
 ### Model selection rule
 
@@ -728,12 +730,12 @@ Model availability and effort semantics are executor-specific. Do not infer a di
 - For a Grok 4.7 direct lane, launch the catalog-verified `grok-4.7-high` (or `grok-4.7-high-fast` when Fast is explicitly requested). Before sending work, open `/model`, highlight Grok 4.7, press Tab to edit parameters, select 500K with the arrow keys and Enter, then Esc back and Enter to select the model. Check the final banner for 500K, the requested effort and Fast state; stop on mismatch rather than falling back to 256K. Context selection enables Max mode, which may affect cost. Model parameters may persist, so verify all dimensions on every launch. On Cursor CLI `2026.10.22-27dcf5f`, the Fast slug launched at 256K and completed a minimal inference smoke; this menu produced a `500K High Fast` banner, but inference at 500K was not tested. Both `grok-4.7[context=500k,effort=high,fast=true]` and `grok-4.7[effort=high,fast=true]` were rejected. These are version-specific observations, not a universal CLI contract.
 - Do not offer every model returned by Cursor CLI as the default picker; the picker is intentionally skill-defined. Display names like “Fable 5.1” are not safe `--model` values; launch with the exact model ID.
 - If `/direct-cli agy ...` has no explicit model, ask the user to choose from this curated set:
-  1. `gemini-4-hydrogen-high` — recommended primary Agy lane for scoped implementation.
+  1. `gemini-helium-high` — recommended primary Agy lane for scoped implementation.
   2. `gemini-4-neon-high` — standalone reasoning for investigation, planning, or review.
-  3. `gemini-pro-orchestrator-neon` — opt-in, bounded plan-and-implement work with Neon planning and Hydrogen execution; fixed effort.
+  3. `gemini-pro-orchestrator-neon` — opt-in, bounded plan-and-implement work with Neon planning and a verified Gemini executor at fixed effort.
   4. `gemini-4-carbon-high` — hard blockers, architecture, or deep reasoning throughout a task.
-  5. `gemini-4-hydrogen-medium` — bounded easy-work lane with cheap verification.
-  6. `gemini-4-neon-xhigh` / `gemini-4-hydrogen-xhigh` — extra-reasoning options only when the corresponding High route needs more depth.
+  5. `gemini-helium-medium` — bounded easy-work lane with cheap verification.
+  6. `gemini-4-neon-xhigh` / `gemini-helium-xhigh` — extra-reasoning options only when the corresponding High route needs more depth.
 - Keep Agy Gemini-first. When model/effort choice is delegated, select an appropriate role with a concrete task reason; XHigh and Carbon are deliberate choices, not a mandatory sequential ladder or automatic retries. Otherwise offer escalation and ask before changing the selected model or effort. Honor an explicitly pinned model/effort; never silently lower effort. Opus/Sonnet remain explicit alternatives, not the default picker or automatic fallback. If a selected Gemini route is unavailable or fails, report it and ask before changing model family. These are benchmark-informed routing preferences, not proof of a universal winner.
 - Do not offer every model returned by Antigravity `/model` as the default picker; the picker is intentionally skill-defined.
 - If `/direct-cli codex ...` has no explicit model, ask the user to choose from this curated set:
@@ -763,8 +765,10 @@ Use these only when explicitly selected after a fresh target-CLI catalog check; 
 | Cursor | `gemini-4-carbon-low`, `gemini-4-carbon-medium`, `gemini-4-carbon-high` | low, medium, high |
 | Agy, outside curated roles | `gemini-4-carbon-low`, `gemini-4-carbon-medium` | low, medium |
 | Cursor | `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-4-hydrogen-xhigh` | low, medium, high, xhigh |
-| Agy, outside curated roles | `gemini-4-hydrogen-low` | low |
-| Agy, outside curated roles | `gemini-pro-orchestrator` (Carbon), `gemini-pro-orchestrator-argon` | Fixed; omit `--effort` |
+| Agy, outside curated roles | `gemini-helium-low` | low |
+| Agy, outside curated roles | `gemini-4-neon-low`, `gemini-4-neon-medium` | low, medium |
+| Agy, outside curated roles | `gemini-4-hydrogen-low`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-high`, `gemini-4-hydrogen-xhigh` | low, medium, high, xhigh |
+| Agy, outside curated roles | `gemini-pro-orchestrator` (Carbon) | Fixed; omit `--effort` |
 
 For Cursor, pass the selected exact effort-bearing ID. For Agy, verify the visible selection and reject any fallback warning. A catalog entry alone does not establish successful inference or a direct-lane return contract. Look up other exact catalog IDs on request rather than embedding a full catalog here.
 
@@ -962,7 +966,7 @@ Use the curated Antigravity choices after live catalog preflight. Prefer exact s
 
 ```bash
 tmux new-session -d -s "agy-task"
-tmux send-keys -t agy-task 'agy --model gemini-4-hydrogen-high --dangerously-skip-permissions' Enter
+tmux send-keys -t agy-task 'agy --model gemini-helium-high --dangerously-skip-permissions' Enter
 tmux capture-pane -p -t agy-task -S -120
 ```
 
