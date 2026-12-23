@@ -82,24 +82,35 @@ tools expect it. Check the target's installed versions for supported options.
 See the [Oxfmt configuration reference](https://oxc.rs/docs/guide/usage/formatter/config-file-reference)
 and [Tailwind CSS IntelliSense settings](https://github.com/tailwindlabs/tailwindcss-intellisense#tailwindcssexperimentalconfigfile).
 
-Verify the representative app files from the workspace root:
+Verify representative files from the workspace root:
 
 1. Run the package CLI and format the same starting text in the editor. Compare
    quotes, semicolons, import groups, Tailwind class order where configured,
    and applicable lint fixes. Confirm the actual Save result when save hooks
    are in scope. An Oxfmt LSP formatting request exercises formatter parity
-   only, so record Save coverage separately.
-2. Keep the Tailwind language server running while changing and saving a token
-   in its owning stylesheet or imported token file. Confirm that completion
-   or hover reflects the new token and that diagnostics or quick fixes refresh
-   for the open consumer. When apps have different themes, check another app
-   for unintended cross-app resolution. If diagnostics go stale, inspect the
-   active project, entrypoint, import chain, and file watchers. Preserve
-   semantic token usage while fixing discovery or reporting the refresh gap.
+   only, so record Save coverage separately. Where the repo has `lint`,
+   `format`, and `format:check` scripts, verify they cover the same intended
+   class locations where class handling is configured, including in-scope
+   tests outside app source.
+   Use a supported nested class map as a positive control and unrelated text
+   as a negative control. Confirm check-only commands leave files unchanged
+   on pass and failure, and rerunning a write command makes no further changes.
+2. Keep the Tailwind language server running and save a CSS-only token change
+   in its owning stylesheet or imported token file. Leave the open consumer
+   untouched and confirm that completion or hover reflects the change and
+   diagnostics or quick fixes refresh. If you manually inject a watcher
+   notification, record that separately from a notification delivered by the
+   editor. When apps have different themes, check another app for unintended
+   cross-app resolution. If diagnostics go stale, inspect the active project,
+   entrypoint, import chain, and file watchers. Preserve semantic token usage
+   while fixing discovery or reporting the refresh gap.
 3. Exercise a known safe canonical rewrite through Format Document or Save
    when the configured tools provide it. Verify the resulting text and
-   diagnostics. Tailwind class sorting and canonical rewrites are separate
-   operations. Use the supported quick fix when automation is unavailable and
+   diagnostics. If startup or diagnostic timing could affect Save, compare a
+   cold session with an initialized one, and compare saving immediately with
+   saving after diagnostics arrive using the same starting text. Tailwind
+   class sorting and canonical rewrites are separate operations. Use the
+   supported quick fix when automation is unavailable and
    record that coverage. For Oxlint's own fixable findings, use its supported
    Save action (`source.fixAll.oxc` in VS Code) and compare it with the repo's
    CLI fixes. See
