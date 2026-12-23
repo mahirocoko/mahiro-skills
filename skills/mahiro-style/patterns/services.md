@@ -86,19 +86,32 @@ This exception is still bounded: routes and presentational components should not
 - Prefer domain-named service modules and methods that read like product actions, such as `ApprovalService.listQueue` or `GoalService.getSummary`.
 - Prefer keeping data mapping close to the service when the mapping is tied to the transport contract.
 - Prefer hooks, queries, mutations, or route loaders to consume services rather than rebuild endpoint details inline.
-- Prefer concise method-level documentation when the local repo already expects it for service clarity.
 - Prefer static class methods or equally explicit module exports when the local repo already uses them to make service intent easy to scan.
 - Prefer stable app-owned error codes or failure signals over leaking raw upstream messages into every caller.
 - Prefer typed service methods with domain language over generic `getData`, `submit`, `request`, or `callApi` wrappers.
 - Prefer service payload names that include the domain operation, such as `IListInvoicesInput` or `IInviteEmployeeResponse`, instead of generic `IRequest`, `IParams`, or `IResponse`.
 - Prefer domain `types/` contracts only after the same API shape becomes shared by services, hooks, routes, and render owners.
 
+## Service JSDoc
+
+Follow repo-local documentation rules and established conventions first. Where
+they are silent, use multiline `/** ... */` JSDoc directly above each named
+function, method, and helper in JavaScript and TypeScript service code, including
+private helpers. Use a concise English sentence that explains its purpose.
+
+- Omit redundant type tags, including `@type`, `@param`, and `@returns`. Keep tags
+  that convey useful contract details, such as types missing from a JavaScript
+  declaration or parameter constraints and return guarantees in either language.
+- Keep the description in the JSDoc block. Reserve inline `//` comments for
+  non-obvious implementation rationale.
+- Anonymous callbacks are exempt.
+
 ## Contextual
 
 - A REST/API app should normally use services even when the app is small, because service boundaries prevent endpoint details from leaking into hooks, routes, and components.
 - A Supabase-direct app can keep transport row types, query key helpers, mappers, and invalidation near `hooks/fetchers` and `hooks/mutations` until the operation repeats or the mapper becomes a domain contract.
 - A repo with an established `BaseService`, API proxy, Axios client, or fetch wrapper should route new domain API work through that existing transport path.
-- Local HTTP clients, JSDoc rules, and exact method style belong to the repo. This page decides who owns transport and mapping.
+- Preserve the repo's HTTP client and method style.
 - Local type placement belongs to `code-style.md` and `project-structure.md`; this page only decides whether service contracts are typed and where transport-facing contracts stop.
 
 ## Examples
@@ -119,6 +132,9 @@ interface IApprovalQueueResponse {
 }
 
 class ApprovalService {
+  /**
+   * Lists approval requests in the selected status.
+   */
   static listQueue(input: IApprovalQueueInput, config?: IRequestConfig) {
     return postJSON<IApprovalQueueResponse>('/approval.listQueue', input, config)
   }
@@ -140,6 +156,9 @@ interface IInviteEmployeeResponse {
 }
 
 class EmployeeService {
+  /**
+   * Invites an employee with the selected role.
+   */
   static invite(input: IInviteEmployeeInput) {
     return postJSON<IInviteEmployeeResponse>('/employee.invite', input)
   }
@@ -163,6 +182,9 @@ interface IInviteEmployeeFailure {
 }
 
 class EmployeeService {
+  /**
+   * Invites an employee and reports failures through shared error codes.
+   */
   static async invite(input: IInviteEmployeeInput) {
     try {
       return await postJSON<IInviteEmployeeResponse>('/employee.invite', input)
@@ -195,6 +217,9 @@ const approvalQueueQuery = useQuery({
 import type { IListInvoicesInput, IListInvoicesResponse } from '@/types/invoice'
 
 class InvoiceService {
+  /**
+   * Lists invoices that match the requested filters.
+   */
   static list(input: IListInvoicesInput, config?: IRequestConfig) {
     return postJSON<IListInvoicesResponse>('/invoice.list', input, config)
   }

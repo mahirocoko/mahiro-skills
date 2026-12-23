@@ -141,6 +141,9 @@ Service owner (`services/goal.ts`):
 
 ```ts
 class GoalService {
+  /**
+   * Retrieves the current goal summary.
+   */
   static getSummary() {
     return getJSON<IGoalSummary>('/goals.summary')
   }

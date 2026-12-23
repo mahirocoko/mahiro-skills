@@ -67,6 +67,8 @@ point thin: select existing doctrine rather than duplicating it here.
    map and add supporting pages for concrete findings. Honor an explicit lens while
    respecting the target repo and requested scope; do not load the entire hub.
    Use `patterns/naming.md` when creating, moving, or renaming files or symbols.
+   Use `patterns/services.md` when editing or reviewing service code, including
+   JavaScript and TypeScript service JSDoc.
    For a UI implementation or review, select the relevant pain probes in
    `patterns/shared-ui-boundaries.md` and `foundations/review-checklist.md`
    before writing or judging the surface. For draft/navigation concerns, load
@@ -146,7 +148,7 @@ you named.” Do not ask this when the user has already selected the scope.
 - `patterns/error-handling.md` - stable error signals, resolver ownership, and render-boundary fallback flow
 - `patterns/route-boundaries.md` - route thickness, extraction boundaries, domain ownership
 - `patterns/shared-ui-boundaries.md` - shared UI, reuse thresholds, cross-domain seams
-- `patterns/services.md` - transport and service layering
+- `patterns/services.md` - transport, service layering, and service JSDoc
 - `patterns/stores-state.md` - state lifetime, provider placement, store ownership
 - `patterns/naming.md` - naming heuristics for files, symbols, and domain concepts
 - `patterns/best-practices.md` - synthesis page for recurring implementation choices and cross-links

@@ -190,6 +190,9 @@ interface IListOrdersResponse {
 declare const postJSON: <T>(path: string, input: unknown, config?: IRequestConfig) => Promise<T>
 
 class OrderService {
+  /**
+   * Lists orders that match the requested filters.
+   */
   static list(input: IListOrdersInput, config?: IRequestConfig) {
     return postJSON<IListOrdersResponse>('/order.list', input, config)
   }

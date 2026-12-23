@@ -135,6 +135,9 @@ interface IPrivatePageFailure {
 }
 
 class PrivatePageService {
+  /**
+   * Loads the private page and normalizes failures for callers.
+   */
   static async load() {
     try {
       return await getJSON<IPrivatePageResponse>('/private.page')

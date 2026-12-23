@@ -384,6 +384,9 @@ interface IListInvoicesResponse {
 declare const postJSON: <T>(path: string, input: unknown) => Promise<T>
 
 export class InvoiceService {
+  /**
+   * Lists invoices that match the requested filters.
+   */
   static list(input: IListInvoicesInput) {
     return postJSON<IListInvoicesResponse>('/invoice.list', input)
   }
