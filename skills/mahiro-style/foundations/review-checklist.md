@@ -128,11 +128,24 @@ Use this as an implementation and review guardrail, not as a law to rush every t
 Preferred loop for implementation tasks:
 
 1. Start from the most concrete anchor available: a file, symbol, failing behavior, failing command, test, or nearby implementation surface.
-2. Gather only enough nearby context to state one falsifiable local hypothesis and one cheap check that could disconfirm it.
+2. Before writing, select relevant guidance and inspect the closest current repo examples. Derive observable style
+   criteria in review order. Keep criteria, local example paths or symbols, and applicable exceptions in authorized
+   implementation and review briefs. In solo work, keep the same criteria in the working scope. Gather only enough
+   nearby context to state one falsifiable local hypothesis and one cheap check that could disconfirm it.
 3. Make the smallest grounded edit or reversible probe that tests the hypothesis.
-4. Inspect the touched diff for owner placement and file-kind function/export shapes against `code-style.md`: block-body app arrows, grouped public component/service exports, inline type/utility declarations, and framework route contracts where permitted. Check route composition/page-only state and extract meaningful owners, not whole-page wrappers for line count. New shared packages need actual consumers or a required boundary.
+4. As the writer, inspect the actual changed files against the criteria and local examples. Where applicable,
+   check owner placement and file-kind function and export shapes in `code-style.md`, including block-body app
+   arrows, grouped public component and service exports, inline type and utility declarations, and framework
+   route contracts. Check route composition and page-only state. Extract around meaningful owners and flag
+   whole-page wrappers added for line count. New shared packages need actual consumers or a required boundary.
 5. Run the narrowest useful validation after the first substantive edit: failing check, targeted test, focused typecheck/lint/build, or diff-only review only when commands are unavailable. Use the repo's formatter and linter. Check that commands cover actual apps **and packages** and resolve the intended rules for each.
-6. Separate style/format, type, runtime, and human acceptance evidence in handoff. Choose focused risk-based verification: not every UI edit needs a browser, and this is not a global no-testing rule. A style or type pass cannot prove runtime behavior or human acceptance.
+6. The reviewer independently compares the final diff with the selected criteria and applicable local conventions.
+   In solo work, make a separate final pass and identify it as a self-review. Report **Style Compliance** separately
+   from functional evidence, with concrete paths or symbols, applicable exceptions, and any unverified gaps.
+   Recheck affected criteria against the updated diff after fixes. Separate style/format, type, runtime, and human acceptance
+   evidence in handoff, and include formatter results separately from the style judgment. Choose focused risk-based
+   verification. For example, not every UI edit needs a browser, and this is not a global no-testing rule. A style or
+   type pass cannot prove runtime behavior or human acceptance.
 7. Expand exploration only when the cheap check fails, the task is inherently broad, or repo-local risk justifies more discovery.
 
 Review for this drift:

@@ -66,6 +66,7 @@ point thin: select existing doctrine rather than duplicating it here.
    ownership boundary. For review, start with the primary lens from the retrieval
    map and add supporting pages for concrete findings. Honor an explicit lens while
    respecting the target repo and requested scope; do not load the entire hub.
+   Use `patterns/naming.md` when creating, moving, or renaming files or symbols.
    For a UI implementation or review, select the relevant pain probes in
    `patterns/shared-ui-boundaries.md` and `foundations/review-checklist.md`
    before writing or judging the surface. For draft/navigation concerns, load
@@ -76,16 +77,19 @@ point thin: select existing doctrine rather than duplicating it here.
    motion, use `motion-design` when available and the job actually needs it,
    not for every incidental transition. Do not copy domain systems into this hub
    or invent unavailable skills as mandatory dependencies.
-4. **State the selected scope briefly.** For example: “I'll check primitive
-   ownership and form consistency; layout redesign is outside this review.”
-   Name the relevant local owner and observable check before writing or judging
-   a claim. Use the existing shared-UI preflight and review evidence gates rather
-   than inventing another checklist here.
+4. **State the scope and style criteria briefly.** Before writing or judging the
+   diff, inspect the closest current repo examples. Name the relevant local owner
+   and observable checks from the winning local conventions and selected guidance.
+   Carry the criteria, relevant local examples, and applicable exceptions into
+   authorized implementation and review briefs. Use the same checks when working
+   solo. Follow `foundations/review-checklist.md`, including the existing shared-UI
+   preflight and evidence gates where applicable.
 5. **Stay within the authorized action.** Review does not authorize fixes;
    fixing paint does not reopen geometry or product direction. Routing chooses
-   guidance, not permission. Inspect the touched diff against the selected owners
-   before handoff. End with findings or changes, checked evidence, and unresolved
-   decisions appropriate to the requested job.
+   guidance, not permission. Inspect the touched diff against the selected criteria
+   before handoff. Report Style Compliance separately from functional evidence and
+   recheck the affected criteria after fixes. End with findings or changes,
+   checked evidence, and unresolved decisions appropriate to the requested job.
 
 ### Goal-driven routing examples
 
