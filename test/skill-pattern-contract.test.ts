@@ -306,7 +306,7 @@ describe("skill pattern adaptation phase a", () => {
     expect(guide).toContain("**create now** from **later when earned**");
     expect(guide).toContain("Do not install or scaffold without user authorization");
     expect(guide).toContain("A single app does not imply a monorepo");
-    expect(guide).toContain("recommending an extension does not install it");
+    expect(guide).toContain("Install extensions only with authorization");
     expect(structure).toContain("do not move the entire page into a wrapper merely to shorten the route");
     expect(structure).toContain("actual consumers or a required boundary");
     for (const owner of [guide, structure]) {
@@ -316,6 +316,29 @@ describe("skill pattern adaptation phase a", () => {
     }
     const badNames = guide.split("## 15. Naming")[1].split("Folder context")[0];
     expect(badNames).not.toMatch(/\nconfig\.ts\n/);
+  });
+
+  test("Oxc monorepo fallback keeps root ownership and checks app-specific editor behavior", () => {
+    const code = readRepoFile("skills", "mahiro-style", "foundations", "code-style.md");
+    const guide = readRepoFile("skills", "mahiro-style", "PROJECT-GUIDE.md");
+    const workspace = code.split("### Oxc in a monorepo")[1].split("## Import Posture")[0];
+
+    expect(guide).toContain("foundations/code-style.md#oxc-in-a-monorepo");
+    expect(workspace).toContain("one Oxlint");
+    expect(workspace).toContain("one Oxfmt config at the root");
+    expect(workspace).toContain("Follow established target tooling");
+    expect(workspace).toContain("root `.vscode/`");
+    expect(workspace).toContain("`settings.json`, `extensions.json`, and `*.code-snippets`");
+    expect(workspace).toContain("Open the workspace root in VS Code");
+    expect(workspace).toContain("`options.sortTailwindcss.stylesheet` to that app's entrypoint");
+    expect(workspace).toContain("`tailwindCSS.experimental.configFile` to map each entrypoint to");
+    expect(workspace).toContain("keep each real CSS entrypoint and its semantic tokens");
+    expect(workspace).toContain("format the same starting text in the editor");
+    expect(workspace).toContain("record Save coverage separately");
+    expect(workspace).toContain("Keep the Tailwind language server running");
+    expect(workspace).toMatch(/Preserve\s+semantic token usage/);
+    expect(workspace).toContain("canonical rewrite through Format Document or Save");
+    expect(workspace).toContain("supported quick fix when automation is unavailable");
   });
 
   test("file-kind exports and service examples preserve lean typed boundaries", () => {
@@ -381,7 +404,7 @@ describe("skill pattern adaptation phase a", () => {
     expect(guide).not.toContain("- full table/form implementation");
     for (const owner of [guide, review]) {
       expect(owner).toContain("actual apps **and packages**");
-      expect(owner).toContain("package-root overrides");
+      expect(owner).toContain("resolve the intended rules for each");
     }
     expect(review).toContain("style/format, type, runtime, and human acceptance");
     expect(review).toContain("not every UI edit needs a browser");

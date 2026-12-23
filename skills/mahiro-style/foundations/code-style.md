@@ -49,13 +49,61 @@ When the repo is silent, Mahiro-style prefers:
 
 Introduce or adjust formatting configuration only when the repo lacks one, formatting drift is creating review noise, a team wants a standard baseline, or the human explicitly asks to standardize it.
 
-### Oxc in a pnpm workspace
+### Oxc in a monorepo
 
-When a pnpm workspace already uses Oxc, prefer exact `oxlint` and `oxfmt` dev dependency versions at the workspace root so the editor can find the same binaries as package scripts. Keep package-specific rules and formatter inputs (such as a Tailwind stylesheet) with the package that owns them. Prefer config discovery over forcing one package's config on the entire workspace.
+When the target monorepo uses Oxc and leaves tooling ownership open, prefer one
+shared source of configuration at the workspace root. In a pnpm workspace, pin
+exact `oxlint` and `oxfmt` dev dependency versions there and have package and CI
+scripts use the same binaries and rules as the editor. Start with one Oxlint
+config and one Oxfmt config at the root. Express app differences as file-scoped
+overrides in those configs when supported. If an existing workspace uses nested
+Oxlint configs, retain its discovery and inheritance when comparing CLI and
+editor behavior. Follow established target tooling and keep adoption scoped to
+the work the repo has authorized.
 
-Open VS Code from the workspace root. In `.vscode/settings.json`, set `editor.defaultFormatter` to `oxc.oxc-vscode` in the JavaScript, JavaScript React, TypeScript, and TypeScript React language blocks; a workspace-wide formatter setting alone can lose to a user-level language-specific setting. Keep format-on-save aligned with the package formatter.
+Keep team settings, extension recommendations, and workspace snippets under the
+root `.vscode/` in `settings.json`, `extensions.json`, and `*.code-snippets`.
+Open the workspace root in VS Code so those files and the root binaries apply
+to all apps. In the root settings, select `oxc.oxc-vscode` as
+`editor.defaultFormatter` in the JavaScript, JavaScript React, TypeScript, and
+TypeScript React language blocks, since a user-level language-specific setting
+can take precedence over a workspace-wide default. Align format-on-save with
+the package formatter. Recommend Oxc and, where used, Tailwind CSS IntelliSense
+in the root extension recommendations.
 
-Check the same representative source file through the package CLI and either VS Code Save or the Oxfmt language server launched from the workspace root. Compare quotes, semicolons, import groups, and Tailwind class order where configured. A CLI pass alone does not prove editor parity, and a language-server check is not a Save test. Do not switch an established formatter or create a workspace just to adopt this setup.
+For Tailwind CSS v4 apps, keep each real CSS entrypoint and its semantic tokens
+with their owner. In root Oxfmt `overrides`, match each app's source files and
+set `options.sortTailwindcss.stylesheet` to that app's entrypoint, relative to
+the root config. In root VS Code settings, if IntelliSense needs explicit
+routing, use `tailwindCSS.experimental.configFile` to map each entrypoint to
+its app's source globs. Confirm both tools reach the same entrypoint and the
+tokens it imports. For Tailwind v3, use the app's Tailwind config where the
+tools expect it. Check the target's installed versions for supported options.
+See the [Oxfmt configuration reference](https://oxc.rs/docs/guide/usage/formatter/config-file-reference)
+and [Tailwind CSS IntelliSense settings](https://github.com/tailwindlabs/tailwindcss-intellisense#tailwindcssexperimentalconfigfile).
+
+Verify the representative app files from the workspace root:
+
+1. Run the package CLI and format the same starting text in the editor. Compare
+   quotes, semicolons, import groups, Tailwind class order where configured,
+   and applicable lint fixes. Confirm the actual Save result when save hooks
+   are in scope. An Oxfmt LSP formatting request exercises formatter parity
+   only, so record Save coverage separately.
+2. Keep the Tailwind language server running while changing and saving a token
+   in its owning stylesheet or imported token file. Confirm that completion
+   or hover reflects the new token and that diagnostics or quick fixes refresh
+   for the open consumer. When apps have different themes, check another app
+   for unintended cross-app resolution. If diagnostics go stale, inspect the
+   active project, entrypoint, import chain, and file watchers. Preserve
+   semantic token usage while fixing discovery or reporting the refresh gap.
+3. Exercise a known safe canonical rewrite through Format Document or Save
+   when the configured tools provide it. Verify the resulting text and
+   diagnostics. Tailwind class sorting and canonical rewrites are separate
+   operations. Use the supported quick fix when automation is unavailable and
+   record that coverage. For Oxlint's own fixable findings, use its supported
+   Save action (`source.fixAll.oxc` in VS Code) and compare it with the repo's
+   CLI fixes. See
+   [Oxlint editor setup](https://oxc.rs/docs/guide/usage/linter/editors).
 
 ## Import Posture
 

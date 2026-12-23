@@ -40,9 +40,9 @@ For a new web project, use this decision sequence before creating files:
 
 For a new web baseline, prefer pnpm and Oxfmt/Oxlint when the target has not chosen tooling. Verify versions and compatibility freshly at use time against official sources; this is not a pinned-version or latest catalog. Choose framework and rendering from actual requirements, not a reference repo. Existing target tooling remains locally owned.
 
-A single app does not imply a monorepo. Propose Turborepo only for a justified multi-app/package/task graph. Create shared packages only for actual consumers or a required boundary, not empty folders or speculative shared contracts/clients. Match team editor settings and extension recommendations to the selected stack; recommending an extension does not install it.
+A single app does not imply a monorepo. Propose Turborepo only for a justified multi-app/package/task graph. Create shared packages only for actual consumers or a required boundary, not empty folders or speculative shared contracts/clients. Match team editor settings and extension recommendations to the selected stack. Install extensions only with authorization. For an Oxc monorepo, follow the [workspace tooling baseline](foundations/code-style.md#oxc-in-a-monorepo) for root ownership and app-specific resolution.
 
-Check that formatter/lint commands cover actual apps **and packages** in a workspace, including package-root overrides where relevant. Do not assume root configuration covers every owner.
+Check that formatter and lint commands cover actual apps **and packages** in the workspace and resolve the intended rules for each.
 
 For a responsibility-first app, use the following as an ownership map, not a scaffold template.
 
