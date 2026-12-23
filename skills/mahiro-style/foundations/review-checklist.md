@@ -46,6 +46,10 @@ Choose the gates required by the claim; do not require a full browser or product
 
 Source tests do not prove runtime integration. Computed styles do not prove visual coherence. A typography or interaction PASS is not a whole-product PASS, and no lower gate substitutes for human acceptance. Report the checked gates and unresolved ones explicitly; do not claim a gate that the task did not test. A reviewer may run focused self-checks, but a writer's self-check is not independent acceptance evidence.
 
+When a flow spans layouts or entry points, verify the relevant behavior and
+rendered consistency where the experience can differ. Report functional
+verification and visual acceptance separately.
+
 For theme claims, compare resolved role relationships against the local accepted
 mapping in each supported mode: track/selected, card/popup and idle/hover are not
 proved by token names alone. For a shared chart-palette contract, trace the same

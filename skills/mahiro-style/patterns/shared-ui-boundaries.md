@@ -16,7 +16,7 @@ Use it when the question is whether something belongs in shared UI, in a domain 
 
 ## Reusable UI Boundary Rules
 
-Shared UI should stay broad enough to serve multiple domains without importing one domain's business rules into every caller.
+Share a component when its consumers need the same semantic and interaction contract, including its relevant states and visual defaults. Similar appearance alone is weak evidence for extraction. Keep feature rules and workflow state with the feature and reuse the shared parts of the contract through composition.
 
 ## Before Changing an Existing UI Contract
 
@@ -55,6 +55,10 @@ rule. Keep a logo-only face in its logo role rather than a generic display alias
 that leaks into product UI. Check the relevant hierarchy, wraps and Thai glyph
 clearance at rendered size; use the project's typography owner or available
 focused typography guidance for direction, not universal type sizes or tracking.
+
+Across relevant layouts and entry points, use the shared responsive sizing
+contract where available. Preserve perceived scale, hierarchy, and the visual
+roles of equivalent states as the composition adapts.
 
 ## Composed surface pain checks
 

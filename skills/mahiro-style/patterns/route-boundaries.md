@@ -21,7 +21,7 @@ Use it when the question is whether a route is too thick, what logic belongs in 
 
 Routes are entry points. They should tell the reader how the screen is assembled, not force the reader to decode every implementation detail inside one file.
 
-The route file is allowed to be a visible page orchestrator. Thin does not mean empty. A good route can own route params, guards, redirects, URL state, page-level query and mutation wiring, and section composition when those decisions are unique to the page and still readable at the entry point.
+The route file can own route params, guards, redirects, URL state, page-level query and mutation wiring, and section composition when those decisions are unique to the page and still readable at the entry point. Layouts compose shells, regions, and shared route concerns. Features own their workflow rules and feature state, wherever the layout places them.
 
 ## Current Reality vs Preferred Direction
 

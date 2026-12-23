@@ -16,7 +16,7 @@ Use it when the question is whether state belongs in component state, a store, a
 
 ## State Placement and Provider Scope
 
-State should live at the smallest scope that still matches its lifetime and sharing needs.
+Choose a state owner by how long the value must survive, which consumers need it, and how complex its transitions are. Use the smallest scope that meets those needs.
 
 Mahiro's preferred REST/API app shape keeps remote/server state in TanStack Query or the repo's equivalent server-state layer, long-lived client state in app-local stores, and SSR-to-client hydration in the root layout plus provider runtime for cookies, locale, auth, theme, and query setup.
 
@@ -68,18 +68,19 @@ preview at its render owner so the editing/recovery controls remain available;
 block invalid save/copy actions without freezing unrelated recovery actions.
 Use the shared validation unit for counters, preview and mutation guards.
 
-### Choose by lifetime
+In multi-step interactions, including nested overlays, keep temporary edits
+while the same task continues and define where completion, discard, or a change
+of entity resets them. When returning from a step, restore focus to its trigger
+if available or to a logical surviving control in the active surface.
 
-Use the smallest owner that matches the state lifetime:
+### Choose by lifetime, consumers, and transitions
 
-1. **Component state** owns single-screen UI details: modal open flags, hover state, dirty flags, local form readiness, temporary selections.
-2. **URL state** owns shareable filters, tabs, pagination, and view state that should survive reloads or links. `nuqs`-style query state fits this better than a global store.
-3. **Server-state layer** owns backend records, lists, detail payloads, loading state, refetching, request cancellation, cache invalidation, and query rendering helpers.
-4. **Module store** owns cross-component client state inside one route or domain subtree when props/context would become noisy but app-wide scope is still too wide.
-5. **App store** owns long-lived client concerns shared by the shell: auth token/session-derived state, settings such as language, theme, selected workspace/scope ids, sidebar shell state, and explicit persisted preferences.
-6. **Provider/runtime context** owns ambient app setup: query client, SSR hydration, i18n catalog/locale, theme bridge, dialog/toast/popup providers, viewport/runtime helpers, and icon sprites.
-
-If a value represents backend truth, it should almost always be in mode 3. If a value represents a user's local preference or selected pointer to backend truth, it may belong in mode 5.
+- **Component state** fits short-lived, locally owned UI and drafts. A reducer fits coupled transitions that benefit from explicit events while keeping the same owner.
+- **Feature context** can expose feature-owned state or actions to consumers in the same subtree. Place the provider at the boundary that matches the required lifetime.
+- **Scoped stores** fit client state shared by distant or cross-feature consumers or required beyond a subtree. Use app scope for truly app-wide concerns such as shell preferences.
+- **URL state** fits shareable filters, tabs, pagination, and view state that should survive reloads or links.
+- **Server-state layer** owns remote records and query lifecycle, including loading, refetching, cancellation, and invalidation.
+- **Derived values** come from their existing inputs. Use refs for mutable handles or bookkeeping that need to survive renders without driving them.
 
 ## SSR Hydration and Provider Runtime
 
