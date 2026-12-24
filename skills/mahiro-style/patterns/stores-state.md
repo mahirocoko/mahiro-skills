@@ -91,7 +91,7 @@ For REST/API apps with server-rendered roots, prefer this hydration bridge:
 - Query client creation belongs in the provider/runtime layer: fresh on the server, singleton in the browser, then exposed through `QueryClientProvider`.
 - Auth disappearance should clear the server-state cache intentionally, because cached remote data may no longer belong to the current session.
 - Theme and language can be store-backed when they must affect both SSR markup and client runtime. Their SSR readers must mirror the store persistence format.
-- Client-only infrastructure such as popup/dialog/toast, progress bars, viewport helpers, or generated icon sprites can mount in the provider when it is truly app-wide.
+- Client-only infrastructure such as popup/dialog/toast, progress bars, viewport helpers, or generated icon sprites can mount in the provider when it is truly app-wide. Keep app-wide interactive portals (such as authentication, setting, or confirmation dialogs) inside the server-state and context providers they consume, and mount shared alert/confirmation hosts after feature modals so error and confirmation dialogs layer above them cleanly.
 
 This keeps the root layout and app provider as the hydration seam, not a place for domain fetching or workflow logic.
 

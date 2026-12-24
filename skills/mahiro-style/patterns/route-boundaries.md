@@ -25,8 +25,8 @@ The route file can own route params, guards, redirects, URL state, page-level qu
 
 ## Current Reality vs Preferred Direction
 
-- `Current Reality`: follow the router shape the repo already uses, including file-route naming, loader/action conventions, generated route types, and parent layout ownership.
-- `Preferred Direction`: route files should stay visible page orchestrators. They may own guards, redirects, route params, page-local UI state, and composition.
+- `Current Reality`: follow the router shape the repo already uses, including file-route naming or explicit `routes.ts`, loader/action conventions, generated route types, and parent layout ownership.
+- `Preferred Direction`: route files should stay visible page orchestrators. They may own guards, redirects, route params, page-local UI state, and composition. For React Router Framework apps without an established routing constraint (or when migrating toward file routes), prefer official `@react-router/fs-routes` (`flatRoutes()`) with immediate folder routes (`<convention>/route.tsx` or `route.ts`), pathless `_<group>` layouts, `<parent>._index/route.tsx` for parent index pages, trailing `_` only for intentional layout opt-out, and `react-router routes --json` to verify the resolved route tree. See [PROJECT-GUIDE.md](../PROJECT-GUIDE.md#3-react-router-framework-variation).
 - `Not Established Yet`: a repo has not earned a hidden `*Screen` or `*Workspace` wrapper just because a route grew long.
 - `Adoption Triggers`: extract when a section becomes reusable, a loading/error shell describes a real product state, config repeats across sibling sections, transport details leak into JSX, or route-local logic becomes shared behavior.
 
@@ -80,7 +80,7 @@ When in doubt, ask whether moving the code out makes the route's page outline cl
 - A lean route-first app is the clearest thin-route reference because route files need to stay readable by pushing section rendering and config ownership outward as the app grows.
 - A larger responsibility-first app shows the same rule at heavier scale: routes can stay as orchestration units even when services, stores, providers, and hooks are richer.
 - A multi-app repo adds a promotion question: route-level app screens still need to stay thin, and shared packages should not become a hiding place for page-specific orchestration.
-- Local router APIs, loader conventions, and export syntax belong to the repo. This page only decides how much responsibility the route should carry.
+- Local router APIs, loader conventions, and export syntax belong to the repo. When adopting React Router Framework file routes, follow the `@react-router/fs-routes` conventions in [PROJECT-GUIDE.md](../PROJECT-GUIDE.md#3-react-router-framework-variation). This page decides how much responsibility each route should carry.
 - A repo where root owns layout and providers should keep child routes focused on content composition. A repo where parent routes own auth/workspace gates should not duplicate those gates in every child.
 - A route can coordinate queries, mutations, URL state, and section rendering without becoming the home for endpoint details, store persistence, or provider setup.
 - A route can remain readable with direct section composition. Extraction should reveal ownership, not erase the page outline.

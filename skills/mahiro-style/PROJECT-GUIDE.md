@@ -80,19 +80,33 @@ Bad:
 
 ## 3. React Router Framework Variation
 
-Some frameworks use `app/` as the project source root. Treat that as route-root variation, not a different ownership model.
+For React Router Framework apps (new projects or migrations adopting file routes), **`Preferred Direction`** is React Router's official file-route conventions through `@react-router/fs-routes` (`flatRoutes()` in `routes.ts`), with `appDirectory: 'src'` (`src/root.tsx`, `src/routes.ts`, `src/routes/<convention>/route.tsx` or `route.ts`). Existing repos using `app/` remain valid router-root variations, and existing explicit `routes.ts` manifests remain `Current Reality` unless migration is requested.
 
 ```text
-app/
-├── routes/               # route modules
+src/
+├── root.tsx              # document shell, root loader, providers, error boundary
+├── routes.ts             # flatRoutes() discovery (plus optional static locale branches)
+├── routes/               # immediate route folders (<convention>/route.tsx or route.ts)
 ├── components/           # app-owned UI and domain modules
 ├── hooks/                # fetchers, mutations, store hooks, utility hooks
 ├── services/             # API/backend SDK service methods when earned
 ├── stores/               # client state and hydration helpers
 ├── constants/            # app-wide constants and query keys
-├── providers/            # app-wide runtime providers
+├── i18n/                 # locale definitions and server catalog helpers
 └── types/                # shared API/domain contracts
 ```
+
+Key `@react-router/fs-routes` (`flatRoutes()`) conventions:
+
+- `flatRoutes()` scans only **immediate children** of `routes/`. Using immediate folders containing `route.tsx` (UI) or `route.ts` (resource) lets colocated helpers (`page.tsx`, `action.ts`, `*.server.ts`, local components) live beside the route without being registered as URLs.
+- Dots (`.`) create URL segments and parent-child layout nesting.
+- `_index` defines an index route. When a parent URL has both its own page and nested children, keep the parent `route.tsx` as an `<Outlet />` layout and place the parent page in `<parent>._index/route.tsx` (or keep siblings directly under the outer layout when no shared parent layout is needed).
+- A leading `_` (`_main`, `_auth`, `_unauth`, `_dashboard`) creates a **pathless layout** omitted from the URL.
+- A trailing `_` (`orders_.print`, or componentless resource siblings such as `api.items_.search`) preserves the URL prefix while intentionally opting out of parent layout nesting.
+- `$param` creates a dynamic segment, `$` alone creates a splat (`*`), `(...)` creates an **optional segment** (not a Next.js route group), and `[...]` escapes literal special characters (`manifest[.]json`).
+- In multi-locale apps with an unprefixed default locale, keep resource routes (`api.*/route.ts`) at top level and post-process the `($lang)` / `($locale)` branch returned by `flatRoutes()` in `routes.ts` into an unprefixed default branch plus explicit static prefixed branches with unique IDs (`--locale-<locale>`), so `/api/*` and arbitrary paths cannot be captured as locale params.
+- Verify the resolved URL and layout tree with `react-router routes --json`, and keep generated `./+types/route` files aligned via `typecheck`.
+- Compatibility note (non-authoritative; verify against installed versions): pin `@react-router/fs-routes` to match the installed React Router version, and check `minimatch` compatibility if workspace overrides force `minimatch@11+` (where `makeRe` was removed).
 
 Route-root examples:
 
@@ -100,8 +114,8 @@ Route-root examples:
 Next/App Router:
 src/app/(auth)/orders/page.tsx
 
-React Router Framework:
-app/routes/orders.tsx
+React Router Framework (`@react-router/fs-routes` Preferred Direction):
+src/routes/_auth.orders/route.tsx
 ```
 
 ## 4. Route Files Are Visible Page Orchestrators

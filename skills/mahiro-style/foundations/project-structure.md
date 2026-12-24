@@ -55,7 +55,7 @@ The exact tree can differ by repo.
 - A responsibility-first app can keep `app`, `components`, `hooks`, `services`, `stores`, `constants`, `types`, and `providers` visible from the source root. That is a strong example of explicit ownership.
 - The same app can still sharpen ownership one level deeper with homes like `components/modules`, `components/layouts`, `components/providers`, `hooks/fetchers`, and `hooks/mutations` without turning the tree into a generic utilities maze.
 - In a multi-app repo, read each product app's source tree as the transferable structure. Workspace packages are supporting evidence only; do not make package layout the core doctrine for a single app.
-- In a React Router Framework app, the app root may be `app/` instead of `src/app/`. Treat that as router-root variation, not as a reason to invent a different ownership model for components, hooks, services, stores, constants, providers, or types.
+- In a React Router Framework app, the `Preferred Direction` is `appDirectory: 'src'` (`src/root.tsx`, `src/routes.ts`, `src/routes/<convention>/route.tsx`), though `app/` remains a valid router-root variation. Treat that as router-root variation, not as a reason to invent a different ownership model for components, hooks, services, stores, constants, providers, or types.
 - A lean route-first app needs proportional structure. Do not force a larger module tree unless the code volume actually needs it.
 
 ## Examples
@@ -83,22 +83,26 @@ src/
 ```
 
 ```text
-app/
-├── routes/               # React Router route modules
+src/
+├── root.tsx              # document shell, root loader, providers, error boundary
+├── routes.ts             # flatRoutes() discovery (existing explicit routes.ts stays Current Reality)
+├── routes/               # immediate route folders (<convention>/route.tsx or route.ts)
 ├── components/           # app-owned UI and domain modules
 ├── hooks/                # fetchers, mutations, store hooks, utility hooks
 ├── services/             # backend SDK or API service methods
 ├── stores/               # client state and hydration helpers
 ├── constants/            # app-wide runtime constants and query keys
-├── providers/            # app-wide client provider composition
+├── i18n/                 # locale definitions and server catalog helpers
 └── types/                # shared API/domain contracts
 ```
+
+(`app/` remains a valid router-root variation when the repo already uses it.)
 
 Not every repo needs every folder. Add a folder when the ownership exists; do not create it because the example lists it.
 
 ### Route, module, and data ownership
 
-Route files stay as entry points. In Next App Router that usually means `src/app/.../page.tsx`; in React Router Framework that usually means `app/routes/...`. UI that grows under a route should move into component modules or sections, while transport and reusable query behavior stay in services and hooks.
+Route files stay as entry points. In Next App Router that usually means `src/app/.../page.tsx`; in React Router Framework (`@react-router/fs-routes` `Preferred Direction`), that usually means `src/routes/<convention>/route.tsx` (or `route.ts` for resource routes), where colocated helper files inside the folder are not registered as routes. Existing explicit `routes.ts` manifests remain `Current Reality` until migration is requested. UI that grows across screens should move into component modules or sections, while transport and reusable query behavior stay in services and hooks.
 
 ```text
 src/app/(auth)/orders/page.tsx
@@ -111,14 +115,14 @@ src/types/order.ts
 ```
 
 ```text
-app/routes/orders.tsx
-app/components/modules/orders/order-table.tsx
-app/hooks/fetchers/use-fetch-orders.ts
-app/services/order.ts
-app/types/order.ts
+src/routes/_auth.orders/route.tsx
+src/components/modules/orders/order-table.tsx
+src/hooks/fetchers/use-fetch-orders.ts
+src/services/order.ts
+src/types/order.ts
 ```
 
-- `app/.../page.tsx` or `routes/...` owns route orchestration and URL/layout boundaries, depending on the router framework.
+- `src/app/.../page.tsx` or `src/routes/<convention>/route.tsx` owns route orchestration and URL/layout boundaries, depending on the router framework.
 - `components/modules/<domain>/...` owns the renderable domain UI.
 - `hooks/fetchers` owns read query keys, service calls, and cache options.
 - `hooks/mutations` owns write flows, invalidation, and user feedback glue.
