@@ -199,7 +199,7 @@ The promotion question is: who would be surprised if this type changed? Keep the
 
 ## Function Shape
 
-When the repo is silent, prefer arrow functions with explicit block bodies and returns for app-owned React components, hooks, and helpers. Void helpers use a block body without inventing a return value. Give components explicit props interfaces when they have a stable object contract. Framework-required syntax, generated code, and established local function conventions win first; do not rewrite unrelated functions during a focused change.
+When the repo is silent, prefer arrow functions with explicit block bodies and returns for app-owned React components, hooks, route/server helpers, and framework exports that accept `const` bindings (such as `export const loader = ...` and `const Page = ...; export default Page`). Void helpers use a block body without inventing a return value, and `const` declarations must precede top-level calls to avoid TDZ errors. Give components explicit props interfaces when they have a stable object contract. Framework-required syntax, generated code, and established local function conventions win first, along with JavaScript semantics that require `function` (dynamic `this` binding, generators, or constructors); do not rewrite unrelated functions during a focused change.
 
 ## Export Posture
 
