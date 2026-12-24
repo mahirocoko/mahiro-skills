@@ -116,6 +116,10 @@ Verify representative files from the workspace root:
    CLI fixes. See
    [Oxlint editor setup](https://oxc.rs/docs/guide/usage/linter/editors).
 
+### CI workflow posture
+
+Keep automated CI triggers conservative to avoid unnecessary runs and GitHub rate-limit pressure. Preserve the target repo's existing trigger scope (such as release tags or manual `workflow_dispatch`), and do not add `pull_request`, branch `push`, or `schedule` workflow triggers unless explicitly requested. Rely on local pre-commit hooks and on-demand workspace checks for routine verification.
+
 ## Import Posture
 
 Imports should make ownership and runtime cost obvious without turning ordering into manual ceremony.

@@ -120,6 +120,7 @@ they do not grant human acceptance or permission to fix an adjacent concern.
 - Prefer shallow, explicit UI structure with locally owned styling over wrapper-on-wrapper trees, wrapper components that do not earn a real boundary, and fragile descendant styling.
 - Prefer comments that ask whether new UI copy genuinely helps the user act, or merely explains internal implementation that should stay in docs.
 - Prefer review comments that ask where a recoverable failure is normalized, surfaced, and finally translated instead of treating all error handling as one concern.
+- Flag unrequested `pull_request`, branch `push`, or `schedule` CI workflow triggers that increase run frequency, and flag silent major-version downgrades when migrating toward an explicitly requested reference.
 
 ## Economical implementation loop
 

@@ -30,6 +30,7 @@ This page defines the exact rule order for `/mahiro-style`.
 - Prefer one winning rule over compromise blends between conflicting layers.
 - Prefer topic-specific local rules over broad local philosophy statements.
 - Prefer labeling uncertain guidance as `Preferred Direction`, `Not Established Yet`, or `Adoption Triggers` instead of treating fallback doctrine as present-tense repo fact.
+- When migrating toward an explicitly requested reference, evaluate matching its major framework and toolchain versions upfront and surface compatibility trade-offs before selecting an older major line.
 
 ## Reality Labels
 

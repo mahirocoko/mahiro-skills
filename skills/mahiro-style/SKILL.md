@@ -34,7 +34,7 @@ Choose the project context before applying guidance:
 
 - **New project:** use `PROJECT-GUIDE.md` to propose a concrete small runtime, tooling, tree, and first working flow. Label unapproved choices `Preferred Direction`; a proposal is not permission to install or scaffold.
 - **Existing repo:** local docs, framework requirements, tooling, and repeated current patterns win.
-- **Explicitly requested reference:** transfer ownership and code conventions adapted to the target's actual SPA/SSR requirements. Style guidance alone does not authorize copying reference infrastructure; explicit human scope and target framework requirements retain authority.
+- **Explicitly requested reference:** transfer ownership and code conventions adapted to the target's actual SPA/SSR requirements. Style guidance alone does not authorize copying reference infrastructure; explicit human scope and target framework requirements retain authority. When migrating toward an explicitly requested reference, evaluate matching its major framework and toolchain versions upfront and surface any compatibility trade-off before choosing an older major line.
 
 ## Priority Order
 
