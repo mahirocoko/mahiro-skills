@@ -19,7 +19,7 @@ repository copy and does not bundle upstream README/showcase/Git artifacts.
 - severe shape, color, line, and detail budgets
 - intentional non-default composition; lower-corner emergence and paired
   left/right draws remain available techniques, not universal defaults
-- omit commercial end-use words from raw image prompts
+- omit commercial end-use words from raw character prompts
 - one independent image per call, exact receipts, no hidden retry or repair
 - human visual selection before interpretation or production work
 
@@ -35,7 +35,7 @@ avoids previous candidates as references. This skill adds a post-selection route
 4. compare requested versus observed output under the target crop or mask
 5. hand the selected adaptation to production without regenerating it
 
-Both routes live inside one skill, but the human gate separates them. This keeps
+Both character routes live inside one skill, but the human gate separates them. This keeps
 the method self-contained without pretending creation and identity-preserving
 adaptation are the same evidence problem.
 
@@ -91,8 +91,50 @@ placement from a default into one direction-owned composition option.
   mirror-only derivative.
 - Reference/edit preserved enough identity for Mahiro's judgment; it does not
   guarantee pixel-level identity or eliminate stochastic drift.
-- This evidence concerns character/IP creation and composition adaptation, not
-  broad abstract marks, typography, final vectors, legal clearance, or runtime
-  integration.
+- The Care and mahiro-skills proofs cover character creation and composition
+  adaptation. The Brand trial below covers rendered concept and application
+  studies. Final vectors, clearance, and runtime integration require separate evidence.
 - A future material workflow change requires a fresh human-reviewed proof, not
   merely a mechanically successful generation or relative model ranking.
+
+## Brand route — visual references and deductions
+
+The supplied T3 visual research describes two posts by `@sdymoondesign`.
+
+- One post contrasts an angular silhouette with softer lobes and a heart-shaped
+  counter. The examples sit on different gradient backgrounds.
+  [Silhouette study](https://www.threads.com/@sdymoondesign/post/DcyRls_I0-J)
+- A second post shows a single Bento tile and a modular family that retains its
+  geometry across formats.
+  [Bento study](https://www.threads.com/@sdymoondesign/post/DcbQZ6So64O)
+
+Compare silhouettes and counters in shared flat conditions first so finish
+cannot confound the comparison. After selection, extract one
+relationship from the selected design and test how it repeats across formats.
+These observations are references for evaluating form and consistency. They
+provide no authority to clone the marks, tile family, gradients, or creator's
+style, and no evidence of performance at production size. The workshop example
+is an original, unrendered illustration.
+
+## Brand route — bounded visual trial
+
+The trial reviewed first returns for five independent fictional logo boards,
+five square reference adaptations (including 32 px and rounded
+previews), and ten mockups covering 15 use cases. The reviewer found the set
+on target overall, praised the applications, and named no individual favorite.
+
+- **Reading and size.** The book/roof symbol also read as an arrow and the `VV`
+  monogram as `W`. Thai above- and below-base marks survived in the previews.
+  The middle letters of one long wordmark became a proposed shorthand that
+  still needed approval.
+- **Transfer.** Rounded lettering informed awning scallops and an abstract bag
+  pattern. A wing wedge carried into a book and card, speed cuts into a race
+  bib, and circles into grooves. These are examples of geometry carrying across
+  unlike media.
+- **Item-level deviations.** A bookmark retained a symbol despite a no-logo
+  brief, a helmet added the name to its monogram, and glass retained a letter
+  fragment. The overall verdict does not resolve those deviations.
+
+This trial exercised concept presentation, small-format comparison, and
+application review. It included no blind recognition test or physical print
+or production check. Its verdict is specific to the set reviewed.

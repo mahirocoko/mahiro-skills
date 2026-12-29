@@ -8,7 +8,7 @@ Use this file as a compact discovery map. Runtime bundle membership still comes 
 - `asset-designer` — Plan web assets, write image prompts, direct Codex source art, verify transparency and route Agy/Gemini-first dicut with explicit Codex fallback.
 - `auditing-context-contracts` — Repository context-contract audit for source/runtime drift across active docs, comments, generated prose, agent-state, and historical evidence. Trigger on: API/route/package/capability/ownership migrations, stale documentation or comments, competing current/historical owners, context cleanup, and material text-contract closeout. Its scanner only locates explicitly declared patterns; keyword absence is not semantic proof.
 - `control-room-goals` — Explicitly requested structured Goal objective/DoD/evidence gates and agent-owned application, with optional Execution Run and Code Evidence boundaries. Trigger on: /goal, goal mode, create/revise Goal, Goal evidence, Goal handoff/reset. Task execution alone does not authorize Goal creation.
-- `creating-character-ip` — Self-contained character/IP creation and identity-preserving reference-edit workflow with separate Explore and Adapt routes, human visual locks, one-axis batches, target-mask evidence, and production handoffs. Trigger on: create a mascot/character IP, keep the same generated character, move a mascot to another corner, or recompose an accepted character for an app icon, avatar, sticker, or layout asset. Do not use for broad non-character logo exploration or final production integration.
+- `creating-character-ip` — Self-contained character and brand identity design. Explore creates character candidates, Adapt preserves a human-selected character through controlled edits, and Brand explores non-mascot symbols, monograms, Thai or Latin wordmarks, and combination marks or extends an approved mark into a visual system. Use for strategy or draft visuals. Final vector production, clearance, and integration have separate owners.
 - `direct-cli` — Run one interactive Cursor, Antigravity or Codex session, choose model and effort, or recover a stuck terminal.
 - `fable` — Bounded hard-task orchestration mode for explicit missions, falsifiable hypotheses, adaptive specialist lanes, retry budgets, checkpoints, and fresh verification. Trigger explicitly on `/fable` or Fable-style workflow. Auto-trigger immediately when static checks pass but required runtime behavior fails or the same hypothesis fails twice; otherwise require at least two hard-task signals such as ambiguity, long horizon, cross-system ownership, high risk, independent lanes, or costly wrong direction. Do not trigger for Cursor Fable model selection alone.
 - `forward` — Handoff and planning bridge for the next session. Trigger on: wrap up, handoff, forward this work, next session plan.
@@ -37,7 +37,7 @@ Use this file as a compact discovery map. Runtime bundle membership still comes 
 - **Hard-task orchestration bundle**: `fable`, `control-room-goals`, `direct-cli`, `recap`, `rrr`
 - **Repo doctrine bundle**: `auditing-context-contracts`, `mahiro-style`, `mahiro-docs-rules-init`, `mahiro-guidance-refine`
 - **PR review-writing bundle**: `mahiro-style`, `review-comment`
-- **Character IP bundle**: `creating-character-ip`
+- **Character IP and visual branding**: `creating-character-ip`
 - **Web assets bundle**: `asset-designer`
 - **Visual direction bundle**: `art-direction`, `studying-codrops`, `motion-design`
 - **Creative web study bundle**: `studying-codrops`, `learn`

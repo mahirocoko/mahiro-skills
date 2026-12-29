@@ -44,13 +44,13 @@ The canonical catalog is default-or-absent: every packaged skill and paired comm
 ### Tagged install without keeping a clone
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.167 -- --agent opencode --scope global
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.168 -- --agent opencode --scope global
 ```
 
 Selected skill through the same path:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.167 -- project --agent opencode --scope local
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.168 -- project --agent opencode --scope local
 ```
 
 ### Standard Agent Skills compatibility
@@ -111,7 +111,7 @@ Current workflow highlights:
 - **Direct CLI lanes** — `/direct-cli` keeps Cursor, Antigravity, and Codex watchable and terminal-first. In T3 Code, keep delegation and thread handoffs native. For an explicit terminal session only, it tries a validated HC caller, a healthy compatible legacy Herdr pane, an exact live Orca caller plus tracked current path, then tmux.
   - A visible HC Tab uses an explicit Space; otherwise, a unique exact target-checkout Space; otherwise, the caller-terminal Space—never the app's current focus.
   - Run one external CLI interactively. Use the host for delegation, parallel jobs and cross-project handoffs.
-- **Character/IP creation and adaptation** — `/creating-character-ip` creates simple independent character directions when no identity exists, or preserves one human-selected character through direct reference edits of composition, crop, scale, posture, or target-surface fit. Explore and Adapt remain separated by a human visual lock.
+- **Character/IP creation, logo design, and visual branding** — `/creating-character-ip` explores new characters, adapts a human-selected character, and develops non-mascot symbols, monograms, wordmarks, and combination marks. The Brand route supports strategy, draft visuals, and systems built around a human-approved mark.
 - **Repo-local doctrine tooling** — docs/rules skills preserve repo-local evidence first, then layer Mahiro-style guidance only as fallback or preferred direction.
 
 Common commands:
@@ -176,7 +176,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | `asset-designer` | `/asset-designer` | You need a website asset plan, image prompt, Codex source art, Agy/Gemini-first dicut workflow with explicit Codex fallback, layer split, or production-ready asset pack. |
 | `auditing-context-contracts` | `/auditing-context-contracts` | APIs, routes, packages, capabilities, ownership, generated prose, comments, agent-state, or historical records may disagree with current source/runtime truth and need an evidence-backed audit or authorized repair. |
 | `control-room-goals` | `/control-room-goals` | You explicitly request structured Goal Mode, its DoD/evidence gates or handoff/reset. Task-backed work keeps its brief in the task; execution alone does not create a Goal. |
-| `creating-character-ip` | `/creating-character-ip` | You need to create a simple mascot/character IP, preserve the same human-selected generated character, move it to another corner, or recompose it for an app icon, avatar, sticker, or layout without silently redesigning it. |
+| `creating-character-ip` | `/creating-character-ip` | You need a mascot or character IP, an identity-preserving character adaptation, a non-mascot logo or wordmark, or a visual system built around an approved mark. |
 | `direct-cli` | `/direct-cli` | You need interactive Cursor, Antigravity or Codex execution, model selection or session recovery. |
 | `fable` | `/fable` | You explicitly want Fable-style work, static checks disagree with required runtime behavior, the same hypothesis failed twice, or at least two hard-task signals justify bounded hypotheses, adaptive lanes, and fresh verification—not Cursor Fable model selection. |
 | `forward` | `/forward` | You are wrapping work forward for the next session. |
@@ -210,7 +210,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | Visual direction | `bun ./src/cli.ts install art-direction studying-codrops motion-design --agent opencode --scope local` | Reference study, visual decisions and motion briefs |
 | Creative web study | `bun ./src/cli.ts install studying-codrops learn --agent opencode --scope local` | Codrops evidence study and linked source-repo exploration |
 | Motion design | `bun ./src/cli.ts install motion-design studying-codrops --agent opencode --scope local` | Explicit product-motion systems and audits with optional Codrops evidence |
-| Character IP | `bun ./src/cli.ts install creating-character-ip --agent opencode --scope local` | Create a simple character identity or preserve one selected character through controlled reference edits and a human visual gate |
+| Character IP and visual branding | `bun ./src/cli.ts install creating-character-ip --agent opencode --scope local` | Explore a character or logo, preserve an approved identity, or extend a mark into a brand system |
 | Web assets | `bun ./src/cli.ts install asset-designer --agent opencode --scope local` | Asset packs, image prompts, Agy/Gemini-first dicut, explicit Codex source/fallback lanes, and bounded QA |
 | Multi-agent install | `bun ./src/cli.ts install project --agent cursor,agy,letta-code,pi --scope local` | Install one skill across adapters |
 
@@ -220,7 +220,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | --- | --- |
 | `project`, `learn` | Git and ghq for external checkout tracking; Bun for packaged tracking helpers. Network access is needed for acquisition, not local study. |
 | `direct-cli` | Cursor CLI, Antigravity CLI (`agy`), and/or Codex CLI plus HC, legacy Herdr, Orca, or tmux. Auto validates HC current holder/core and exact live caller first (hc canonical; herdr-core compatibility alias normalized to hc), then legacy Herdr only from a healthy compatible managed pane, then Orca only from an exact live caller-terminal receipt plus a tracked current path; otherwise tmux is required. Direct Orca lanes use terminal receipts and defer supervised DAG/ask/reply work to Orca orchestration. HC uses unique named interactive child terminals with exact target cwd, returned address/parent receipts, hc wait/read readiness and Codex --no-daemon. Core does not arrange windows or guarantee visible placement; herdr-app owns that. Revalidate the exact terminal before cleanup. For Agy, prefer foreground-verified stable `--model` slugs, reject fallback warnings/model mismatches, and use `--prompt-interactive` for fresh multiline prompts. |
-| `creating-character-ip` | An image-generation provider; Adapt additionally requires direct reference-image input and a transferable local source file |
+| `creating-character-ip` | Character generation needs an image provider. Generated Adapt work needs direct reference input and an accessible source. Brand strategy needs no provider. Brand visuals need a construction or generation method suited to the brief and the exact master when extending an approved mark. |
 | `rrr`, `recap`, `forward` | Repo-local `.agent-state` conventions |
 | `studying-codrops` | Public Codrops/Tympanus pages and APIs; optional browser automation and GitHub access for live demo/source evidence. Generated metadata stays session-only unless project retention is explicitly approved. |
 

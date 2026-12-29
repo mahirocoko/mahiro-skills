@@ -19,7 +19,7 @@ function readFrontmatter(source: string): Record<string, string> {
 }
 
 describe("creating-character-ip skill", () => {
-  test("ships one self-contained Explore and Adapt contract", () => {
+  test("ships self-contained Explore, Adapt, and Brand routes", () => {
     const skill = read("skills", "creating-character-ip", "SKILL.md");
     const command = read("commands", "creating-character-ip.md");
 
@@ -28,6 +28,7 @@ describe("creating-character-ip skill", () => {
     expect(skill).toContain("## Route Decision");
     expect(skill).toContain("**Explore**");
     expect(skill).toContain("**Adapt**");
+    expect(skill).toContain("**Brand**");
     expect(skill).toContain("This skill is self-contained");
     expect(skill).toContain("does not invoke, install, or require another IP");
     expect(skill).toContain("human visual lock");
@@ -47,6 +48,7 @@ describe("creating-character-ip skill", () => {
     expect(command).toContain('skill: "creating-character-ip"');
     expect(command).toContain("Use Explore only when no character has human approval");
     expect(command).toContain("never replace the source pixels");
+    expect(command).toContain("Use Brand for logo, wordmark, and visual identity work");
   });
 
   test("keeps metadata concise and progressive-disclosure references valid", () => {
@@ -63,6 +65,7 @@ describe("creating-character-ip skill", () => {
     expect(skill.split("\n").length).toBeLessThanOrEqual(500);
     expect(new Set(referenceLinks)).toEqual(new Set([
       "references/adapt-route.md",
+      "references/brand-route.md",
       "references/explore-route.md",
       "references/provenance-and-evidence.md",
     ]));
@@ -70,6 +73,61 @@ describe("creating-character-ip skill", () => {
     for (const reference of referenceLinks) {
       expect(existsSync(join(skillRoot, reference))).toBe(true);
     }
+  });
+
+  test("routes brand strategy, mark exploration, and locked system work separately", () => {
+    const skill = read("skills", "creating-character-ip", "SKILL.md");
+    const brand = read("skills", "creating-character-ip", "references", "brand-route.md");
+    const provenance = read("skills", "creating-character-ip", "references", "provenance-and-evidence.md");
+    const routing = read("docs", "authoring", "skill-routing-evaluation.md");
+
+    expect(readFrontmatter(skill).description).toContain("non-mascot logos");
+    expect(skill).toContain("## Character Prompt Posture");
+    expect(brand).toContain("**Strategy only**");
+    expect(brand).toContain("zero provider calls");
+    expect(brand).toContain("**Explore a mark**");
+    expect(brand).toContain("**Extend an approved mark**");
+    expect(brand).toContain("Preserve the master byte-for-byte");
+    expect(brand).toContain("separate locks for the mark and character");
+    for (const mechanism of ["Negative space", "Symbol", "Monogram", "Wordmark", "Combination"]) {
+      expect(brand).toContain(`| ${mechanism} |`);
+    }
+    expect(brand).toContain("reverse it on a dark background");
+    expect(brand).toContain("before introducing\ncolor, gradients, texture, or mockups");
+    expect(brand).toContain("select a candidate before expanding it into a\nsystem");
+    expect(brand).toContain("Typeset `เว้นวาง` and `WENWANG` as editable strings");
+    expect(brand).toContain("18 mm single-ink tool label and a wide website header");
+    expect(brand).toContain("36 CSS px of height reserved for the lockup");
+    expect(provenance).toContain("https://www.threads.com/@sdymoondesign/post/DcyRls_I0-J");
+    expect(provenance).toContain("https://www.threads.com/@sdymoondesign/post/DcbQZ6So64O");
+    expect(provenance).toContain("an original, unrendered illustration");
+    expect(routing).toContain("Use our approved wordmark unchanged across a tool label and website header");
+    expect(routing).toContain("text-only directions for a non-mascot logo");
+  });
+
+  test("requires an isolated approved source for a rounded avatar adaptation", () => {
+    const brand = read("skills", "creating-character-ip", "references", "brand-route.md");
+    const brief = brand.split("## 1. Establish the brief and approval state")[1]?.split("\n## ")[0];
+    const visualChecks = brand.split("## 3. Construct and compare actual visuals when requested")[1]?.split("\n## ")[0];
+
+    expect(brief).toContain("comparison board as evidence and the isolated artwork as the source");
+    expect(brief).toContain("Start every adaptation from that original master");
+    expect(visualChecks).toMatch(/actual target size[^.]*32 px[^.]*display shape or mask/);
+    expect(visualChecks).toContain("two joined Vs can read as W");
+    expect(visualChecks).toMatch(/change one variable[^.]*compare with the original at the same size/);
+    expect(visualChecks).toContain("Check for drift");
+  });
+
+  test("checks each application against its approved mark treatment", () => {
+    const brand = read("skills", "creating-character-ip", "references", "brand-route.md");
+    const applications = brand.split("## 4. Record selection before extending the identity")[1]?.split("\n## ")[0];
+
+    expect(applications).toContain("Inspect each rendered item against its permitted treatment and content");
+    expect(applications).toMatch(/bookmark with the symbol fails a no-logo\s+brief/);
+    expect(applications).toMatch(/helmet with the full name\s+exceeds a monogram-only brief/);
+    expect(applications).toMatch(/glass with a visible letter fragment is a\s+reduced letterform/);
+    expect(applications).toMatch(/proposed shorthand that needs its own approval/);
+    expect(applications).toMatch(/Claim unaided recognition only with\s+evidence from viewers/);
   });
 
   test("preserves upstream MIT provenance without a runtime dependency", () => {
@@ -130,8 +188,8 @@ describe("creating-character-ip skill", () => {
     expect(defaultBundle.skills).toContain("creating-character-ip");
     expect(defaultBundle.commands).toContain("creating-character-ip");
     expect(readme).toContain("`creating-character-ip` | `/creating-character-ip`");
-    expect(readme).toContain("Character/IP creation and adaptation");
-    expect(index).toContain("`creating-character-ip` — Self-contained character/IP creation");
-    expect(index).toContain("**Character IP bundle**: `creating-character-ip`");
+    expect(readme).toContain("Character/IP creation, logo design, and visual branding");
+    expect(index).toContain("`creating-character-ip` — Self-contained character and brand identity design");
+    expect(index).toContain("**Character IP and visual branding**: `creating-character-ip`");
   });
 });

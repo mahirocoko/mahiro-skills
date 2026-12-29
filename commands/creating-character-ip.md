@@ -1,5 +1,5 @@
 ---
-description: Creates a new character/IP identity or preserves one human-selected character while adapting composition, crop, scale, posture, or target-surface fit through direct image references.
+description: Creates or adapts a character identity, explores non-mascot logos and wordmarks, or extends an approved mark into a visual brand system.
 allowed-tools:
   - Bash
   - Read
@@ -18,6 +18,9 @@ Execute the `creating-character-ip` skill with args: `$ARGUMENTS`
 Use Explore only when no character has human approval. Use Adapt only with an
 exact directly accessible human-selected image; never replace the source pixels
 with a prose summary or chain one generated adaptation into the next.
+Use Brand for logo, wordmark, and visual identity work. Match the requested
+breadth, keep approved masters intact, and obtain human selection before
+extending an explored mark into a system.
 
 **If you have a Skill tool available**: Use it directly with
 `skill: "creating-character-ip"` instead of reading the file manually.
