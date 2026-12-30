@@ -247,6 +247,30 @@ Before delivery, verify the asset pack against the intended use.
 - confirm every manifest row maps to a real delivered file
 - confirm no placeholder assets remain in the pack
 
+## Deterministic RGBA & contrast QA helper
+
+Run the bundled zero-dependency Bun script (`$SKILL_DIR` is the installed `asset-designer` directory) for deterministic PNG checks and cleanup across any image provider:
+
+```bash
+# Inspect alpha extrema, corner pixels, trim bounds, and border-anchor spans (read-only)
+bun "$SKILL_DIR/scripts/asset-qa.ts" inspect-alpha --src <path.png> [--json]
+
+# Despeckle isolated alpha residue and bleed-fill transparent RGB (native size, non-destructive)
+bun "$SKILL_DIR/scripts/asset-qa.ts" clean-rgba --src <path.png> --out <path.png> \
+  [--bleed R,G,B] [--flip-x] [--min-neighbors 80] [--window-radius 12] \
+  [--split-left <l.png> --split-right <r.png>] \
+  [--webp-out <path.webp> [--webp-quality 88]] [--json]
+
+# Audit WCAG 2.1 pixel contrast behind text boxes on a rendered PNG screenshot
+bun "$SKILL_DIR/scripts/asset-qa.ts" check-contrast --image <path.png> \
+  --boxes <boxes.json> [--min-ratio 4.5] [--max-luma-std 0.2] [--allow-busy-bg] [--json]
+```
+
+- Inline regions are also accepted via repeatable `--region "label|color|x0,y0,x1,y1[|fontSize[|fontWeight]]"` (hex, comma `rgb()/rgba()`, or CSS Color 4 space-separated `rgb()`; `0..1` normalized coordinates auto-scale to image dimensions).
+- PNG inspection, cleanup, and contrast checks use only built-in Bun/Node modules (no `npm install`, `sharp`, or provider SDK). `--webp-out` invokes `cwebp -exact` only when explicitly requested and available on `PATH`.
+- `clean-rgba` preserves native dimensions, defaults `--bleed` to the median RGB of visible pixels, and refuses to overwrite `--src`.
+- These checks are supporting deterministic evidence only. They do not replace side-by-side multi-background visual inspection or Mahiro's visual acceptance.
+
 ## Response format
 
 For planning or reviewing an asset task, return:
@@ -331,3 +355,4 @@ Otherwise choose the safest production default and proceed.
 - Use the [image prompt guide](references/image-prompts.md) for prompt rewriting and generated-asset prompt doctrine.
 - Use `imagegen` when actual raster generation or editing is required.
 - Use the target repo's approved product/page brief when the asset plan belongs to a larger landing-page or UI handoff.
+- See [provenance](references/provenance.md) and [`THIRD-PARTY-NOTICES`](THIRD-PARTY-NOTICES) for the adapted Apache-2.0 algorithms behind `scripts/asset-qa.ts`.
