@@ -4,7 +4,7 @@ This plan keeps one shared planner, installer, receipt, doctor, update, and unin
 
 ## Goal
 
-Support OpenCode, Claude Code, Cursor, Agy, Codex, Letta Code, and Pi without forking the product into per-agent installers or overstating unsupported command surfaces.
+Support OpenCode, Claude Code, Cursor, Agy, Codex, and Pi without forking the product into per-agent installers or overstating unsupported command surfaces.
 
 ## Current state
 
@@ -12,7 +12,7 @@ Support OpenCode, Claude Code, Cursor, Agy, Codex, Letta Code, and Pi without fo
 - `src/adapters.ts` owns roots, command capability, and target path transforms.
 - `src/plan.ts`, `src/install.ts`, `src/list.ts`, `src/doctor.ts`, and `src/uninstall.ts` share the adapter-dependent lifecycle.
 - Cursor and Codex copy Markdown command wrappers.
-- Agy and Letta Code are skills-only adapters with distinct roots and slash identities.
+- Agy and Pi are skills-only adapters with distinct roots and slash identities.
 - Pi installs Agent Skills only, invoked through native `/skill:<name>`, and retires unchanged v2 receipt-owned aliases once without touching modified or unrelated extensions.
 - Guided and full-screen TUI flows consume the same core plans and receipts.
 
@@ -39,7 +39,6 @@ Support OpenCode, Claude Code, Cursor, Agy, Codex, Letta Code, and Pi without fo
 ## Other adapter boundaries
 
 - OpenCode, Claude Code, Cursor, and Codex keep their documented skill/command roots.
-- Letta Code copies Agent Skills only to `.agents` locally and `~/.letta` globally.
 - Pi copies Agent Skills only to `.pi` locally or `${PI_CODING_AGENT_DIR:-~/.pi/agent}` globally; only installed skill `trigger` frontmatter is omitted.
 
 ## Deferred items

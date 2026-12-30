@@ -76,9 +76,9 @@ describe("uninstall", () => {
     const temp = makeTempEnv();
 
     try {
-      install("letta-code", "local", ["project"], false, temp.env);
+      install("pi", "local", ["project"], false, temp.env);
 
-      const result = uninstall("letta-code", "local", ["project", "recap"], temp.env);
+      const result = uninstall("pi", "local", ["project", "recap"], temp.env);
 
       expect(result.status).toBe("partially-uninstalled");
       expect(result.uninstalled).toEqual(["project"]);
@@ -86,11 +86,11 @@ describe("uninstall", () => {
         {
           item: "recap",
           kind: "item",
-          reason: "Item 'recap' is not recorded in the letta-code (local) install receipt.",
+          reason: "Item 'recap' is not recorded in the pi (local) install receipt.",
         },
       ]);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "project"))).toBe(false);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "recap"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills", "project"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills", "recap"))).toBe(false);
     } finally {
       temp.cleanup();
     }
@@ -176,8 +176,8 @@ describe("uninstall", () => {
     const temp = makeTempEnv();
 
     try {
-      install("letta-code", "global", ["project"], false, temp.env);
-      const installed = join(temp.env.MAHIRO_SKILLS_HOME!, ".letta", "skills", "project");
+      install("pi", "global", ["project"], false, temp.env);
+      const installed = join(temp.env.MAHIRO_SKILLS_HOME!, ".pi", "agent", "skills", "project");
       const legacy = join(temp.env.MAHIRO_SKILLS_HOME!, ".agents", "skills", "project");
       const marker = join(legacy, "LEGACY.txt");
       rmSync(installed, { recursive: true, force: true });
@@ -185,7 +185,7 @@ describe("uninstall", () => {
       writeFileSync(marker, "legacy-target\n");
       symlinkSync(legacy, installed);
 
-      const result = uninstall("letta-code", "global", ["project"], temp.env);
+      const result = uninstall("pi", "global", ["project"], temp.env);
 
       expect(result.uninstalled).toEqual(["project"]);
       expect(existsSync(installed)).toBe(false);

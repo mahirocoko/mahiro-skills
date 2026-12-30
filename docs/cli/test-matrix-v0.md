@@ -27,7 +27,6 @@ Use current repo assets as fixtures.
 | cursor | Yes | Yes | Yes |
 | agy | Yes | Yes | Yes |
 | codex | Yes | Yes | Yes |
-| letta-code | Yes | Yes | Yes |
 | pi | Yes | Yes | Yes |
 
 ### Install unit x expected behavior
@@ -85,21 +84,7 @@ Expected:
 - `skills/project/` is planned
 - `commands/project.md` is also planned because the adapter supports commands
 
-### Case 2c — Letta Code local Agent Skills output
-
-Input:
-
-```text
-mahiro-skills plan project --agent letta-code --scope local
-```
-
-Expected:
-
-- root resolves to `.agents`
-- `skills/project/` is planned for `.agents/skills/project`
-- no command artifact is planned because Letta Code support is skills-only in v0
-
-### Case 2d — Pi local and isolated global Agent Skills output
+### Case 2c — Pi local and isolated global Agent Skills output
 
 Inputs:
 
@@ -152,7 +137,7 @@ For successful install:
 - the full-screen renderer stays within reported terminal display width for ASCII, Thai, combining characters, emoji, color, and no-color output; safety paths hard-wrap without ellipses
 - the shared stepper is `Target › Action › Skills › Review › Result`; Target covers All/custom exclusivity, every supported agent, one scope radio, empty-selection blocking, and CLI multi-agent preselection
 - Action lists Install, Update, Uninstall, and Inspect with plain descriptions and arrow/Enter navigation
-- Skills derives action-specific mixed-agent inventory, coverage/count summaries, disabled no-ops, receipt-only Inspect/Uninstall rows, unreadable-receipt unknown state, and Agy/Letta Code/Pi skills-only detail
+- Skills derives action-specific mixed-agent inventory, coverage/count summaries, disabled no-ops, receipt-only Inspect/Uninstall rows, unreadable-receipt unknown state, and Agy/Pi skills-only detail
 - `Space` toggles enabled rows; Enter reaches Review for writes or read-only Inspect detail; Esc clears a query first and then backs out
 - Review is full-screen and scrollable, puts one all-required acknowledgement toggle before compact per-agent effect summaries, keeps exact roots/actions/skips/warnings and collision/overwrite/remove paths behind `D` details, explains sequential execution without whole-batch rollback, and blocks Enter until every required acknowledgement is checked
 - Review replans immediately before execution and stays in Review with an error if the safety shape changed; entering Review itself never writes
@@ -161,7 +146,7 @@ For successful install:
 - v2 receipts distinguish current/outdated/modified/missing; legacy receipts remain explicitly unverified, and malformed receipts surface an actionable error without crashing catalog browsing
 - guided install still confirms before writing unless `--yes` is provided, and collision handling still uses the same overwrite rules as direct `install`
 - guided item/agent multiselect, Home soft-cancel, list filtering, receipt detail, and multi-agent batch summaries remain covered independently from the full-screen manager
-- direct CLI plan/install/uninstall/list accept repeated `--agent` flags and return array-shaped JSON results when multiple agents are requested, including `agy`, `letta-code`, and `pi`; direct uninstall also accepts `--agent all`
+- direct CLI plan/install/uninstall/list accept repeated `--agent` flags and return array-shaped JSON results when multiple agents are requested, including `agy` and `pi`; direct uninstall also accepts `--agent all`
 - `audit` rejects installer selectors, unknown/directory scope and missing transcript-read consent before any transcript IO (helper/CLI regressions use synthetic inputs only); exact-file consent reads remain functional, bounded at 100 files / 10 MiB, with metadata/byte preflight before content reads and directory/leaf-symlink refusal. It reads selected JSONL content, counts explicit `Skill` calls, filters events by agent/date and never returns transcript prose; filters are not IO scope.
 - Skill copy and source freshness share one Python-generated-byte exclusion policy at any depth; installed hashes remain complete. Fixture tests cover nested caches, ordinary/executable/description payload preservation, collisions, selective overwrite/receipt merge, cache-only source freshness, real source staleness and visible installed drift, without real HOME mutation.
 - non-interactive guided/tui execution fails clearly when required flags are missing

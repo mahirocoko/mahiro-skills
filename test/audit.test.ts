@@ -145,7 +145,7 @@ describe("auditSkillUsage", () => {
       expect(() => auditSkillUsage({ allowTranscriptRead: true, transcriptFiles: ["/synthetic/messages.jsonl"] })).toThrow("unexpected transcript IO");
       expect(spies[0]).toHaveBeenCalledTimes(1);
       for (const spy of spies) spy.mockClear();
-      for (const flag of ["--agent", "--agent=letta-code", "--scope", "--overwrite", "--yes", "--data-dir", "typo"]) {
+      for (const flag of ["--agent", "--agent=claude-code", "--scope", "--overwrite", "--yes", "--data-dir", "typo"]) {
         expect(() => parseUsageAuditArgs(["--allow-transcript-read", "--transcript-file", "/synthetic/messages.jsonl", flag])).toThrow("Unsupported audit argument");
       }
       expect(() => auditSkillUsage()).toThrow("--allow-transcript-read");

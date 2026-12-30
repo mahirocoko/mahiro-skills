@@ -88,17 +88,17 @@ describe("list", () => {
     }
   });
 
-  test("returns full receipt after Letta Code install", () => {
+  test("returns full receipt after local Pi install", () => {
     const temp = makeTempEnv();
     try {
-      install("letta-code", "local", ["project"], false, temp.env);
+      install("pi", "local", ["project"], false, temp.env);
 
-      const receipt = listInstalled("letta-code", "local", temp.env);
+      const receipt = listInstalled("pi", "local", temp.env);
 
       expect(receipt).not.toBeNull();
-      expect(receipt?.agent).toBe("letta-code");
+      expect(receipt?.agent).toBe("pi");
       expect(receipt?.scope).toBe("local");
-      expect(receipt?.root).toBe(`${temp.env.MAHIRO_SKILLS_CWD}/.agents`);
+      expect(receipt?.root).toBe(`${temp.env.MAHIRO_SKILLS_CWD}/.pi`);
       expect(receipt?.sourceRepoPath.length).toBeGreaterThan(0);
       expect(receipt?.installedSkills).toEqual(["project"]);
       expect(receipt?.installedCommands).toEqual([]);
@@ -156,7 +156,6 @@ describe("list", () => {
       install("cursor", "local", ["project"], false, temp.env);
       install("agy", "global", ["forward"], false, temp.env);
       install("codex", "local", ["recap"], false, temp.env);
-      install("letta-code", "global", ["project"], false, temp.env);
       install("pi", "local", ["mahiro-style"], false, temp.env);
 
       expect(listInstalledSummaries(temp.env)).toEqual([
@@ -180,13 +179,6 @@ describe("list", () => {
           installedSkills: ["recap"],
           installedCommands: ["recap"],
           installed: ["recap"],
-        },
-        {
-          agent: "letta-code",
-          scope: "global",
-          installedSkills: ["project"],
-          installedCommands: [],
-          installed: ["project"],
         },
         {
           agent: "pi",

@@ -82,8 +82,8 @@ describe("cli", () => {
 
       expect(listResult.exitCode).toBe(0);
       const payload = parseJson(listResult.stdout) as Array<{ agent: string; installedSkills: string[]; installedCommands: string[] }>;
-      const skillsOnlyAgents = new Set(["agy", "letta-code", "pi"]);
-      expect(payload.length).toBe(7);
+      const skillsOnlyAgents = new Set(["agy", "pi"]);
+      expect(payload.length).toBe(6);
       expect(payload.every((entry) => entry.installedSkills.length === 24 && entry.installedSkills.includes("thai-writer") && entry.installedSkills.includes("art-direction"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("mahiro-go-style"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("skill-doctor"))).toBe(true);
@@ -93,8 +93,6 @@ describe("cli", () => {
       expect(payload.every((entry) => entry.installedSkills.includes("auditing-context-contracts"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("motion-design"))).toBe(true);
       expect(payload.every((entry) => entry.installedSkills.includes("studying-codrops"))).toBe(true);
-      expect(payload.find((entry) => entry.agent === "letta-code")?.installedCommands).not.toContain("motion-design");
-      expect(payload.find((entry) => entry.agent === "letta-code")?.installedCommands).not.toContain("studying-codrops");
       expect(payload.find((entry) => entry.agent === "pi")?.installedCommands).toEqual([]);
       expect(payload.find((entry) => entry.agent === "agy")?.installedCommands).toEqual([]);
       expect(payload.filter((entry) => !skillsOnlyAgents.has(entry.agent)).every((entry) => entry.installedCommands.includes("motion-design"))).toBe(true);
@@ -110,18 +108,17 @@ describe("cli", () => {
     const temp = makeTempEnv();
 
     try {
-      const installResult = runCli(["install", "project", "--agent", "cursor,agy,letta-code,pi", "--scope", "local"], temp.env);
+      const installResult = runCli(["install", "project", "--agent", "cursor,agy,pi", "--scope", "local"], temp.env);
       expect(installResult.exitCode).toBe(0);
 
       const uninstallResult = runCli(["uninstall", "project", "--agent", "all", "--scope", "local"], temp.env);
       expect(uninstallResult.exitCode).toBe(0);
 
       const payload = parseJson(uninstallResult.stdout) as Array<{ agent: string; status: string; uninstalled: string[] }>;
-      expect(payload).toHaveLength(7);
-      expect(payload.map((entry) => entry.agent)).toEqual(["opencode", "claude-code", "cursor", "agy", "codex", "letta-code", "pi"]);
+      expect(payload).toHaveLength(6);
+      expect(payload.map((entry) => entry.agent)).toEqual(["opencode", "claude-code", "cursor", "agy", "codex", "pi"]);
       expect(payload.find((entry) => entry.agent === "cursor")?.uninstalled).toEqual(["project"]);
       expect(payload.find((entry) => entry.agent === "agy")?.uninstalled).toEqual(["project"]);
-      expect(payload.find((entry) => entry.agent === "letta-code")?.uninstalled).toEqual(["project"]);
       expect(payload.find((entry) => entry.agent === "pi")?.uninstalled).toEqual(["project"]);
       expect(payload.find((entry) => entry.agent === "opencode")?.status).toBe("skipped");
     } finally {
@@ -142,18 +139,14 @@ describe("cli", () => {
     }
   });
 
-  test("supports Letta Code in the direct CLI surface", () => {
+  test("rejects the retired Letta Code adapter", () => {
     const temp = makeTempEnv();
 
     try {
       const result = runCli(["plan", "project", "--agent", "letta-code", "--scope", "local"], temp.env);
 
-      expect(result.exitCode).toBe(0);
-      const payload = parseJson(result.stdout) as { agent: string; root: string; skills: Array<{ name: string }>; commands: Array<{ name: string }> };
-      expect(payload.agent).toBe("letta-code");
-      expect(payload.root.endsWith(".agents")).toBe(true);
-      expect(payload.skills.map((entry) => entry.name)).toEqual(["project"]);
-      expect(payload.commands).toEqual([]);
+      expect(result.exitCode).toBe(1);
+      expect(new TextDecoder().decode(result.stderr)).toContain("Unsupported agent 'letta-code'.");
     } finally {
       temp.cleanup();
     }
@@ -298,7 +291,7 @@ describe("cli", () => {
     const temp = makeTempEnv();
     try {
       for (const args of [
-        ["--agent", "letta-code", "--scope", "global"],
+        ["--agent", "claude-code", "--scope", "global"],
         ["--scope", "local"],
         ["--data-dir", temp.root],
         ["--agent-id", "synthetic-agent"],
@@ -313,8 +306,8 @@ describe("cli", () => {
       const help = runCli(["audit", "--help"], temp.env);
       expect(help.exitCode).toBe(0);
       expect(new TextDecoder().decode(help.stdout)).toContain("No directory recursion or implicit HOME scope");
-      expect(runCli(["list", "--agent", "letta-code", "--scope", "global"], temp.env).exitCode).toBe(0);
-      expect(runCli(["plan", "asset-designer", "--agent", "letta-code", "--scope", "global"], temp.env).exitCode).toBe(0);
+      expect(runCli(["list", "--agent", "claude-code", "--scope", "global"], temp.env).exitCode).toBe(0);
+      expect(runCli(["plan", "asset-designer", "--agent", "claude-code", "--scope", "global"], temp.env).exitCode).toBe(0);
     } finally {
       temp.cleanup();
     }

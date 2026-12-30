@@ -17,12 +17,16 @@ type LockEntry = {
 
 type ManagedEntry = {
   source: string
-  link: boolean
+  claude?: boolean
   agy?: boolean
   installedHash?: string
   ownership?: 'installed' | 'adopted'
-  observedLetta?: 'linked' | 'absent'
+  observedClaude?: 'linked' | 'absent'
   historical?: { skillPath: string; folderHash: string; commitSha: string }
+  // Legacy v1 receipt fields retained only for read compatibility.
+  // Never interpret `link: true` as `claude: true`.
+  link?: boolean
+  observedLetta?: 'linked' | 'absent'
 }
 type Receipt = { version: 1; skills: Record<string, ManagedEntry> }
 type LockDocument = { version: 3; skills: Record<string, LockEntry>; [key: string]: unknown }
@@ -42,7 +46,7 @@ type UpdateState = 'not-checked' | 'current' | 'available' | 'unknown'
 
 export type OwnershipKind = 'installed' | 'adopted' | 'external-locked' | 'external-lockless'
 export type LocalFileHealth = 'clean' | 'modified' | 'missing' | 'unknown'
-export type LettaLinkHealth = 'linked-managed' | 'linked-external' | 'absent' | 'foreign' | 'drifted'
+export type TargetLinkHealth = 'linked-managed' | 'linked-external' | 'absent' | 'foreign' | 'drifted'
 export type PrimaryActionKind = 'update' | 'adopt-update' | 'recover-update' | 'recover-only' | 'none'
 
 export interface ISkillInspection {
@@ -52,9 +56,9 @@ export interface ISkillInspection {
   ownershipLabel: string
   fileHealth: LocalFileHealth
   fileHealthDetail: string
-  lettaHealth: LettaLinkHealth
-  lettaHealthDetail: string
-  agyHealth: LettaLinkHealth
+  claudeHealth: TargetLinkHealth
+  claudeHealthDetail: string
+  agyHealth: TargetLinkHealth
   agyHealthDetail: string
   upstream: UpdateState
   upstreamReason?: string
@@ -72,8 +76,8 @@ export interface IManagedSkill {
   source: string | null
   installedByManager: boolean
   adoptedForUpdate: boolean
-  lettaOwned: boolean
-  letta: 'linked' | 'absent' | 'other'
+  claudeOwned: boolean
+  claude: 'linked' | 'absent' | 'other'
   agyOwned: boolean
   agy: 'linked' | 'absent' | 'other'
   update: UpdateState
@@ -138,14 +142,14 @@ const writeAtomic = (path: string, contents: string): void => {
 
 export class GlobalSkillManager {
   readonly canonicalRoot: string
-  readonly lettaRoot: string
+  readonly claudeRoot: string
   readonly agyRoot: string
   readonly receiptPath: string
   readonly lockPath: string
 
   constructor(readonly home: string, private readonly deps: IManagerDependencies) {
     this.canonicalRoot = join(home, '.agents', 'skills')
-    this.lettaRoot = join(home, '.letta', 'skills')
+    this.claudeRoot = join(home, '.claude', 'skills')
     this.agyRoot = join(home, '.gemini', 'antigravity-cli', 'skills')
     this.receiptPath = join(home, '.agents', 'mahiro-global-skill-manager.json')
     this.lockPath = join(home, '.agents', '.skill-lock.json')
@@ -177,12 +181,12 @@ export class GlobalSkillManager {
   }
 
   private canonical(name: string): string { assertName(name); return join(this.canonicalRoot, name) }
-  private linkPath(name: string): string { assertName(name); return join(this.lettaRoot, name) }
+  private claudeLinkPath(name: string): string { assertName(name); return join(this.claudeRoot, name) }
   private agyLinkPath(name: string): string { assertName(name); return join(this.agyRoot, name) }
 
   private assertWriteRoots(): void {
     for (const path of [
-      join(this.home, '.agents'), this.canonicalRoot, join(this.home, '.letta'), this.lettaRoot,
+      join(this.home, '.agents'), this.canonicalRoot, join(this.home, '.claude'), this.claudeRoot,
       join(this.home, '.gemini'), join(this.home, '.gemini', 'antigravity-cli'), this.agyRoot,
     ]) {
       const state = lstat(path)
@@ -190,14 +194,14 @@ export class GlobalSkillManager {
     }
   }
 
-  private slotState(path: string, name: string): IManagedSkill['letta'] {
+  private slotState(path: string, name: string): IManagedSkill['claude'] {
     const state = lstat(path)
     if (!state) return 'absent'
     return state.isSymbolicLink() && resolve(dirname(path), readlinkSync(path)) === this.canonical(name) ? 'linked' : 'other'
   }
 
-  private linkState(name: string): IManagedSkill['letta'] {
-    return this.slotState(this.linkPath(name), name)
+  private claudeState(name: string): IManagedSkill['claude'] {
+    return this.slotState(this.claudeLinkPath(name), name)
   }
 
   private agyState(name: string): IManagedSkill['agy'] {
@@ -217,30 +221,36 @@ export class GlobalSkillManager {
     }
   }
 
-  private assertObservedLetta(name: string, managed: ManagedEntry): void {
-    if (managed.ownership === 'adopted' && !managed.link && this.linkState(name) !== managed.observedLetta) {
-      throw new Error(`Pre-existing Letta path changed since adoption: ${name}`)
+  private assertObservedClaude(name: string, managed: ManagedEntry): void {
+    if (managed.ownership === 'adopted' && !managed.claude && managed.observedClaude !== undefined && this.claudeState(name) !== managed.observedClaude) {
+      throw new Error(`Pre-existing Claude Code path changed since adoption: ${name}`)
     }
   }
 
   private linkOnly(name: string, entry?: ManagedEntry): boolean {
-    return !!entry && !entry.source && !entry.ownership && entry.link && this.linkState(name) === 'linked'
+    return !!entry && !entry.source && !entry.ownership
+      && ((!!entry.claude && this.claudeState(name) === 'linked') || (!!entry.agy && this.agyState(name) === 'linked'))
   }
 
-  private assertNoForeignLinks(name: string, includeExistingAgyLink = false): void {
+  private assertNoForeignLinks(name: string, includeExistingClaudeLink = false, includeExistingAgyLink = false): void {
     // Inspect only skill-named slots in common agent roots, never scan file
     // contents or recurse into unrelated HOME directories.
     const roots = new Set<string>([
-      join(this.home, '.claude', 'skills'), join(this.home, '.codex', 'skills'),
-      join(this.home, '.cursor', 'skills'), join(this.home, '.cline', 'skills'),
-      join(this.home, '.gemini', 'skills'), this.agyRoot, join(this.home, '.opencode', 'skills'),
-      join(this.home, '.config', 'opencode', 'skills'),
+      join(this.home, '.codex', 'skills'), join(this.home, '.cursor', 'skills'),
+      join(this.home, '.cline', 'skills'), join(this.home, '.gemini', 'skills'),
+      join(this.home, '.opencode', 'skills'), join(this.home, '.config', 'opencode', 'skills'),
+      join(this.home, '.pi', 'agent', 'skills'), join(this.home, '.letta', 'skills'),
+      this.claudeRoot, this.agyRoot,
     ])
+    const receiptEntry = this.receipt().skills[name]
+    const claudeState = this.claudeState(name)
+    const ownedClaude = receiptEntry?.claude && claudeState === 'linked'
     const agyState = this.agyState(name)
-    const ownedAgy = this.receipt().skills[name]?.agy && agyState === 'linked'
+    const ownedAgy = receiptEntry?.agy && agyState === 'linked'
     const canonical = this.canonical(name)
     const canonicalReal = realpathSync(canonical)
     for (const root of roots) {
+      if ((ownedClaude || (includeExistingClaudeLink && claudeState === 'linked')) && root === this.claudeRoot) continue
       if ((ownedAgy || (includeExistingAgyLink && agyState === 'linked')) && root === this.agyRoot) continue
       const path = join(root, name)
       const state = lstat(path)
@@ -273,8 +283,8 @@ export class GlobalSkillManager {
         source: entry?.source ?? receipt.skills[name]?.source ?? null,
         installedByManager: !!receipt.skills[name]?.source && receipt.skills[name]?.ownership !== 'adopted',
         adoptedForUpdate: receipt.skills[name]?.ownership === 'adopted',
-        lettaOwned: !!receipt.skills[name]?.link,
-        letta: this.linkState(name),
+        claudeOwned: !!receipt.skills[name]?.claude,
+        claude: this.claudeState(name),
         agyOwned: !!receipt.skills[name]?.agy,
         agy: this.agyState(name),
         update: 'not-checked' as const,
@@ -319,23 +329,23 @@ export class GlobalSkillManager {
     const locked = this.lock()[name]
     const ownership: OwnershipKind = item.installedByManager ? 'installed' : item.adoptedForUpdate ? 'adopted'
       : locked ? 'external-locked' : 'external-lockless'
-    const state = this.linkState(name)
+    const claudeState = this.claudeState(name)
     const agyState = this.agyState(name)
-    const lettaHealth: LettaLinkHealth = state === 'other' ? 'foreign'
-      : managed?.link && state !== 'linked' ? 'drifted'
-      : managed?.link ? 'linked-managed' : state === 'linked' ? 'linked-external' : 'absent'
-    const agyHealth: LettaLinkHealth = agyState === 'other' ? 'foreign'
+    const claudeHealth: TargetLinkHealth = claudeState === 'other' ? 'foreign'
+      : managed?.claude && claudeState !== 'linked' ? 'drifted'
+      : managed?.claude ? 'linked-managed' : claudeState === 'linked' ? 'linked-external' : 'absent'
+    const agyHealth: TargetLinkHealth = agyState === 'other' ? 'foreign'
       : managed?.agy && agyState !== 'linked' ? 'drifted'
       : managed?.agy ? 'linked-managed' : agyState === 'linked' ? 'linked-external' : 'absent'
     const result: ISkillInspection = {
       name, source: item.source, ownership,
       ownershipLabel: ownership === 'installed' ? 'Installed here' : ownership === 'adopted' ? 'Tracked for updates'
         : 'Installed elsewhere',
-      fileHealth: 'unknown', fileHealthDetail: 'Not verified', lettaHealth,
-      lettaHealthDetail: lettaHealth === 'foreign' ? 'Another item occupies the Letta path'
-        : lettaHealth === 'drifted' ? 'The Letta link changed since installation'
-          : lettaHealth === 'linked-managed' ? 'Linked by this manager'
-            : lettaHealth === 'linked-external' ? 'Existing link remains yours' : 'Not linked to Letta',
+      fileHealth: 'unknown', fileHealthDetail: 'Not verified', claudeHealth,
+      claudeHealthDetail: claudeHealth === 'foreign' ? 'Another item occupies the Claude Code path'
+        : claudeHealth === 'drifted' ? 'The Claude Code link changed since installation'
+          : claudeHealth === 'linked-managed' ? 'Linked by this manager'
+            : claudeHealth === 'linked-external' ? 'Existing link remains yours' : 'Not linked to Claude Code',
       agyHealth,
       agyHealthDetail: agyHealth === 'foreign' ? 'Another item occupies the Agy path'
         : agyHealth === 'drifted' ? 'The Agy link changed since installation'
@@ -351,14 +361,14 @@ export class GlobalSkillManager {
       return result
     }
     try { this.assertCanonical(name) } catch { return block('Skill files are missing or not a regular folder', 'missing') }
-    if (lettaHealth === 'foreign' || lettaHealth === 'drifted') return block(result.lettaHealthDetail)
+    if (claudeHealth === 'foreign' || claudeHealth === 'drifted') return block(result.claudeHealthDetail)
     if (agyHealth === 'foreign' || agyHealth === 'drifted') return block(result.agyHealthDetail)
-    if (state !== 'other' && agyState !== 'other' && (state === 'absent' || !managed?.agy)) {
+    if (claudeState !== 'other' && agyState !== 'other' && (claudeState === 'absent' || agyState === 'absent')) {
       result.eligibleSecondaryActions.push('link')
     }
-    if ((managed?.link && state === 'linked') || (managed?.agy && agyState === 'linked')) result.eligibleSecondaryActions.push('unlink')
-    if (managed?.ownership === 'adopted' && !managed.link && state !== managed.observedLetta) {
-      return block('The existing Letta link changed since it was recorded')
+    if ((managed?.claude && claudeState === 'linked') || (managed?.agy && agyState === 'linked')) result.eligibleSecondaryActions.push('unlink')
+    if (managed?.ownership === 'adopted' && !managed.claude && managed.observedClaude !== undefined && claudeState !== managed.observedClaude) {
+      return block('The existing Claude Code link changed since it was recorded')
     }
     if (managed?.source) {
       if (!managed.installedHash || hashPath(this.canonical(name)) !== managed.installedHash) {
@@ -403,7 +413,7 @@ export class GlobalSkillManager {
         if (gitTreeHash(this.canonical(name)) !== locked.skillFolderHash) {
           throw new Error(`Canonical skill differs from official lock: ${name}`)
         }
-        this.assertNoForeignLinks(name, agyHealth === 'linked-external')
+        this.assertNoForeignLinks(name, claudeHealth === 'linked-external', agyHealth === 'linked-external')
         result.eligibleSecondaryActions.push('uninstall')
       } catch (error) {
         result.uninstallBlockedReason = error instanceof Error ? error.message : String(error)
@@ -423,12 +433,12 @@ export class GlobalSkillManager {
       result.plannedWrites = [
         ...(!managed?.source ? [`Remember ${result.source} as this skill's update source (update-only)`] : []),
         `Install the latest ${name} from ${result.source} through the official CLI`,
-        'Keep any pre-existing Letta link untouched',
+        'Keep any pre-existing Claude Code link untouched',
       ]
     } else if (!locked && !managed?.source) {
       result.primaryAction = 'recover-only'
       result.primaryActionLabel = 'Remember source'
-      result.plannedWrites = [`Remember ${result.source} as this skill's update source (update-only)`, 'Leave skill files and Letta link untouched']
+      result.plannedWrites = [`Remember ${result.source} as this skill's update source (update-only)`, 'Leave skill files and Claude Code link untouched']
     }
     return result
   }
@@ -437,26 +447,28 @@ export class GlobalSkillManager {
     this.assertWriteRoots()
     this.assertCanonical(name)
     const receipt = this.receipt()
-    const state = this.linkState(name)
-    const agy = this.agyState(name)
-    if (state === 'other') throw new Error(`Letta path already belongs to something else: ${name}`)
-    if (agy === 'other') throw new Error(`Agy path already belongs to something else: ${name}`)
-    const claimLetta = state === 'absent' || !!receipt.skills[name]?.link
-    if (state === 'absent') {
-      mkdirSync(this.lettaRoot, { recursive: true })
-      symlinkSync(this.canonical(name), this.linkPath(name), 'dir')
+    const claudeState = this.claudeState(name)
+    const agyState = this.agyState(name)
+    if (claudeState === 'other') throw new Error(`Claude Code path already belongs to something else: ${name}`)
+    if (agyState === 'other') throw new Error(`Agy path already belongs to something else: ${name}`)
+    const claimClaude = claudeState === 'absent' || !!receipt.skills[name]?.claude
+    const claimAgy = agyState === 'absent' || !!receipt.skills[name]?.agy
+    if (claudeState === 'absent') {
+      mkdirSync(this.claudeRoot, { recursive: true })
+      symlinkSync(this.canonical(name), this.claudeLinkPath(name), 'dir')
     }
-    if (agy === 'absent') {
+    if (agyState === 'absent') {
       mkdirSync(this.agyRoot, { recursive: true })
       symlinkSync(this.canonical(name), this.agyLinkPath(name), 'dir')
     }
+    const { link: _legacyLink, observedLetta: _legacyObservedLetta, ...rest } = receipt.skills[name] ?? {}
     receipt.skills[name] = {
-      ...receipt.skills[name], source: receipt.skills[name]?.source ?? '', link: claimLetta, agy: true,
+      ...rest, source: rest.source ?? '', claude: claimClaude, agy: claimAgy,
     }
     writeReceipt(this.receiptPath, receipt)
   }
 
-  install(source: string, name: string, withLetta = true): void {
+  install(source: string, name: string, withLinks = true): void {
     this.assertWriteRoots()
     assertName(name)
     const sourceMatch = source.match(GITHUB_SOURCE)
@@ -466,16 +478,16 @@ export class GlobalSkillManager {
     if (lstat(this.canonical(name)) || this.receipt().skills[name]) {
       throw new Error(`Canonical skill or receipt already exists: ${name}`)
     }
-    if (withLetta && this.linkState(name) !== 'absent') throw new Error(`Letta path already exists: ${name}`)
-    if (withLetta && this.agyState(name) !== 'absent') throw new Error(`Agy path already exists: ${name}`)
+    if (withLinks && this.claudeState(name) !== 'absent') throw new Error(`Claude Code path already exists: ${name}`)
+    if (withLinks && this.agyState(name) !== 'absent') throw new Error(`Agy path already exists: ${name}`)
     this.deps.run(['add', source, '--skill', name, '-g', '-a', 'cline', '-y'], this.home)
     this.assertCanonical(name)
     const lock = this.lock()[name]
     if (!lock?.source) throw new Error(`Official installer did not record provenance for ${name}; inspect before retrying`)
     const receipt = this.receipt()
-    receipt.skills[name] = { source: lock.source, ownership: 'installed', link: false, installedHash: hashPath(this.canonical(name)) ?? undefined }
+    receipt.skills[name] = { source: lock.source, ownership: 'installed', claude: false, agy: false, installedHash: hashPath(this.canonical(name)) ?? undefined }
     writeReceipt(this.receiptPath, receipt)
-    if (withLetta) this.link(name)
+    if (withLinks) this.link(name)
   }
 
   adopt(name: string): void {
@@ -490,20 +502,20 @@ export class GlobalSkillManager {
       || !entry.skillPath || !/^[a-f0-9]{40}$/i.test(entry.skillFolderHash ?? '') || entry.ref) {
       throw new Error(`No supported unpinned GitHub provenance for ${name}; cannot adopt`)
     }
-    const state = this.linkState(name)
-    if (state === 'other') throw new Error(`Letta path belongs to another target: ${name}`)
+    const state = this.claudeState(name)
+    if (state === 'other') throw new Error(`Claude Code path belongs to another target: ${name}`)
     if (gitTreeHash(this.canonical(name)) !== entry.skillFolderHash) {
       throw new Error(`Installed ${name} differs from its official lock tree; preserve local edits before adoption`)
     }
     receipt.skills[name] = {
-      source: entry.source!, ownership: 'adopted', link: !!existing?.link, agy: !!existing?.agy,
-      observedLetta: existing?.link ? undefined : state,
+      source: entry.source!, ownership: 'adopted', claude: !!existing?.claude, agy: !!existing?.agy,
+      observedClaude: existing?.claude ? undefined : state,
       installedHash: hashPath(this.canonical(name)) ?? undefined,
     }
     writeReceipt(this.receiptPath, receipt)
   }
 
-  async verifyRecover(name: string, sourceUrl: string): Promise<{ ownerRepo: string; commitSha: string; folderHash: string; skillPath: string; observedLetta: IManagedSkill['letta'] }> {
+  async verifyRecover(name: string, sourceUrl: string): Promise<{ ownerRepo: string; commitSha: string; folderHash: string; skillPath: string; observedClaude: IManagedSkill['claude'] }> {
     this.assertWriteRoots()
     this.assertCanonical(name)
     const existing = this.receipt().skills[name]
@@ -522,8 +534,8 @@ export class GlobalSkillManager {
     }
     const skillPath = `skills/${name}/SKILL.md`
     const folderPath = dirname(skillPath)
-    const state = this.linkState(name)
-    if (state === 'other') throw new Error(`Letta path belongs to another target: ${name}`)
+    const state = this.claudeState(name)
+    if (state === 'other') throw new Error(`Claude Code path belongs to another target: ${name}`)
     const installedTree = gitTreeHash(this.canonical(name))
     const commits = await this.deps.history(ownerRepo, folderPath)
     if (!Array.isArray(commits) || commits.length > 20 || commits.some((sha) => !/^[0-9a-f]{40}$/i.test(sha))) {
@@ -539,26 +551,26 @@ export class GlobalSkillManager {
       }
     }
     if (!matched) throw new Error(`No exact upstream Git tree match in the last ${commits.length} skill commits for ${name}`)
-    if (this.linkState(name) !== state || JSON.stringify(this.receipt().skills[name]) !== JSON.stringify(existing)
+    if (this.claudeState(name) !== state || JSON.stringify(this.receipt().skills[name]) !== JSON.stringify(existing)
       || this.lock()[name] || gitTreeHash(this.canonical(name)) !== installedTree) {
-      throw new Error(`Local skill, Letta path, or ownership changed during recovery: ${name}`)
+      throw new Error(`Local skill, Claude Code path, or ownership changed during recovery: ${name}`)
     }
-    return { ownerRepo, commitSha: matched, folderHash: installedTree, skillPath, observedLetta: state }
+    return { ownerRepo, commitSha: matched, folderHash: installedTree, skillPath, observedClaude: state }
   }
 
   async recover(name: string, sourceUrl: string): Promise<string> {
     const existing = this.receipt().skills[name]
     const verified = await this.verifyRecover(name, sourceUrl)
     const installedHash = hashPath(this.canonical(name))
-    const state = this.linkState(name)
+    const state = this.claudeState(name)
     if (gitTreeHash(this.canonical(name)) !== verified.folderHash || hashPath(this.canonical(name)) !== installedHash
-      || state !== verified.observedLetta || JSON.stringify(this.receipt().skills[name]) !== JSON.stringify(existing) || this.lock()[name]) {
-      throw new Error(`Local skill, Letta path, or ownership changed during recovery: ${name}`)
+      || state !== verified.observedClaude || JSON.stringify(this.receipt().skills[name]) !== JSON.stringify(existing) || this.lock()[name]) {
+      throw new Error(`Local skill, Claude Code path, or ownership changed during recovery: ${name}`)
     }
     const receipt = this.receipt()
     receipt.skills[name] = {
-      source: verified.ownerRepo, ownership: 'adopted', link: !!existing?.link, agy: !!existing?.agy,
-      observedLetta: existing?.link ? undefined : state === 'linked' ? 'linked' : 'absent',
+      source: verified.ownerRepo, ownership: 'adopted', claude: !!existing?.claude, agy: !!existing?.agy,
+      observedClaude: existing?.claude ? undefined : state === 'linked' ? 'linked' : 'absent',
       installedHash: installedHash ?? undefined,
       historical: { skillPath: verified.skillPath, folderHash: verified.folderHash, commitSha: verified.commitSha },
     }
@@ -576,9 +588,9 @@ export class GlobalSkillManager {
       throw new Error(`Official source changed or historical provenance missing for ${name}`)
     }
     if (locked?.ref) throw new Error(`Pinned ref requires explicit source review before updating: ${name}`)
-    if (managed?.link && this.linkState(name) !== 'linked') throw new Error(`Letta link drifted for ${name}`)
+    if (managed?.claude && this.claudeState(name) !== 'linked') throw new Error(`Claude Code link drifted for ${name}`)
     if (managed?.agy && this.agyState(name) !== 'linked') throw new Error(`Agy link drifted for ${name}`)
-    this.assertObservedLetta(name, managed)
+    this.assertObservedClaude(name, managed)
     this.assertUnchanged(name, managed)
     const status = await this.check(name)
     if (status.update === 'unknown' || status.update === 'not-checked') throw new Error(`Cannot verify upstream update for ${name}: ${status.reason}`)
@@ -590,9 +602,9 @@ export class GlobalSkillManager {
     }
     this.assertWriteRoots()
     this.assertCanonical(name)
-    if (managed?.link && this.linkState(name) !== 'linked') throw new Error(`Letta link drifted for ${name}`)
+    if (managed?.claude && this.claudeState(name) !== 'linked') throw new Error(`Claude Code link drifted for ${name}`)
     if (managed?.agy && this.agyState(name) !== 'linked') throw new Error(`Agy link drifted for ${name}`)
-    this.assertObservedLetta(name, managed)
+    this.assertObservedClaude(name, managed)
     this.assertUnchanged(name, managed)
     if (status.update === 'current') return 'current'
     // `skills update -g` reinvokes `skills add` without an agent target. That can
@@ -600,9 +612,9 @@ export class GlobalSkillManager {
     this.deps.run(['add', managed.source, '--skill', name, '-g', '-a', 'cline', '-y'], this.home)
     this.assertCanonical(name)
     if (this.lock()[name]?.source !== managed.source) throw new Error(`Official source drifted after update: ${name}`)
-    if (managed.link && this.linkState(name) !== 'linked') throw new Error(`Letta link drifted after update: ${name}`)
+    if (managed.claude && this.claudeState(name) !== 'linked') throw new Error(`Claude Code link drifted after update: ${name}`)
     if (managed.agy && this.agyState(name) !== 'linked') throw new Error(`Agy link drifted after update: ${name}`)
-    this.assertObservedLetta(name, managed)
+    this.assertObservedClaude(name, managed)
     const receipt = this.receipt()
     receipt.skills[name] = { ...managed, installedHash: hashPath(this.canonical(name)) ?? undefined, historical: undefined }
     writeReceipt(this.receiptPath, receipt)
@@ -626,14 +638,14 @@ export class GlobalSkillManager {
     }
     if (managed?.source && managed.source !== entry.source) throw new Error(`Official source changed for ${name}`)
     this.assertCanonical(name)
-    if (managed?.link && this.linkState(name) !== 'linked') throw new Error(`Letta link drifted for ${name}`)
+    if (managed?.claude && this.claudeState(name) !== 'linked') throw new Error(`Claude Code link drifted for ${name}`)
     if (managed?.agy && this.agyState(name) !== 'linked') throw new Error(`Agy link drifted for ${name}`)
-    if (this.linkState(name) === 'other') throw new Error(`Letta path belongs to another target: ${name}`)
+    if (this.claudeState(name) === 'other') throw new Error(`Claude Code path belongs to another target: ${name}`)
     if (this.agyState(name) === 'other') throw new Error(`Agy path belongs to another target: ${name}`)
-    const existingLettaLink = !managed?.link && this.linkState(name) === 'linked'
+    const existingClaudeLink = !managed?.claude && this.claudeState(name) === 'linked'
     const existingAgyLink = !managed?.agy && this.agyState(name) === 'linked'
-    if (existingLettaLink && !options.includeExistingLinks) {
-      throw new Error(`Unowned existing Letta link for ${name}; confirm its removal explicitly before uninstall`)
+    if (existingClaudeLink && !options.includeExistingLinks) {
+      throw new Error(`Unowned existing Claude Code link for ${name}; confirm its removal explicitly before uninstall`)
     }
     if (existingAgyLink && !options.includeExistingLinks) {
       throw new Error(`Unowned existing Agy link for ${name}; confirm its removal explicitly before uninstall`)
@@ -642,7 +654,7 @@ export class GlobalSkillManager {
     if (gitTreeHash(this.canonical(name)) !== entry.skillFolderHash) {
       throw new Error(`Canonical skill differs from official lock: ${name}; refusing to remove local changes`)
     }
-    this.assertNoForeignLinks(name, existingAgyLink && options.includeExistingLinks)
+    this.assertNoForeignLinks(name, existingClaudeLink && options.includeExistingLinks, existingAgyLink && options.includeExistingLinks)
 
     const receiptState = lstat(this.receiptPath)
     if (receiptState && (!receiptState.isFile() || receiptState.nlink !== 1)) throw new Error('Manager receipt is not a regular file')
@@ -656,7 +668,7 @@ export class GlobalSkillManager {
     const lockAfter = `${JSON.stringify(nextLock, null, 2)}\n`
     const canonical = this.canonical(name)
     const stage = join(this.home, '.agents', `.mahiro-global-uninstall-${name}-${randomUUID()}`)
-    const links = [this.linkPath(name), this.agyLinkPath(name)]
+    const links = [this.claudeLinkPath(name), this.agyLinkPath(name)]
       .filter((path) => lstat(path)?.isSymbolicLink())
       .map((path, index) => ({ path, staged: join(stage, `link-${index}`),
         target: readlinkSync(path), identity: identity(lstatSync(path)) }))
@@ -677,7 +689,7 @@ export class GlobalSkillManager {
       }
       if (managed?.source && managed.ownership !== 'adopted') this.assertUnchanged(name, managed)
       if (gitTreeHash(canonical) !== entry.skillFolderHash) throw new Error(`Canonical skill changed before removal: ${name}`)
-      this.assertNoForeignLinks(name, existingAgyLink && options.includeExistingLinks)
+      this.assertNoForeignLinks(name, existingClaudeLink && options.includeExistingLinks, existingAgyLink && options.includeExistingLinks)
       renameSync(canonical, join(stage, 'canonical'))
       for (const link of links) {
         if (!lstat(link.path)?.isSymbolicLink() || readlinkSync(link.path) !== link.target) {
@@ -724,7 +736,7 @@ export class GlobalSkillManager {
       || !(journal.receiptAfter === null || typeof journal.receiptAfter === 'string')) {
       throw new Error('Untrusted uninstall journal; refusing recovery')
     }
-    const allowedLinks = new Set([this.linkPath(name), this.agyLinkPath(name)])
+    const allowedLinks = new Set([this.claudeLinkPath(name), this.agyLinkPath(name)])
     if (journal.links.some((link, index) => !allowedLinks.has(link.path)
       || link.staged !== join(journal.stage, `link-${index}`)
       || typeof link.target !== 'string' || typeof link.identity !== 'string')
@@ -794,16 +806,16 @@ export class GlobalSkillManager {
     assertName(name)
     const receipt = this.receipt()
     const entry = receipt.skills[name]
-    const ownsLetta = !!entry?.link && this.linkState(name) === 'linked'
+    const ownsClaude = !!entry?.claude && this.claudeState(name) === 'linked'
     const ownsAgy = !!entry?.agy && this.agyState(name) === 'linked'
-    if (!ownsLetta && !ownsAgy) throw new Error(`No manager-owned Letta link: ${name}`)
-    if (ownsLetta) unlinkSync(this.linkPath(name))
+    if (!ownsClaude && !ownsAgy) throw new Error(`No manager-owned Claude Code or Agy link: ${name}`)
+    if (ownsClaude) unlinkSync(this.claudeLinkPath(name))
     if (ownsAgy) unlinkSync(this.agyLinkPath(name))
     if (!entry?.source) delete receipt.skills[name]
     else {
-      if (ownsLetta) {
-        entry.link = false
-        if (entry.ownership === 'adopted') entry.observedLetta = 'absent'
+      if (ownsClaude) {
+        entry.claude = false
+        if (entry.ownership === 'adopted') entry.observedClaude = 'absent'
       }
       if (ownsAgy) entry.agy = false
     }

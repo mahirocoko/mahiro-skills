@@ -752,11 +752,11 @@ describe("install", () => {
     }
   });
 
-  test("installs one skill for Letta Code without command output", () => {
+  test("installs one skill locally for Pi without command output", () => {
     const temp = makeTempEnv();
     try {
-      const result = install("letta-code", "local", ["project"], false, temp.env);
-      const receiptPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", ".mahiro-skills", "receipts", "local-letta-code.json");
+      const result = install("pi", "local", ["project"], false, temp.env);
+      const receiptPath = join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", ".mahiro-skills", "receipts", "local-pi.json");
       const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as {
         agent: string;
         scope: string;
@@ -766,12 +766,12 @@ describe("install", () => {
       };
 
       expect(result.status).toBe("installed");
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "project", "SKILL.md"))).toBe(true);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "commands", "project.md"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills", "project", "SKILL.md"))).toBe(true);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "commands", "project.md"))).toBe(false);
       expect(existsSync(receiptPath)).toBe(true);
-      expect(receipt.agent).toBe("letta-code");
+      expect(receipt.agent).toBe("pi");
       expect(receipt.scope).toBe("local");
-      expect(receipt.root).toBe(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents"));
+      expect(receipt.root).toBe(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi"));
       expect(receipt.installedSkills).toEqual(["project"]);
       expect(receipt.installedCommands).toEqual([]);
       expect(result.description).toBeUndefined();
@@ -780,11 +780,11 @@ describe("install", () => {
     }
   });
 
-  test("installs Agy-first dicut routing for Letta Code", () => {
+  test("installs Agy-first dicut routing for Pi", () => {
     const temp = makeTempEnv();
     try {
-      const result = install("letta-code", "local", ["asset-designer", "direct-cli"], false, temp.env);
-      const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills");
+      const result = install("pi", "local", ["asset-designer", "direct-cli"], false, temp.env);
+      const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills");
       const assetDesigner = readFileSync(join(skillsRoot, "asset-designer", "SKILL.md"), "utf8");
       const codexAssetProduction = readFileSync(join(skillsRoot, "asset-designer", "references", "codex-production.md"), "utf8");
       const webAssetPrompts = readFileSync(join(skillsRoot, "asset-designer", "references", "image-prompts.md"), "utf8");
@@ -797,7 +797,7 @@ describe("install", () => {
       expect(codexAssetProduction).toContain("Route final dicut through Agy first and retain Codex fallback");
       expect(webAssetPrompts).toContain("## Single-asset preflight");
       expect(directCli).toContain("use `asset-designer` as the front-door workflow");
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "commands", "asset-designer.md"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "commands", "asset-designer.md"))).toBe(false);
     } finally {
       temp.cleanup();
     }
@@ -947,16 +947,16 @@ describe("install", () => {
       const marker = join(legacy, "LEGACY.txt");
       mkdirSync(legacy, { recursive: true });
       writeFileSync(marker, "legacy-target\n");
-      const lettaSkill = join(temp.env.MAHIRO_SKILLS_HOME!, ".letta", "skills", "project");
-      mkdirSync(join(temp.env.MAHIRO_SKILLS_HOME!, ".letta", "skills"), { recursive: true });
-      symlinkSync(legacy, lettaSkill);
+      const claudeSkill = join(temp.env.MAHIRO_SKILLS_HOME!, ".claude", "skills", "project");
+      mkdirSync(join(temp.env.MAHIRO_SKILLS_HOME!, ".claude", "skills"), { recursive: true });
+      symlinkSync(legacy, claudeSkill);
 
-      const result = install("letta-code", "global", ["project"], false, temp.env);
+      const result = install("claude-code", "global", ["project"], false, temp.env);
 
       expect(result.status).toBe("installed");
-      expect(lstatSync(lettaSkill).isSymbolicLink()).toBe(false);
-      expect(lstatSync(lettaSkill).isDirectory()).toBe(true);
-      expect(existsSync(join(lettaSkill, "SKILL.md"))).toBe(true);
+      expect(lstatSync(claudeSkill).isSymbolicLink()).toBe(false);
+      expect(lstatSync(claudeSkill).isDirectory()).toBe(true);
+      expect(existsSync(join(claudeSkill, "SKILL.md"))).toBe(true);
       expect(readFileSync(marker, "utf8")).toBe("legacy-target\n");
       expect(existsSync(join(legacy, "SKILL.md"))).toBe(false);
     } finally {
@@ -964,21 +964,21 @@ describe("install", () => {
     }
   });
 
-  test("replaces a legacy letta symlink on overwrite without mutating the old target", () => {
+  test("replaces a legacy skill symlink on overwrite without mutating the old target", () => {
     const temp = makeTempEnv();
     try {
       const legacy = join(temp.env.MAHIRO_SKILLS_HOME!, "legacy-project-target");
       const marker = join(legacy, "LEGACY.txt");
       mkdirSync(legacy, { recursive: true });
       writeFileSync(marker, "legacy-target\n");
-      const lettaRoot = join(temp.env.MAHIRO_SKILLS_HOME!, ".letta");
-      const lettaSkill = join(lettaRoot, "skills", "project");
-      const pairedSkill = join(lettaRoot, "skills", "learn");
-      mkdirSync(join(lettaRoot, "skills"), { recursive: true });
-      symlinkSync(legacy, lettaSkill);
+      const piRoot = join(temp.env.MAHIRO_SKILLS_HOME!, ".pi", "agent");
+      const piSkill = join(piRoot, "skills", "project");
+      const pairedSkill = join(piRoot, "skills", "learn");
+      mkdirSync(join(piRoot, "skills"), { recursive: true });
+      symlinkSync(legacy, piSkill);
 
-      const result = install("letta-code", "global", ["project", "learn"], true, temp.env);
-      const receiptPath = join(lettaRoot, ".mahiro-skills", "receipts", "global-letta-code.json");
+      const result = install("pi", "global", ["project", "learn"], true, temp.env);
+      const receiptPath = join(piRoot, ".mahiro-skills", "receipts", "global-pi.json");
       const receipt = JSON.parse(readFileSync(receiptPath, "utf8")) as {
         installedSkills: string[];
         targetStates: { name: string; kind: string; sourceHash: string; installedHash: string }[];
@@ -987,14 +987,14 @@ describe("install", () => {
 
       expect(result.status).toBe("installed");
       expect(result.installed).toEqual(["project", "learn"]);
-      expect(lstatSync(lettaSkill).isSymbolicLink()).toBe(false);
-      expect(lstatSync(lettaSkill).isDirectory()).toBe(true);
-      expect(existsSync(join(lettaSkill, "SKILL.md"))).toBe(true);
+      expect(lstatSync(piSkill).isSymbolicLink()).toBe(false);
+      expect(lstatSync(piSkill).isDirectory()).toBe(true);
+      expect(existsSync(join(piSkill, "SKILL.md"))).toBe(true);
       expect(lstatSync(pairedSkill).isDirectory()).toBe(true);
       expect(lstatSync(legacy).isDirectory()).toBe(true);
       expect(readFileSync(marker, "utf8")).toBe("legacy-target\n");
       expect(existsSync(join(legacy, "SKILL.md"))).toBe(false);
-      const projectHash = hashPath(lettaSkill);
+      const projectHash = hashPath(piSkill);
       const pairedHash = hashPath(pairedSkill);
       if (!projectHash || !pairedHash) {
         throw new Error("installed skill hash was missing");

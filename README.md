@@ -1,6 +1,6 @@
 # mahiro-skills
 
-Mahiro's packaged agent skills for OpenCode, Claude Code, Cursor, Antigravity CLI (Agy), Codex, Letta Code, and Pi, plus target-native command entrypoints where supported.
+Mahiro's packaged agent skills for OpenCode, Claude Code, Cursor, Antigravity CLI (Agy), Codex, and Pi, plus target-native command entrypoints where supported.
 
 `mahiro-skills` is a repo-managed skill bundle plus a private Bun CLI/TUI for previewing, installing, uninstalling, listing, and checking agent integrations. It installs from this repository's contents; it is not an npm-published binary package.
 
@@ -44,13 +44,13 @@ The canonical catalog is default-or-absent: every packaged skill and paired comm
 ### Tagged install without keeping a clone
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.168 -- --agent opencode --scope global
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.169 -- --agent opencode --scope global
 ```
 
 Selected skill through the same path:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.168 -- project --agent opencode --scope local
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.169 -- project --agent opencode --scope local
 ```
 
 ### Standard Agent Skills compatibility
@@ -64,7 +64,7 @@ npx skills add mahirocoko/mahiro-skills --skill recap
 
 This compatibility path installs each selected `SKILL.md` and its supporting files. It does not install this repo's adapter-specific slash-command wrappers, receipts, status-aware updates, doctor checks, or managed uninstall flow. Use the Bun CLI or tagged installer above when you need those full integrations.
 
-For a project-local Letta Code-compatible copy under `.agents/skills/` without interactive prompts:
+For a project-local portable Agent Skills copy under `.agents/skills/` without interactive prompts:
 
 ```bash
 npx skills add mahirocoko/mahiro-skills --skill recap --agent universal --copy --yes
@@ -101,7 +101,7 @@ Use `bun ./src/cli.ts guided` for the prompt-by-prompt compatibility wizard. Exp
 
 Supported v0 commands: `plan`, `install`, `uninstall`, `list`, `doctor`, `audit`, `manifest`, `search`, `gaps`, `new`, `tui`, and `guided`.
 
-Supported v0 adapters: `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi`.
+Supported v0 adapters: `opencode`, `claude-code`, `cursor`, `agy`, `codex`, and `pi`.
 
 Current workflow highlights:
 
@@ -125,7 +125,7 @@ bun ./src/cli.ts plan --agent opencode --scope local
 bun ./src/cli.ts install --agent opencode --scope local
 
 # Install selected skills for multiple agents
-bun ./src/cli.ts install project --agent cursor,agy,letta-code,pi --scope local
+bun ./src/cli.ts install project --agent cursor,agy,claude-code,pi --scope local
 
 # Uninstall selected skills from one agent, or from all agents in a scope
 bun ./src/cli.ts uninstall project --agent cursor --scope local
@@ -144,9 +144,6 @@ bun ./src/cli.ts gaps --json
 
 # Scaffold a new skill from the authoring template
 bun ./src/cli.ts new my-skill --copy-template --json
-
-# Install Agent Skills for Letta Code
-bun ./src/cli.ts install project --agent letta-code --scope local
 
 # Install Agent Skills for Pi; Pi exposes them as /skill:<name>
 bun ./src/cli.ts install project --agent pi --scope local
@@ -212,7 +209,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | Motion design | `bun ./src/cli.ts install motion-design studying-codrops --agent opencode --scope local` | Explicit product-motion systems and audits with optional Codrops evidence |
 | Character IP and visual branding | `bun ./src/cli.ts install creating-character-ip --agent opencode --scope local` | Explore a character or logo, preserve an approved identity, or extend a mark into a brand system |
 | Web assets | `bun ./src/cli.ts install asset-designer --agent opencode --scope local` | Asset packs, image prompts, Agy/Gemini-first dicut, explicit Codex source/fallback lanes, and bounded QA |
-| Multi-agent install | `bun ./src/cli.ts install project --agent cursor,agy,letta-code,pi --scope local` | Install one skill across adapters |
+| Multi-agent install | `bun ./src/cli.ts install project --agent cursor,agy,claude-code,pi --scope local` | Install one skill across adapters |
 
 ## Runtime prerequisites
 
@@ -226,9 +223,9 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 
 ## Separate global skill manager (local pilot)
 
-`bun run skills:global` opens a separate interactive TUI (TTY at least 72×18) from the `mahiro-skills` bundle CLI. It manages **external, official-CLI-installed global skills** under `~/.agents/skills/` and can link selected skills into Letta Code's `~/.letta/skills/` and Agy's `~/.gemini/antigravity-cli/skills/`. It does not install this repository's default bundle or change its receipts. The list immediately shows local ownership, Letta link, Agy link, and whether a source is missing; update status stays **Not checked** until requested. Use **s check all** once to inspect every installed skill (not just search results), with per-row progress, available/current/blocked outcomes, and cached results. This performs read-only file and upstream checks, never a skill install or receipt write; Esc stops after the current check, and s again refreshes results. After checking, use **u update all** to review every currently checked skill marked **Update available** and update the whole set after one y/N confirmation. Current, blocked, unchecked, and failed-inspection skills are skipped; one failed update does not prevent the remaining reviewed skills from being attempted. Use ↑/↓ or j/k to select, Enter for a selected skill's details, / to search, i to install from GitHub, l to link, x to unlink, d to remove a verified official-lock skill, and q to quit. Merely opening or moving in the list never hashes files or checks the network. Details show the source, file health, upstream status, Letta link, Agy link, and one next action; only valid secondary actions appear there (`l` link, `x` unlink a manager-owned link, or `d` uninstall an unchanged skill with verified GitHub lock provenance). Esc returns to the list.
+`bun run skills:global` opens a separate interactive TUI (TTY at least 72×18) from the `mahiro-skills` bundle CLI. It manages **external, official-CLI-installed global skills** under `~/.agents/skills/` and links selected skills into Claude Code's `~/.claude/skills/` and Agy's `~/.gemini/antigravity-cli/skills/` (Cursor, Codex, OpenCode, and Pi read `~/.agents/skills/` natively). It does not install this repository's default bundle or change its receipts. The list immediately shows local ownership, Claude link, Agy link, and whether a source is missing; update status stays **Not checked** until requested. Use **s check all** once to inspect every installed skill (not just search results), with per-row progress, available/current/blocked outcomes, and cached results. This performs read-only file and upstream checks, never a skill install or receipt write; Esc stops after the current check, and s again refreshes results. After checking, use **u update all** to review every currently checked skill marked **Update available** and update the whole set after one y/N confirmation. Current, blocked, unchecked, and failed-inspection skills are skipped; one failed update does not prevent the remaining reviewed skills from being attempted. Use ↑/↓ or j/k to select, Enter for a selected skill's details, / to search, i to install from GitHub, l to link, x to unlink, d to remove a verified official-lock skill, and q to quit. Merely opening or moving in the list never hashes files or checks the network. Details show the source, file health, upstream status, Claude link, Agy link, and one next action; only valid secondary actions appear there (`l` link, `x` unlink a manager-owned link, or `d` uninstall an unchanged skill with verified GitHub lock provenance). Esc returns to the list.
 
-Selecting **Update** for one skill, or **u update all** for the checked available set, shows one Review of every planned change before a single y/N confirmation. Long reviews keep the confirmation visible and support ↑/↓ scrolling; long batch-failure results keep their navigation visible and can be scrolled the same way. An existing skill with an exact, unpinned official GitHub lock match is recorded for **updates only** and then updated in that one flow; its original install and any pre-existing Letta link stay external, while a link this manager already owns remains manager-owned. When there is **no official lock**, Enter requests a GitHub default-branch skill-folder URL (or conventional `owner/repo`), checks at most 20 recent folder commits for an exact whole-tree match **without writing**, then offers the same Review. A version already current can remember its source without reinstalling. Missing provenance, local edits, pinned refs, another occupant at the Letta or Agy path, or unverifiable upstream blocks Update rather than offering a risky confirmation.
+Selecting **Update** for one skill, or **u update all** for the checked available set, shows one Review of every planned change before a single y/N confirmation. Long reviews keep the confirmation visible and support ↑/↓ scrolling; long batch-failure results keep their navigation visible and can be scrolled the same way. An existing skill with an exact, unpinned official GitHub lock match is recorded for **updates only** and then updated in that one flow; its original install and any pre-existing Claude Code link stay external, while a link this manager already owns remains manager-owned. When there is **no official lock**, Enter requests a GitHub default-branch skill-folder URL (or conventional `owner/repo`), checks at most 20 recent folder commits for an exact whole-tree match **without writing**, then offers the same Review. A version already current can remember its source without reinstalling. Missing provenance, local edits, pinned refs, another occupant at the Claude Code or Agy path, or unverifiable upstream blocks Update rather than offering a risky confirmation.
 
 Even after Review, the manager rechecks files, source and links before each write. If recording the source succeeds but the official update fails, the result says the skill is now tracked but not updated; it does not pretend to roll back. The TUI buffers split arrow keys; a standalone Esc does not quit the list, and `NO_COLOR` disables status colors. The lower-level `check`, `adopt`, and `recover` CLI commands remain available for explicit automation.
 
@@ -236,20 +233,20 @@ Even after Review, the manager rechecks files, source and links before each writ
 bun run skills:global                             # interactive TUI
 bun run skills:global list
 bun run skills:global check [name]                  # read-only upstream folder-hash check
-bun run skills:global install owner/repo skill-name # official skills add + Letta and Agy links
+bun run skills:global install owner/repo skill-name # official skills add + Claude Code and Agy links
 bun run skills:global adopt skill-name              # verify existing install, allow update only
 bun run skills:global recover skill-name 'https://github.com/owner/repo/tree/main/skills/skill-name'
 bun run skills:global link skill-name               # existing canonical skill, link only
 bun run skills:global update skill-name             # explicit, manager-installed or update-only tracked skill
 bun run skills:global uninstall skill-name          # verified official-lock skill; manager-owned links only
-bun run skills:global uninstall skill-name --include-existing-links # also remove exact existing Letta/Agy symlinks
+bun run skills:global uninstall skill-name --include-existing-links # also remove exact existing Claude Code/Agy symlinks
 bun run skills:global recover-uninstall skill-name  # restore an interrupted uninstall from its journal
-bun run skills:global unlink skill-name             # remove its owned Letta and Agy links
+bun run skills:global unlink skill-name             # remove its owned Claude Code and Agy links
 ```
 
-The official `skills` CLI owns GitHub acquisition and writes global `.skill-lock.json` provenance during installation and update; this manager's separate receipt at `~/.agents/mahiro-global-skill-manager.json` records which installs, Letta links, and Agy links **it** owns. `install` targets the official CLI's `cline` adapter so its canonical global copy lands in `~/.agents/skills/`; it then links that exact directory into Letta and into `~/.gemini/antigravity-cli/skills/`. A pre-existing canonical skill, Letta path, or unowned Letta link is never overwritten. An Agy path that is not already an exact symlink to that canonical skill is refused. `link` records an exact existing Agy symlink without replacing it, and creates one when the slot is empty. An existing Letta link that this manager does not own stays unowned; `link` still adds the Agy link. `unlink` only removes links recorded as manager-owned; verified external or adopted skills can instead be uninstalled after a separate explicit confirmation naming each exact existing link.
+The official `skills` CLI owns GitHub acquisition and writes global `.skill-lock.json` provenance during installation and update; this manager's separate receipt at `~/.agents/mahiro-global-skill-manager.json` records which installs, Claude Code links, and Agy links **it** owns. `install` targets the official CLI's `cline` adapter so its canonical global copy lands in `~/.agents/skills/`; it then links that exact directory into `~/.claude/skills/` and `~/.gemini/antigravity-cli/skills/`. A pre-existing canonical skill, Claude Code path, or unowned Claude Code link is never overwritten. An Agy path that is not already an exact symlink to that canonical skill is refused. `link` preserves an exact existing Claude Code or Agy symlink without claiming it, and creates whichever slot is empty. `unlink` only removes links recorded as manager-owned; verified external or adopted skills can instead be uninstalled after a separate explicit confirmation naming each exact existing link.
 
-`check` compares each GitHub-locked skill's recorded 40-character **skill-folder tree hash** with the same folder in the upstream GitHub tree, not the whole repository commit. Missing/unsupported provenance, unavailable API, truncated tree and moved skill paths report `unknown`, not “up to date.” `update` only runs after an explicit request and a verified `available` result. It refuses if the canonical installed directory differs from its manager-recorded snapshot, preserving local edits. It uses a scoped official `skills add` rather than the official bulk `skills update -g` path, which may install to unrelated agent roots. Non-GitHub and pinned-ref updates are not automatic. For `uninstall`, the manager checks the official GitHub lock and unchanged canonical skill, then removes **only that canonical folder, its lock entry, and confirmed exact Letta/Agy links** in a guarded transaction. This applies to manager-installed and external official-lock skills; lockless and modified skills remain blocked. External links are named in the TUI confirmation or require `--include-existing-links` on the CLI. An independent same-name copy in another agent root is preserved; any link to the canonical folder in checked other roots blocks removal. The transaction retains a private recovery journal until cleanup; if interrupted, use `recover-uninstall` after inspecting the reported paths. If the staged payload was partly deleted, recovery stops for manual inspection rather than reconstructing it. Do not run another manager or official CLI against the same global root during uninstall; there is no shared cross-process lock, and a custom `XDG_STATE_HOME` is rejected for removal. This path intentionally does not call official `skills remove`: scoped official removal can report success while keeping the shared canonical folder and lock, while broad removal risks deleting independent copies. Arbitrary custom roots outside the checked locations cannot be discovered reliably; inspect such links before an explicit uninstall.
+`check` compares each GitHub-locked skill's recorded 40-character **skill-folder tree hash** with the same folder in the upstream GitHub tree, not the whole repository commit. Missing/unsupported provenance, unavailable API, truncated tree and moved skill paths report `unknown`, not “up to date.” `update` only runs after an explicit request and a verified `available` result. It refuses if the canonical installed directory differs from its manager-recorded snapshot, preserving local edits. It uses a scoped official `skills add` rather than the official bulk `skills update -g` path, which may install to unrelated agent roots. Non-GitHub and pinned-ref updates are not automatic. For `uninstall`, the manager checks the official GitHub lock and unchanged canonical skill, then removes **only that canonical folder, its lock entry, and confirmed exact Claude Code/Agy links** in a guarded transaction. This applies to manager-installed and external official-lock skills; lockless and modified skills remain blocked. External links are named in the TUI confirmation or require `--include-existing-links` on the CLI. An independent same-name copy in another agent root is preserved; any link to the canonical folder in checked other roots blocks removal. The transaction retains a private recovery journal until cleanup; if interrupted, use `recover-uninstall` after inspecting the reported paths. If the staged payload was partly deleted, recovery stops for manual inspection rather than reconstructing it. Do not run another manager or official CLI against the same global root during uninstall; there is no shared cross-process lock, and a custom `XDG_STATE_HOME` is rejected for removal. This path intentionally does not call official `skills remove`: scoped official removal can report success while keeping the shared canonical folder and lock, while broad removal risks deleting independent copies. Arbitrary custom roots outside the checked locations cannot be discovered reliably; inspect such links before an explicit uninstall.
 
 Install and update require the official CLI: set `SKILLS_CLI_BIN` to an installed `skills` binary or allow `npx --yes skills` to resolve it. `check` may use `GITHUB_TOKEN` or `GH_TOKEN` for API rate limits; tokens are not stored. Neither listing nor checking runs an installer. Tests exercise a disposable HOME and an official-CLI compatibility smoke; these do not establish that uninstall has been exercised on a live installation. Inspect the exact canonical/link paths and lock provenance before managing important skills. This command does not add external skills to the default bundle.
 
@@ -259,7 +256,6 @@ Install and update require the official CLI: set `SKILLS_CLI_BIN` to an installe
 - `skills/llms.txt` — compact skill discovery index for agents and humans
 - `commands/<name>.md` — slash-command wrappers for command-capable adapters
 - Agy local installs copy transformed, self-contained skills to `.agents/skills/mh-<name>/`; global installs use `~/.gemini/config/skills/mh-<name>/`. The installed frontmatter name is `mh-<name>`, model invocation is disabled on the alias, and any source `disable-slash-command` flag is removed so Agy registers `/mh-<name>`.
-- Letta Code local installs use `.agents/skills/<name>/`; global installs use `~/.letta/skills/<name>/`
 - Pi local installs use `.pi/skills/<name>/`; global installs use `${PI_CODING_AGENT_DIR:-~/.pi/agent}/skills/<name>/`. Pi exposes skills through native `/skill:<name>` only; no command aliases are generated.
 - `examples/` — runnable or copyable workflow examples for the CLI/TUI surface
 - `template/SKILL.md.template` — authoring-only starter that `new --copy-template` materializes as `SKILL.md`; the non-canonical filename prevents external Agent Skills discovery from treating the scaffold as installable
@@ -292,5 +288,5 @@ Packaging facts to preserve:
 
 - `skills/` is the source of truth for packaged agent behavior.
 - `commands/` are compatibility wrappers for non-Gemini slash-command entrypoints.
-- CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi` for packaged skill installs. Agy, Letta Code, and Pi do not copy command-wrapper artifacts: Agy registers only namespaced skill aliases as `/mh-<name>`; Pi exposes discovered Agent Skills through native `/skill:<name>` only. Old Pi receipt-managed aliases are removed once only when their installed fingerprint still matches; modified or unverified files are preserved with warnings.
+- CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, and `pi` for packaged skill installs. Agy and Pi do not copy command-wrapper artifacts: Agy registers only namespaced skill aliases as `/mh-<name>`; Pi exposes discovered Agent Skills through native `/skill:<name>` only. Old Pi receipt-managed aliases are removed once only when their installed fingerprint still matches; modified or unverified files are preserved with warnings.
 - Prefer the source files in this repository and tagged releases over installed copies. Installed copies are useful evidence when debugging drift, but they are not the canonical authoring surface.

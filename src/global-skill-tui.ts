@@ -73,7 +73,7 @@ export class GlobalSkillTui {
     const checked = this.inspections.get(item.name)
     if (!checked) return this.scanErrors.has(item.name) ? 'Check failed' : item.source ? 'Not checked' : 'Needs source'
     if (checked.fileHealth === 'modified') return 'Local edits'
-    if (checked.lettaHealth === 'foreign' || checked.lettaHealth === 'drifted' || checked.agyHealth === 'foreign' || checked.agyHealth === 'drifted') return 'Link conflict'
+    if (checked.claudeHealth === 'foreign' || checked.claudeHealth === 'drifted' || checked.agyHealth === 'foreign' || checked.agyHealth === 'drifted') return 'Link conflict'
     if (checked.primaryAction === 'recover-only') return 'Source verified'
     if (checked.primaryAction !== 'none') return 'Update available'
     if (checked.upstream === 'current') return 'Up to date'
@@ -111,12 +111,12 @@ export class GlobalSkillTui {
         const checked = this.inspections.get(item.name)
         const status = this.listStatus(item)
         const owner = item.installedByManager ? 'Installed' : item.adoptedForUpdate ? 'Tracked' : 'External'
-        const letta = item.letta === 'linked' ? 'Letta ✓' : item.letta === 'other' ? 'Letta ?' : 'Letta —'
+        const claude = item.claude === 'linked' ? 'Claude ✓' : item.claude === 'other' ? 'Claude ?' : 'Claude —'
         const agy = item.agy === 'linked' ? 'Agy ✓' : item.agy === 'other' ? 'Agy ?' : 'Agy —'
-        const nameWidth = Math.max(12, Math.min(25, width - 55))
+        const nameWidth = Math.max(12, Math.min(25, width - 56))
         const name = item.name.length > nameWidth ? `${item.name.slice(0, nameWidth - 1)}…` : item.name.padEnd(nameWidth)
         lines.push({
-          text: `${start + offset === this.selection ? '›' : ' '} ${name} ${owner.padEnd(9)} ${letta.padEnd(8)} ${agy.padEnd(6)} ${status}`,
+          text: `${start + offset === this.selection ? '›' : ' '} ${name} ${owner.padEnd(9)} ${claude.padEnd(9)} ${agy.padEnd(6)} ${status}`,
           tone: start + offset === this.selection ? 'selected' : status === 'Update available' ? 'available'
             : status === 'Up to date' ? 'current' : checked?.upstream === 'unknown' || this.scanErrors.has(item.name) ? 'unknown' : undefined,
         })
@@ -138,18 +138,18 @@ export class GlobalSkillTui {
           { text: `Installed: ${inspection.ownershipLabel}` },
           { text: `Files: ${inspection.fileHealthDetail}`, tone: inspection.fileHealth === 'modified' ? 'error' : undefined },
           { text: `Upstream: ${inspection.upstream === 'available' ? 'New version available' : inspection.upstream === 'current' ? 'Up to date' : inspection.upstreamReason ?? 'Not verified'}` },
-          { text: `Letta: ${inspection.lettaHealthDetail}` },
+          { text: `Claude: ${inspection.claudeHealthDetail}` },
           { text: `Agy: ${inspection.agyHealthDetail}` },
           { text: '' },
         )
         if (inspection.primaryAction !== 'none') lines.push({ text: `Enter  ${inspection.primaryActionLabel}`, tone: 'available' })
-        else if (inspection.ownership === 'external-lockless' && inspection.lettaHealth !== 'foreign') {
+        else if (inspection.ownership === 'external-lockless' && inspection.claudeHealth !== 'foreign') {
           lines.push({ text: 'Enter  Provide or change GitHub source URL', tone: 'available' })
         } else lines.push({ text: inspection.primaryActionDisabledReason ?? 'Nothing to update', tone: inspection.primaryActionDisabledReason ? 'error' : 'muted' })
         if (inspection.ownership === 'external-lockless' && inspection.primaryAction !== 'none') {
           lines.push({ text: 's change source URL', tone: 'muted' })
         }
-        const secondary = inspection.eligibleSecondaryActions.map((action) => ({ link: 'l link Letta and Agy', unlink: 'x unlink', uninstall: 'd remove' })[action])
+        const secondary = inspection.eligibleSecondaryActions.map((action) => ({ link: 'l link Claude and Agy', unlink: 'x unlink', uninstall: 'd remove' })[action])
         if (secondary.length) lines.push({ text: secondary.join(' · '), tone: 'muted' })
       }
       if (this.mode === 'recover-source') {
@@ -230,13 +230,13 @@ export class GlobalSkillTui {
     }
     const details = action === 'uninstall'
       ? ['Remove this verified global skill and its official lock entry',
-        ...(inspection.lettaHealth === 'linked-managed' || inspection.agyHealth === 'linked-managed'
-          ? ['Remove its manager-owned Letta and Agy links'] : []),
-        ...(inspection.lettaHealth === 'linked-external' ? [`Remove exact Letta link ~/.letta/skills/${inspection.name}`] : []),
+        ...(inspection.claudeHealth === 'linked-managed' || inspection.agyHealth === 'linked-managed'
+          ? ['Remove its manager-owned Claude Code and Agy links'] : []),
+        ...(inspection.claudeHealth === 'linked-external' ? [`Remove exact Claude Code link ~/.claude/skills/${inspection.name}`] : []),
         ...(inspection.agyHealth === 'linked-external' ? [`Remove exact Agy link ~/.gemini/antigravity-cli/skills/${inspection.name}`] : [])]
-      : [action === 'link' ? 'Create manager-owned Letta and Agy links without changing skill files' : 'Remove the manager-owned Letta and Agy links']
+      : [action === 'link' ? 'Create manager-owned Claude Code and Agy links without changing skill files' : 'Remove the manager-owned Claude Code and Agy links']
     this.confirm([action], inspection.name, details, '', action === 'uninstall'
-      && (inspection.lettaHealth === 'linked-external' || inspection.agyHealth === 'linked-external'))
+      && (inspection.claudeHealth === 'linked-external' || inspection.agyHealth === 'linked-external'))
   }
 
   private async scanAll(): Promise<void> {
@@ -495,7 +495,7 @@ export class GlobalSkillTui {
           this.source = this.input.trim(); this.input = ''; await this.inspect(this.name, this.source); return
         } else {
           const name = this.input.trim(); this.input = ''
-          this.confirm(['install'], name, [`Install ${name} from ${this.source} through the official CLI`, 'Create a manager-owned Letta link and an Agy link'], this.source)
+          this.confirm(['install'], name, [`Install ${name} from ${this.source} through the official CLI`, 'Create a manager-owned Claude Code link and an Agy link'], this.source)
           return
         }
       } else if (/^[\x20-\x7e]+$/.test(text) && this.input.length + text.length <= 240) this.input += text
@@ -516,7 +516,7 @@ export class GlobalSkillTui {
       }
       if (text === '\r' || text === '\n') {
         if (inspection.primaryAction !== 'none') this.preparePrimary(inspection)
-        else if (inspection.ownership === 'external-lockless' && inspection.lettaHealth !== 'foreign') {
+        else if (inspection.ownership === 'external-lockless' && inspection.claudeHealth !== 'foreign') {
           this.name = inspection.name; this.input = this.source; this.mode = 'recover-source'; this.message = ''
         }
       } else {

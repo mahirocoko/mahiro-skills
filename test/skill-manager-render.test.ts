@@ -23,7 +23,7 @@ describe("step-first skill manager renderer", () => {
       const frame = renderSkillManagerFrame({
         step: "skills",
         target: {
-          agents: ["opencode", "claude-code", "cursor", "agy", "codex", "letta-code", "pi"],
+          agents: ["opencode", "claude-code", "cursor", "agy", "codex", "pi"],
           mode: "custom",
           selectedAgents: ["opencode", "cursor"],
           scope: "local",
@@ -55,14 +55,14 @@ describe("step-first skill manager renderer", () => {
   test("renders plain action descriptions and inspect detail without a write confirmation overlay", () => {
     const temp = makeTempEnv();
     try {
-      const snapshots = getSkillManagerSnapshots(["letta-code"], "local", temp.env);
+      const snapshots = getSkillManagerSnapshots(["pi"], "local", temp.env);
       const inventory = deriveSkillManagerInventory("inspect", snapshots);
       const frame = renderSkillManagerFrame({
         step: "action",
         target: {
-          agents: ["letta-code"],
+          agents: ["pi"],
           mode: "custom",
-          selectedAgents: ["letta-code"],
+          selectedAgents: ["pi"],
           scope: "local",
           focus: { kind: "all" },
         },
@@ -74,9 +74,9 @@ describe("step-first skill manager renderer", () => {
       const detail = renderSkillManagerFrame({
         step: "skills",
         target: {
-          agents: ["letta-code"],
+          agents: ["pi"],
           mode: "custom",
-          selectedAgents: ["letta-code"],
+          selectedAgents: ["pi"],
           scope: "local",
           focus: { kind: "all" },
         },

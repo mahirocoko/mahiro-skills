@@ -27,8 +27,8 @@ class FakeTerminal {
 }
 
 const item = (name: string, managed = false, source: string | null = 'owner/repo'): IManagedSkill => ({
-  name, source, installedByManager: managed, adoptedForUpdate: false, lettaOwned: managed,
-  letta: managed ? 'linked' : 'absent', agyOwned: managed, agy: managed ? 'linked' : 'absent', update: 'not-checked',
+  name, source, installedByManager: managed, adoptedForUpdate: false, claudeOwned: managed,
+  claude: managed ? 'linked' : 'absent', agyOwned: managed, agy: managed ? 'linked' : 'absent', update: 'not-checked',
 })
 
 const inspection = (skill: IManagedSkill, action: ISkillInspection['primaryAction'] = 'update'): ISkillInspection => ({
@@ -36,11 +36,11 @@ const inspection = (skill: IManagedSkill, action: ISkillInspection['primaryActio
   ownership: skill.installedByManager ? 'installed' : skill.source ? 'external-locked' : 'external-lockless',
   ownershipLabel: skill.installedByManager ? 'Installed here' : 'Installed elsewhere',
   fileHealth: 'clean', fileHealthDetail: 'Files match the installed version',
-  lettaHealth: skill.lettaOwned ? 'linked-managed' : 'absent', lettaHealthDetail: skill.lettaOwned ? 'Linked by this manager' : 'Not linked to Letta',
+  claudeHealth: skill.claudeOwned ? 'linked-managed' : 'absent', claudeHealthDetail: skill.claudeOwned ? 'Linked by this manager' : 'Not linked to Claude Code',
   agyHealth: skill.agyOwned ? 'linked-managed' : 'absent', agyHealthDetail: skill.agyOwned ? 'Linked by this manager' : 'Not linked to Agy',
   upstream: 'available', primaryAction: action, primaryActionLabel: action === 'none' ? '' : 'Update',
   eligibleSecondaryActions: skill.installedByManager ? ['uninstall', 'unlink'] : skill.source ? ['link', 'uninstall'] : ['link'],
-  plannedWrites: ['Remember source if needed', 'Install latest through the official CLI', 'Leave existing Letta links untouched'],
+  plannedWrites: ['Remember source if needed', 'Install latest through the official CLI', 'Leave existing Claude Code links untouched'],
 })
 
 const setup = () => {
@@ -71,8 +71,8 @@ describe('global skill TUI', () => {
     tui.render()
     expect(terminal.frames.at(-1)).toContain('Enter details · s check · u update all')
     expect(terminal.frames.at(-1)).toContain('l link · x unlink · d remove · q quit')
-    expect(terminal.frames.at(-1)).toContain('alpha                     Installed Letta ✓  Agy ✓  Not checked')
-    expect(terminal.frames.at(-1)).toContain('beta                      External  Letta —  Agy —  Not checked')
+    expect(terminal.frames.at(-1)).toContain('alpha                     Installed Claude ✓  Agy ✓  Not checked')
+    expect(terminal.frames.at(-1)).toContain('beta                      External  Claude —  Agy —  Not checked')
     expect(calls).toEqual([])
     expect(terminal.frames.at(-1)).not.toContain('adopt · r recover')
     await tui.handleInput('\x1b[B')
@@ -487,11 +487,11 @@ describe('global skill TUI', () => {
     terminal.columns = 72
     terminal.rows = 18
     findings.set('beta', {
-      ...inspection(items[1]!), lettaHealth: 'linked-external', agyHealth: 'linked-external',
+      ...inspection(items[1]!), claudeHealth: 'linked-external', agyHealth: 'linked-external',
     })
     await tui.handleInput('j')
     await tui.handleInput('d')
-    expect(terminal.frames.at(-1)).toContain('Remove exact Letta link ~/.letta/skills/beta')
+    expect(terminal.frames.at(-1)).toContain('Remove exact Claude Code link ~/.claude/skills/beta')
     expect(terminal.frames.at(-1)).toContain('Remove exact Agy link ~/.gemini/antigravity-cli/skills/beta')
     expect(terminal.frames.at(-1)).toContain('Confirm all steps? y/N')
     expect(calls).toEqual(['inspect:beta'])
@@ -514,7 +514,7 @@ describe('global skill TUI', () => {
     const { tui, calls, terminal } = setup()
     await tui.handleInput('iowner/repo\rgood-skill\r')
     expect(calls).toEqual([])
-    expect(terminal.frames.at(-1)).toContain('Create a manager-owned Letta link and an Agy link')
+    expect(terminal.frames.at(-1)).toContain('Create a manager-owned Claude Code link and an Agy link')
     await tui.handleInput('y')
     expect(calls).toEqual(['install:owner/repo:good-skill'])
   })

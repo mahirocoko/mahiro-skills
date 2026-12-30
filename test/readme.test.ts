@@ -27,7 +27,7 @@ describe("README", () => {
   test("documents install and usage truthfully without public-page noise", () => {
     const content = readFileSync(readmePath, "utf8");
 
-    expect(content).toContain("Mahiro's packaged agent skills for OpenCode, Claude Code, Cursor, Antigravity CLI (Agy), Codex, Letta Code, and Pi, plus target-native command entrypoints where supported.");
+    expect(content).toContain("Mahiro's packaged agent skills for OpenCode, Claude Code, Cursor, Antigravity CLI (Agy), Codex, and Pi, plus target-native command entrypoints where supported.");
     expect(content).toContain("a private Bun CLI/TUI for previewing, installing, uninstalling, listing, and checking agent integrations");
     expect(content).toContain("## Install");
     expect(content).toContain("### Tagged install without keeping a clone");
@@ -51,7 +51,7 @@ describe("README", () => {
     expect(content).toContain("Human-readable skill writing: [`docs/authoring/human-readable-skill-writing.md`](./docs/authoring/human-readable-skill-writing.md)");
     expect(content).toContain("Docs bootstrap and review workflow: [`docs/authoring/mahiro-docs-rules-init-and-style-workflow.md`](./docs/authoring/mahiro-docs-rules-init-and-style-workflow.md)");
     expect(content).toContain("Supported v0 commands: `plan`, `install`, `uninstall`, `list`, `doctor`, `audit`, `manifest`, `search`, `gaps`, `new`, `tui`, and `guided`.");
-    expect(content).toContain("Supported v0 adapters: `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi`.");
+    expect(content).toContain("Supported v0 adapters: `opencode`, `claude-code`, `cursor`, `agy`, `codex`, and `pi`.");
     expect(content).toContain("Current workflow highlights:");
     expect(content).toContain("The canonical catalog is default-or-absent");
     expect(content).toContain("Step-first full-screen Skill Manager plus guided compatibility flow");
@@ -70,8 +70,9 @@ describe("README", () => {
     expect(content).toContain("bun ./src/cli.ts manifest --json");
     expect(content).toContain("bun ./src/cli.ts gaps --json");
     expect(content).toContain("bun ./src/cli.ts new my-skill --copy-template --json");
-    expect(content).toContain("bun ./src/cli.ts install project --agent letta-code --scope local");
-    expect(content).toContain("Letta Code local installs use `.agents/skills/<name>/`; global installs use `~/.letta/skills/<name>/`");
+    expect(content).toContain("links selected skills into Claude Code's `~/.claude/skills/` and Agy's `~/.gemini/antigravity-cli/skills/`");
+    expect(content).toContain("Cursor, Codex, OpenCode, and Pi read `~/.agents/skills/` natively");
+    expect(content).not.toContain("bun ./src/cli.ts install project --agent letta-code --scope local");
     expect(content).toContain("bun ./src/cli.ts install project --agent pi --scope local");
     expect(content).toContain("bun ./src/cli.ts install project --agent agy --scope local");
     expect(content).toContain("Agy local installs copy transformed, self-contained skills to `.agents/skills/mh-<name>/`");
@@ -79,7 +80,7 @@ describe("README", () => {
     expect(content).toContain('PI_CODING_AGENT_DIR="$HOME/.9router-free/pi-pilot/home/.pi/agent"');
     expect(content).toContain("Pi local installs use `.pi/skills/<name>/`; global installs use `${PI_CODING_AGENT_DIR:-~/.pi/agent}/skills/<name>/`");
     expect(content).toContain("image prompt, Codex source art");
-    expect(content).toContain("CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, and `pi` for packaged skill installs. Agy, Letta Code, and Pi do not copy command-wrapper artifacts");
+    expect(content).toContain("CLI v0 targets `opencode`, `claude-code`, `cursor`, `agy`, `codex`, and `pi` for packaged skill installs. Agy and Pi do not copy command-wrapper artifacts");
     expect(content).toContain("Prefer the source files in this repository and tagged releases over installed copies.");
     expect(content).not.toContain("Home → Plan (dry run)");
     expect(content).not.toContain("checkbox-style multiselect");

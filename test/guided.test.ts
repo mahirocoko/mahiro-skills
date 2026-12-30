@@ -121,8 +121,8 @@ function makeUpdateFixture() {
   const env = { ...temp.env, HOME: temp.env.MAHIRO_SKILLS_HOME, MAHIRO_SKILLS_REPO_ROOT: source };
   const receipts = [
     install("cursor", "global", ["alpha", "beta", "command-only"], false, env),
-    install("letta-code", "global", ["alpha", "beta"], false, env),
-    install("letta-code", "local", ["alpha", "beta"], false, env),
+    install("pi", "global", ["alpha", "beta"], false, env),
+    install("pi", "local", ["alpha", "beta"], false, env),
   ];
   for (const name of ["alpha", "beta"]) {
     writeFileSync(join(source, "skills", name, "SKILL.md"), `---\nname: ${name}\ndescription: Fixture ${name}\n---\nVersion two\n`);
@@ -170,7 +170,7 @@ describe("guided", () => {
     test(`refuses guided update approval after ${drift} bytes drift`, async () => {
       const temp = makeUpdateFixture();
       try {
-        const plan = createPlan("letta-code", "local", ["alpha"], temp.env);
+        const plan = createPlan("pi", "local", ["alpha"], temp.env);
         const target = plan.skills[0]!.target;
         if (drift === "modified-target") writeFileSync(join(target, "SKILL.md"), "first user edit");
         const before = temp.hashes();
@@ -187,7 +187,7 @@ describe("guided", () => {
           }
           return true;
         };
-        await expect(runGuided(makeOptions({ mode: "update", agents: ["letta-code"], scope: "local", items: ["alpha"], overwrite: true }), temp.env, prompt.io)).rejects.toThrow("changed after review");
+        await expect(runGuided(makeOptions({ mode: "update", agents: ["pi"], scope: "local", items: ["alpha"], overwrite: true }), temp.env, prompt.io)).rejects.toThrow("changed after review");
         if (drift === "source") expect(temp.hashes()).toEqual(before);
         if (drift === "modified-target") expect(readFileSync(join(target, "SKILL.md"), "utf8")).toBe("second user edit");
         if (drift === "receipt") expect(readFileSync(join(target, "SKILL.md"), "utf8")).toContain("Version one");
@@ -290,18 +290,18 @@ describe("guided", () => {
 
   test("shows partial uninstall reasons and positive receipt removal", async () => {
     const temp = makeTempEnv();
-    await runGuided(makeOptions({ mode: "install", agents: ["letta-code"], scope: "local", items: ["project"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
+    await runGuided(makeOptions({ mode: "install", agents: ["pi"], scope: "local", items: ["project"], yes: true }), temp.env, makePromptIo([], [], [], false).io);
     const prompt = makePromptIo([], [], [true]);
 
     try {
-      const result = expectUninstallResult(await runGuided(makeOptions({ mode: "uninstall", agents: ["letta-code"], scope: "local", items: ["project", "recap"] }), temp.env, prompt.io));
+      const result = expectUninstallResult(await runGuided(makeOptions({ mode: "uninstall", agents: ["pi"], scope: "local", items: ["project", "recap"] }), temp.env, prompt.io));
 
       expect(result.status).toBe("partially-uninstalled");
       expect(result.receiptRemoved).toBe(true);
       const resultNote = prompt.writes.find((entry) => entry.includes("[note:Uninstall result]"));
       expect(resultNote).toContain("receipt items removed: project");
       expect(resultNote).toContain("install receipt removed");
-      expect(resultNote).toContain("skipped: Item 'recap' is not recorded in the letta-code (local) install receipt.");
+      expect(resultNote).toContain("skipped: Item 'recap' is not recorded in the pi (local) install receipt.");
     } finally {
       temp.cleanup();
     }
@@ -316,12 +316,12 @@ describe("guided", () => {
     try {
       const result = await runGuided(makeOptions(), temp.env, prompt.io) as UninstallResult[];
 
-      expect(result).toHaveLength(7);
+      expect(result).toHaveLength(6);
       expect(result.find((entry) => entry.agent === "cursor")?.uninstalled).toEqual(["project"]);
       expect(result.find((entry) => entry.agent === "agy")?.uninstalled).toEqual(["forward"]);
       expect(result.find((entry) => entry.agent === "cursor")?.receiptRemoved).toBe(true);
       expect(result.find((entry) => entry.agent === "agy")?.receiptRemoved).toBe(true);
-      expect(prompt.writes.filter((entry) => entry.startsWith("Proceed with uninstall"))).toEqual(["Proceed with uninstall for 7 agents (local)?"]);
+      expect(prompt.writes.filter((entry) => entry.startsWith("Proceed with uninstall"))).toEqual(["Proceed with uninstall for 6 agents (local)?"]);
       const summary = prompt.writes.find((entry) => entry.includes("[note:Batch uninstall summary]"));
       expect(summary).toContain("cursor: uninstalled (1 receipt item removed)");
       expect(summary).toContain("agy: uninstalled (1 receipt item removed)");
@@ -646,18 +646,18 @@ describe("guided", () => {
       const untouched = [
         fixture.receipts[0]!.root,
         fixture.receipts[2]!.root,
-        ...createPlan("letta-code", "global", ["beta"], fixture.env).skills.map((target) => target.target),
+        ...createPlan("pi", "global", ["beta"], fixture.env).skills.map((target) => target.target),
       ];
       const before = untouched.map((path) => hashPath(path));
       const receiptBefore = JSON.parse(readFileSync(fixture.receipts[1]!.receiptPath!, "utf8"));
-      const results = await runGuided(makeOptions({ mode: "update", agents: ["letta-code"], scope: "global", items: ["alpha"], yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
+      const results = await runGuided(makeOptions({ mode: "update", agents: ["pi"], scope: "global", items: ["alpha"], yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
       expect(results).toHaveLength(1);
       expect(results[0]!.installed).toEqual(["alpha"]);
       expect(untouched.map((path) => hashPath(path))).toEqual(before);
       const receiptAfter = JSON.parse(readFileSync(fixture.receipts[1]!.receiptPath!, "utf8"));
       expect(receiptAfter.targetStates.filter((state: { name: string }) => state.name === "beta"))
         .toEqual(receiptBefore.targetStates.filter((state: { name: string }) => state.name === "beta"));
-      expect(hashPath(createPlan("letta-code", "global", ["alpha"], fixture.env).skills[0]!.target))
+      expect(hashPath(createPlan("pi", "global", ["alpha"], fixture.env).skills[0]!.target))
         .not.toBe(receiptBefore.targetStates.find((state: { name: string }) => state.name === "alpha").installedHash);
     } finally {
       fixture.cleanup();
@@ -686,7 +686,7 @@ describe("guided", () => {
     const fixture = makeUpdateFixture();
     try {
       const before = fixture.hashes();
-      for (const selectors of [{ agents: ["agy"] as const }, { agents: ["cursor"] as const, scope: "local" as const }, { agents: ["letta-code"] as const, items: ["command-only"] }]) {
+      for (const selectors of [{ agents: ["agy"] as const }, { agents: ["cursor"] as const, scope: "local" as const }, { agents: ["pi"] as const, items: ["command-only"] }]) {
         const results = await runGuided(makeOptions({ mode: "update", yes: true, ...selectors, agents: [...selectors.agents] }), fixture.env, makePromptIo([], [], [], false).io);
         expect(results).toEqual([]);
         expect(fixture.hashes()).toEqual(before);
@@ -709,7 +709,7 @@ describe("guided", () => {
         .rejects.toThrow("Unknown install item 'retired-item'");
       expect(fixture.hashes()).toEqual(before);
       // A selected source-backed item can still update without touching the orphan.
-      const results = await runGuided(makeOptions({ mode: "update", agents: ["letta-code"], scope: "local", items: ["alpha"], yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
+      const results = await runGuided(makeOptions({ mode: "update", agents: ["pi"], scope: "local", items: ["alpha"], yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
       expect(results[0]!.installed).toEqual(["alpha"]);
       expect(JSON.parse(readFileSync(fixture.receipts[2]!.receiptPath!, "utf8")).installedSkills).toContain("retired-item");
     } finally {
@@ -753,7 +753,7 @@ describe("guided", () => {
   test("interactive modified decline is a whole-batch no-op even with --yes", async () => {
     const fixture = makeUpdateFixture();
     try {
-      const target = createPlan("letta-code", "global", ["alpha"], fixture.env).skills[0]!.target;
+      const target = createPlan("pi", "global", ["alpha"], fixture.env).skills[0]!.target;
       writeFileSync(join(target, "SKILL.md"), "Unique user edit\n");
       const before = fixture.hashes();
       const prompt = makePromptIo(["update", "exit"], [], [false]);
@@ -790,13 +790,13 @@ describe("guided", () => {
   test("explicit --overwrite authorizes only selected modified update targets", async () => {
     const fixture = makeUpdateFixture();
     try {
-      const target = createPlan("letta-code", "global", ["alpha"], fixture.env).skills[0]!.target;
+      const target = createPlan("pi", "global", ["alpha"], fixture.env).skills[0]!.target;
       const unrelated = createPlan("cursor", "global", ["beta"], fixture.env).commands[0]!.target;
       writeFileSync(join(target, "SKILL.md"), "Selected edit\n");
       writeFileSync(unrelated, "Unselected edit\n");
       const untouched = [fixture.receipts[0]!.root, fixture.receipts[2]!.root];
       const before = untouched.map((path) => hashPath(path));
-      const results = await runGuided(makeOptions({ mode: "update", agents: ["letta-code"], scope: "global", items: ["alpha"], overwrite: true, yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
+      const results = await runGuided(makeOptions({ mode: "update", agents: ["pi"], scope: "global", items: ["alpha"], overwrite: true, yes: true }), fixture.env, makePromptIo([], [], [], false).io) as InstallResult[];
       expect(results).toHaveLength(1);
       expect(readFileSync(join(target, "SKILL.md"), "utf8")).toContain("Version two");
       expect(untouched.map((path) => hashPath(path))).toEqual(before);

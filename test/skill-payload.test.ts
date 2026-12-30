@@ -68,27 +68,27 @@ describe("skill payload copy and fingerprint policy (isolated roots only)", () =
   test("cache-only source changes stay current, selective overwrite merges receipt and installed drift stays visible", () => {
     const temp = makePayloadFixture();
     try {
-      install("letta-code", "global", ["keep"], false, temp.env);
-      const result = install("letta-code", "global", ["sample"], false, temp.env);
+      install("pi", "global", ["keep"], false, temp.env);
+      const result = install("pi", "global", ["sample"], false, temp.env);
       const before = JSON.parse(readFileSync(result.receiptPath!, "utf8")) as InstallReceipt;
-      const root = join(temp.env.MAHIRO_SKILLS_HOME!, ".letta", "skills");
+      const root = join(temp.env.MAHIRO_SKILLS_HOME!, ".pi", "agent", "skills");
       const keepHash = hashPath(join(root, "keep"));
       const sourceHash = hashSkillPayload(temp.source);
       writeFileSync(join(temp.source, "nested", "more.pyc"), "new synthetic ignored bytes\n");
       expect(hashSkillPayload(temp.source)).toBe(sourceHash);
-      expect(getSkillManagerSnapshot("letta-code", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("current");
+      expect(getSkillManagerSnapshot("pi", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("current");
       writeFileSync(join(root, "sample", "old.pyo"), "unexpected installed bytes\n");
-      expect(getSkillManagerSnapshot("letta-code", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("modified");
-      const afterResult = install("letta-code", "global", ["sample"], true, temp.env);
+      expect(getSkillManagerSnapshot("pi", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("modified");
+      const afterResult = install("pi", "global", ["sample"], true, temp.env);
       const after = JSON.parse(readFileSync(afterResult.receiptPath!, "utf8")) as InstallReceipt;
       expect(after.installedSkills).toEqual(["keep", "sample"]);
       expect(after.targetStates?.find((state) => state.name === "keep")).toEqual(before.targetStates?.find((state) => state.name === "keep"));
       expect(hashPath(join(root, "keep"))).toBe(keepHash);
       expect(existsSync(join(root, "sample", "old.pyo"))).toBe(false);
       expect(existsSync(join(root, "sample", "nested", "more.pyc"))).toBe(false);
-      expect(getSkillManagerSnapshot("letta-code", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("current");
+      expect(getSkillManagerSnapshot("pi", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("current");
       writeFileSync(join(temp.source, "nested", "normal.py"), "# real source change\n");
-      expect(getSkillManagerSnapshot("letta-code", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("outdated");
+      expect(getSkillManagerSnapshot("pi", "global", temp.env).skills.find((skill) => skill.name === "sample")?.status).toBe("outdated");
     } finally { temp.cleanup(); }
   });
 

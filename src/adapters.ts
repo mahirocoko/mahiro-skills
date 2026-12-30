@@ -56,10 +56,6 @@ export function resolveRoot(agent: ScopedAgent, scope: InstallScope, env = proce
       return join(cwd, ".codex");
     }
 
-    if (agent === "letta-code") {
-      return join(cwd, ".agents");
-    }
-
     if (agent === "agy") {
       return join(cwd, ".agents");
     }
@@ -93,10 +89,6 @@ export function resolveRoot(agent: ScopedAgent, scope: InstallScope, env = proce
 
   if (agent === "codex") {
     return join(home, ".codex");
-  }
-
-  if (agent === "letta-code") {
-    return join(home, ".letta");
   }
 
   if (agent === "agy") {
@@ -151,7 +143,7 @@ export function cleanupPiCommandAliases(root: string, receipt: InstallReceipt | 
 }
 
 export function supportsCommands(agent: ScopedAgent): boolean {
-  return isImplementedAgent(agent) && agent !== "agy" && agent !== "letta-code" && agent !== "pi";
+  return isImplementedAgent(agent) && agent !== "agy" && agent !== "pi";
 }
 
 export function resolveSkillArtifact(agent: ScopedAgent, name: string): SkillArtifact {

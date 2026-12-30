@@ -1,4 +1,4 @@
-export const supportedAgents = ["opencode", "claude-code", "cursor", "agy", "codex", "letta-code", "pi"] as const;
+export const supportedAgents = ["opencode", "claude-code", "cursor", "agy", "codex", "pi"] as const;
 
 export type SupportedAgent = (typeof supportedAgents)[number];
 

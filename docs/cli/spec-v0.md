@@ -58,7 +58,7 @@ The CLI must not reinterpret normal internal skill files beyond path planning, c
 
 ## Terminology
 
-- **agent**: install target such as `opencode`, `claude-code`, `cursor`, `agy`, `codex`, `letta-code`, or `pi`
+- **agent**: install target such as `opencode`, `claude-code`, `cursor`, `agy`, `codex`, or `pi`
 - **scope**: `global` or `local`
 - **adapter**: target-specific planner and installer for one agent
 - **bundle**: named install group defined by manifest or default repo bundle
@@ -76,8 +76,7 @@ Currently implemented runtime targets are:
 3. `cursor`
 4. `agy`
 5. `codex`
-6. `letta-code`
-7. `pi`
+6. `pi`
 
 For the current adapter matrix and remaining follow-on planning, see:
 
@@ -93,7 +92,6 @@ For the current adapter matrix and remaining follow-on planning, see:
 | cursor | Yes | Yes | Yes | Yes | Yes |
 | agy | Yes | No | Partial | Partial | Yes |
 | codex | Yes | Partial | Yes | Yes | Yes |
-| letta-code | Yes | No | Partial | Partial | Yes |
 | pi | Yes | No | Partial | No | Yes |
 
 The Agy adapter manages only namespaced `/mh-*` skill aliases and receipts. The Pi adapter manages skill files and receipts only. Installing either adapter does not install its executable or provider configuration.
@@ -115,7 +113,6 @@ Interpretation rules:
 | cursor | `~/.cursor` | `.cursor` |
 | agy | `~/.gemini/config` | `.agents` |
 | codex | `~/.codex` | `.codex` |
-| letta-code | `~/.letta` | `.agents` |
 | pi | `${PI_CODING_AGENT_DIR:-~/.pi/agent}` | `.pi` |
 
 If an agent has multiple valid roots, the adapter must resolve one canonical root and report it in the plan.
@@ -168,7 +165,7 @@ Destination symlinks bind their own link text/mode, not the contents of an unrel
 - **Review:** a full scrollable step, not an overlay. The default surface puts one batch confirmation before compact per-agent effect summaries; `Space` checks or clears all required acknowledgements together because partial acknowledgement cannot produce an eligible partial run. `D` toggles exact roots, actions, skips, warnings, and collision/overwrite/remove paths; paths are hard-wrapped rather than shortened. Enter is the first point that may execute, and any unreadable selected-agent receipt blocks the batch until Target is corrected.
 - **Result:** agents execute sequentially. The first thrown failure stops the batch and later agents are Not attempted. The screen preserves per-agent success, skips, errors, and receipt evidence plus Completed, Completed with skips, Partially completed, Failed, or No changes aggregation.
 - Primary controls are visible `↑/↓`, `Space`, `Enter`, `Esc`, and `Ctrl+C`; the flow does not require mnemonic action keys. Search remains optional and Esc clears its query before backing out.
-- Install skips receipt-installed names rather than rewriting them. Update executes only selected applicable names per agent. Uninstall delegates receipt-driven filtering to the existing core APIs. Agy, Letta Code, and Pi command omission remains adapter-derived and is shown as skills-only.
+- Install skips receipt-installed names rather than rewriting them. Update executes only selected applicable names per agent. Uninstall delegates receipt-driven filtering to the existing core APIs. Agy and Pi command omission remains adapter-derived and is shown as skills-only.
 - `guided` remains the prompt-by-prompt compatibility workflow: Home offers Install, Uninstall, Update installed, List installed, Receipt detail, and Exit; nested prompts retain Back-to-Home and explicit confirmation behavior.
 - Explicit `tui --mode ...`, small terminals, and `TERM=dumb` route to the guided compatibility path. Non-interactive `tui`/`guided` also use that path and retain their established required-flag rules.
 - Guided item/agent selection, direct repeated/comma-separated `--agent` flags, `--agent all`, and receipt detail remain unchanged and continue to use the shared core APIs.
@@ -346,12 +343,6 @@ Rules:
 - Install packaged skills into `<root>/skills/`
 - Install packaged markdown commands into `<root>/commands/*.md` as compatibility output
 - `AGENTS.md` integration is adapter-specific and deferred unless explicitly requested
-
-### Letta Code
-
-- Install packaged skills into `<root>/skills/`, which resolves to `.agents/skills/` locally and `~/.letta/skills/` globally
-- Do not install command wrappers in v0 because Letta Code's documented Agent Skills surface defines skill directories, not a slash-command artifact directory
-- Preserve skill directories as opaque Agent Skills-compatible trees with each `SKILL.md` and bundled resources intact
 
 ### Pi
 

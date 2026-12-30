@@ -9,17 +9,17 @@ import { createTerminal } from '../src/terminal'
 
 const usage = `Usage: bun run skills:global [command] [arguments]
   (no command), tui             Open interactive global skills manager
-  list                          Inventory global canonical skills and Letta/Agy links (read-only)
+  list                          Inventory global canonical skills and Claude Code/Agy links (read-only)
   check [name]                  Check one/all GitHub skill-folder hashes (read-only)
-  install <owner/repo> <name>   Install globally via official skills CLI, then link Letta and Agy
-  adopt <name>                 Verify an existing GitHub install; enable update only
-  recover <name> <source-url>  Match an old upstream tree with no lock; enable update only
-  link <name>                   Link an existing canonical skill to Letta and Agy (no install)
+  install <owner/repo> <name>   Install globally via official skills CLI, then link Claude Code and Agy
+  adopt <name>                  Verify an existing GitHub install; enable update only
+  recover <name> <source-url>   Match an old upstream tree with no lock; enable update only
+  link <name>                   Link an existing canonical skill to Claude Code and Agy (no install)
   update <name>                 Update a manager-installed skill via official CLI
   uninstall <name> [--include-existing-links]
-                                Uninstall a verified global skill; flag explicitly includes exact existing Letta/Agy symlinks
+                                Uninstall a verified global skill; flag explicitly includes exact existing Claude Code/Agy symlinks
   recover-uninstall <name>      Restore a failed/interrupted guarded uninstall from its journal
-  unlink <name>                 Remove manager-owned Letta and Agy links
+  unlink <name>                 Remove manager-owned Claude Code and Agy links
 
 No install/update/uninstall is inferred from list or check. Mutations use the
 official skills CLI via SKILLS_CLI_BIN or npx --yes skills and require an

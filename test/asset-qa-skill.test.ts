@@ -496,8 +496,8 @@ describe("skill integration, provenance, and packaging", () => {
   test("packages asset-qa.ts, provenance, and THIRD-PARTY-NOTICES during install", () => {
     const temp = makeTempEnv();
     try {
-      const result = install("letta-code", "local", ["asset-designer", "art-direction"], false, temp.env);
-      const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills");
+      const result = install("pi", "local", ["asset-designer", "art-direction"], false, temp.env);
+      const skillsRoot = join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills");
       expect(result.installed).toEqual(["asset-designer", "art-direction"]);
       expect(existsSync(join(skillsRoot, "asset-designer", "scripts", "asset-qa.ts"))).toBe(true);
       expect(existsSync(join(skillsRoot, "asset-designer", "references", "provenance.md"))).toBe(true);

@@ -287,14 +287,14 @@ exit 1
     }
   });
 
-  test("installs one skill for Letta Code from a provided repo root", () => {
+  test("installs one skill for Pi locally from a provided repo root", () => {
     const temp = makeTempEnv();
 
     try {
       const repoRoot = join(import.meta.dir, "..");
       const installScript = join(repoRoot, "install.sh");
 
-      const result = Bun.spawnSync(["bash", installScript, "project", "--agent", "letta-code", "--scope", "local"], {
+      const result = Bun.spawnSync(["bash", installScript, "project", "--agent", "pi", "--scope", "local"], {
         cwd: repoRoot,
         env: {
           ...temp.env,
@@ -304,9 +304,9 @@ exit 1
 
       expect(result.exitCode).toBe(0);
       expect(decode(result.stdout)).toContain('"status": "installed"');
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "skills", "project", "SKILL.md"))).toBe(true);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", "commands", "project.md"))).toBe(false);
-      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".agents", ".mahiro-skills", "receipts", "local-letta-code.json"))).toBe(true);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "skills", "project", "SKILL.md"))).toBe(true);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", "commands", "project.md"))).toBe(false);
+      expect(existsSync(join(temp.env.MAHIRO_SKILLS_CWD!, ".pi", ".mahiro-skills", "receipts", "local-pi.json"))).toBe(true);
     } finally {
       temp.cleanup();
     }
