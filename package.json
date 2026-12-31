@@ -1,7 +1,7 @@
 {
   "name": "mahiro-skills",
   "private": true,
-  "version": "0.1.169",
+  "version": "0.1.170",
   "type": "module",
   "packageManager": "bun@1.2.22",
   "bin": {

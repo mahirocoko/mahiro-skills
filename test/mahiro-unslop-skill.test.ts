@@ -18,7 +18,7 @@ describe("mahiro-unslop", () => {
     const metadata = parseSkillFrontmatter(skill);
     expect(metadata.name).toBe("mahiro-unslop");
     expect(metadata.description!.length).toBeLessThanOrEqual(1024);
-    for (const trigger of ["UX", "content", "unslop", "anti-slop", "ordinary implementation"]) {
+    for (const trigger of ["UX", "content", "unslop", "anti-slop", "hand off to art-direction", "ordinary implementation"]) {
       expect(metadata.description).toContain(trigger);
     }
     const links = [...skill.matchAll(/\]\((references\/[^)]+\.md)\)/g)].map((match) => match[1]);
@@ -33,6 +33,7 @@ describe("mahiro-unslop", () => {
     expect(skill).toContain("Audit-only means no edits");
     expect(skill).toContain("No-change remains a complete result");
     expect(skill).toContain("A copy edit does not authorize a workflow change");
+    expect(skill).toContain("hand it off to `art-direction` (when installed)");
     const ux = read("references/ux.md");
     expect(ux).toContain("recovery");
     expect(ux).toContain("keyboard access");
@@ -73,6 +74,7 @@ describe("mahiro-unslop", () => {
     }
     const command = readFileSync(join(root, "commands/mahiro-unslop.md"), "utf8");
     expect(command).toContain('skill: "mahiro-unslop"');
+    expect(command).toContain("hand off to art-direction");
     expect(command).toContain("current agent's configured skills root");
   });
 

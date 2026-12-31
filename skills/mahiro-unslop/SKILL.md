@@ -1,6 +1,6 @@
 ---
 name: mahiro-unslop
-description: Audit or repair UX friction and generic AI output in content (interface copy and prose). Use for unslop, anti-slop, or removing AI tells in these areas. Not for visual design, code review, or ordinary implementation.
+description: Audit or repair UX friction and generic AI output in content (interface copy and prose). Use for unslop, anti-slop, or removing AI tells in these areas. Not for visual design or dashboard/product-screen restyling (hand off to art-direction), code review, or ordinary implementation.
 ---
 
 # Mahiro Unslop
@@ -18,8 +18,11 @@ this guidance. Audit-only means no edits.
   for articles, documentation and longer writing.
 
 For mixed requests, inspect the task before rewriting the message. If the
-request is only about appearance or code quality, leave it to the appropriate
-owner. Do not prescribe art direction, restyle a screen, or refactor code.
+request is about visual design, layout hierarchy, or polishing/unslopping a
+dashboard or product screen, hand it off to `art-direction` (when installed)
+rather than restyling here or switching to an unrelated frontend skill; leave
+code quality to the appropriate code-review owner. Do not prescribe art
+direction, restyle a screen, or refactor code.
 If “unslop this” has no clear target, ask which task or text needs attention.
 
 ## Work from evidence

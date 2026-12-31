@@ -1,5 +1,5 @@
 ---
-description: Match a chosen reference with new content and assets by default (Replicate), Adapt selected sections or develop an Original direction on request. Review rendered fidelity.
+description: Match a chosen reference with new content and assets by default (Replicate), Adapt selected sections, develop an Original direction, or polish data-heavy product screens on request. Review rendered fidelity.
 allowed-tools:
   - Read
   - Glob

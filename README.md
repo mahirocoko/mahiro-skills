@@ -44,13 +44,13 @@ The canonical catalog is default-or-absent: every packaged skill and paired comm
 ### Tagged install without keeping a clone
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.169 -- --agent opencode --scope global
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.170 -- --agent opencode --scope global
 ```
 
 Selected skill through the same path:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.169 -- project --agent opencode --scope local
+curl -fsSL https://raw.githubusercontent.com/mahirocoko/mahiro-skills/main/install.sh | bash -s -- --version v0.1.170 -- project --agent opencode --scope local
 ```
 
 ### Standard Agent Skills compatibility
@@ -169,7 +169,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 
 | Skill | Command | Use when |
 | --- | --- | --- |
-| `art-direction` | `/art-direction` | Replicate a chosen reference with your content and assets by default, Adapt selected sections, or create an Original direction on request. Review rendered fidelity. |
+| `art-direction` | `/art-direction` | Replicate a chosen reference with your content and assets by default, Adapt selected sections, create an Original direction, or polish data-heavy product screens (dashboards, admin panels, boards, analytics, settings). Review rendered fidelity. |
 | `asset-designer` | `/asset-designer` | You need a website asset plan, image prompt, Codex source art, Agy/Gemini-first dicut workflow with explicit Codex fallback, layer split, or production-ready asset pack. |
 | `auditing-context-contracts` | `/auditing-context-contracts` | APIs, routes, packages, capabilities, ownership, generated prose, comments, agent-state, or historical records may disagree with current source/runtime truth and need an evidence-backed audit or authorized repair. |
 | `control-room-goals` | `/control-room-goals` | You explicitly request structured Goal Mode, its DoD/evidence gates or handoff/reset. Task-backed work keeps its brief in the task; execution alone does not create a Goal. |
@@ -184,7 +184,7 @@ Runtime inventory is defined by [`.claude-plugin/marketplace.json`](./.claude-pl
 | `mahiro-go-style` | `/mahiro-go-style` | You need repo-first Go guidance for APIs, persistence, workers, runtime, or review, or a [worked Go project guide](skills/mahiro-go-style/PROJECT-GUIDE.md). |
 | `mahiro-guidance-refine` | `/mahiro-guidance-refine` | You need to turn session feedback into approved docs, rules, or style guidance updates. |
 | `mahiro-style` | `/mahiro-style` | You need Mahiro's cross-repo code style doctrine. |
-| `mahiro-unslop` | `/mahiro-unslop` | Audit task friction and recovery, or clean up interface copy and prose without changing their meaning. |
+| `mahiro-unslop` | `/mahiro-unslop` | Audit task friction and recovery, or clean up interface copy and prose without changing their meaning; hands visual/dashboard polish off to `art-direction`. |
 | `motion-design` | `/motion-design` | You explicitly need a UI/product motion brief, motion personality or tokens, timing/easing/spring/stagger decisions, choreography, interaction-state motion, reduced-motion planning, or rendered motion audit—not ordinary frontend work or game VFX. |
 | `project` | `/project` | You want to track a checkout for study or development, find it, or list projects. |
 | `recap` | `/recap` | You need session orientation, current focus, or status. |

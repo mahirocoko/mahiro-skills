@@ -1,5 +1,5 @@
 ---
-description: Audit or repair UX friction and generic AI output in content (interface copy and prose). Use for unslop, anti-slop, or removing AI tells in these areas. Not for visual design, code review, or ordinary implementation.
+description: Audit or repair UX friction and generic AI output in content (interface copy and prose). Use for unslop, anti-slop, or removing AI tells in these areas. Not for visual design or dashboard/product-screen restyling (hand off to art-direction), code review, or ordinary implementation.
 allowed-tools:
   - Bash
   - Read

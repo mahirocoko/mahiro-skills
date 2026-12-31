@@ -1,6 +1,6 @@
 ---
 name: art-direction
-description: Guide visual direction and review fidelity for websites and products. Use when matching a chosen reference with new content and assets, adapting selected sections, creating an original direction on request, or critiquing rendered design. Not for mechanical code changes, asset generation, motion timing or Codrops research alone.
+description: Guide visual direction, rendered fidelity review, and data-heavy product-screen polish for websites and apps. Use when matching a chosen reference with new content and assets, adapting selected sections, creating an original direction, polishing or unslopping a dashboard, admin panel, board, analytics or settings screen, or critiquing rendered design. Not for mechanical code changes, UX/copy-only cleanup, asset generation, motion timing or Codrops research alone.
 ---
 
 # Art direction
@@ -12,6 +12,7 @@ When the user selects a reference to follow, the reference is the design decisio
 - **Replicate (default for a chosen target):** “Make it like this, with our copy and images.” Preserve the reference's composition and behavior. Follow the fidelity workflow below, then go straight to review. No alternative concepts, style mixing or novelty pass.
 - **Adapt:** “Use this hero and that gallery” or “borrow only the mood.” Map each source to the requested section or quality. Preserve exact matches within locked sections; design only the open seams. Multiple screenshots of one target are not multiple directions.
 - **Original:** develop a new concept when the brief asks for one. A missing reference alone does not reopen an approved design. If a named target is unavailable, request the missing view or mark the gap instead of inventing it.
+- **Product-screen polish (data-heavy UIs):** “Clean up, polish or unslop this dashboard, admin panel, board, analytics or settings screen.” Follow the [product-screen polish workflow](references/product-screen-polish.md) to lock a content-and-behavior inventory first, diagnose hierarchy and density defects, and repair visual layers in order inside the target repository's own design system (or a restrained fallback when none exists). Do not impose an external visual skin or invent data.
 
 A critique may use any mode without authorizing edits. If the reference could be either a fidelity target or inspiration and the difference matters, ask one focused question. Do not make the user choose a mode by name.
 
@@ -77,3 +78,5 @@ For a rendered critique, identify the actual frame, viewport and state. Locate t
 When revision is in scope, compare the raw render with the intended reading order before editing. Preserve the baseline, change the most consequential relationship, then repeat the same content, viewport and interaction. Check whether the fix damaged another state. Keep a change only when it resolves the observed conflict without breaking a protected choice. Stop at the brief or report the remaining tradeoff; do not iterate toward a personal style.
 
 Return the recommendation first, then the decisive evidence, tradeoff, invariants, one thing to avoid and a concrete acceptance check. Scale this to the request. For implementation handoff, map decisions to existing primitives and list missing assets separately. Use `asset-designer` for production and `studying-codrops` only for explicitly named Codrops research. If a companion is unavailable, return the brief rather than claiming execution. Human visual acceptance remains open.
+
+Keep UX task-recovery and copy-only cleanup in `mahiro-unslop`. See [provenance](references/provenance.md) for adapted source credits.
